@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/zerotick
+    username: ${POSTGRES_USER:zerotick}
+    password: ${POSTGRES_PASSWORD:zerotick}
+  data:
+    redis:
+      host: localhost
+      port: 6379

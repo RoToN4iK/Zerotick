@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: zerotick
+  jpa:
+    open-in-view: false
+  data:
+    redis:
+      timeout: 500ms
+      connect-timeout: 500ms
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-components: always
+      group:
+        ready:
+          include: db,ping
