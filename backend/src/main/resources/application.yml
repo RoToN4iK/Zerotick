@@ -31,6 +31,11 @@ zerotick:
   admin:
     email: ${ADMIN_EMAIL:}
     password: ${ADMIN_PASSWORD:}
+  wallet:
+    signup-deposit: 2000
+    self-deposit-limit: 10000
+    self-deposit-steps: [ 500, 1000, 5000 ]
+    buying-power-multiplier: 10
 
 springdoc:
   api-docs:

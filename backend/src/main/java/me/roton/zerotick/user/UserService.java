@@ -2,6 +2,7 @@ package me.roton.zerotick.user;
 
 import me.roton.zerotick.common.error.ApiException;
 import me.roton.zerotick.common.error.ErrorCode;
+import me.roton.zerotick.wallet.WalletService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -15,10 +16,12 @@ import java.util.Optional;
 public class UserService {
     private final UserRepository users;
     private final PasswordEncoder passwordEncoder;
+    private final WalletService walletService;
 
-    public UserService(UserRepository users, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository users, PasswordEncoder passwordEncoder, WalletService walletService) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
+        this.walletService = walletService;
     }
 
     @Transactional
@@ -33,7 +36,10 @@ public class UserService {
             throw new ApiException(HttpStatus.CONFLICT, ErrorCode.EMAIL_TAKEN, "Email is already taken");
         }
 
-        return users.save(new User(email, passwordEncoder.encode(rawPassword), displayName, role));
+        User user = users.save(new User(email, passwordEncoder.encode(rawPassword), displayName, role));
+        walletService.open(user.getId());
+
+        return user;
     }
 
     @Transactional

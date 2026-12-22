@@ -1,0 +1,25 @@
+package me.roton.zerotick.wallet;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+
+import java.math.BigDecimal;
+
+public interface WalletRepository extends JpaRepository<Wallet, Long> {
+    @Modifying
+    @Query("""
+    update Wallet w
+    set w.deposit = w.deposit + :amount, w.selfDeposited = w.selfDeposited + :amount, w.version = w.version + 1
+    where w.userId = :userId and w.selfDeposited + :amount <= :limit
+    """)
+    int addSelfDeposit(Long userId, BigDecimal amount, BigDecimal limit);
+
+    @Modifying
+    @Query("""
+    update Wallet w
+    set w.deposit = w.deposit + :amount, w.version = w.version + 1
+    where w.userId = :userId
+    """)
+    int addDeposit(Long userId, BigDecimal amount);
+}
