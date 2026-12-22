@@ -25,8 +25,8 @@ public class InfrastructureIT {
 
     @Test
     void flywayAppliedBaseline() {
-        String version = jdbc.queryForObject("select max(version) from flyway_schema_history where success", String.class);
-        assertThat(version).isEqualTo("1");
+        Boolean applied = jdbc.queryForObject("select success from flyway_schema_history where version = '1'", Boolean.class);
+        assertThat(applied).isTrue();
     }
 
     @Test

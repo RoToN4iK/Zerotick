@@ -3,6 +3,8 @@ spring:
     name: zerotick
   jpa:
     open-in-view: false
+    hibernate:
+      ddl-auto: validate
   data:
     redis:
       timeout: 500ms
@@ -19,3 +21,12 @@ management:
       group:
         ready:
           include: db,ping
+
+zerotick:
+  auth:
+    jwt-secret: ${JWT_SECRET}
+    access-ttl: 15m
+
+springdoc:
+  api-docs:
+    enabled: false

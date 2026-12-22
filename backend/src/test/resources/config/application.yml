@@ -1,0 +1,4 @@
+# Лежить у config/, щоб доповнювати основний application.yml, а не замінювати його.
+zerotick:
+  auth:
+    jwt-secret: test-only-secret-test-only-secret-0123456789

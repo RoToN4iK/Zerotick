@@ -7,3 +7,11 @@ spring:
     redis:
       host: localhost
       port: 6379
+
+zerotick:
+  auth:
+    jwt-secret: dev-only-secret-dev-only-secret-dev-only
+
+springdoc:
+  api-docs:
+    enabled: true
