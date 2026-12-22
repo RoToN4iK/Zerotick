@@ -11,6 +11,10 @@ spring:
 zerotick:
   auth:
     jwt-secret: dev-only-secret-dev-only-secret-dev-only
+    cookie-secure: false
+  admin:
+    email: admin@zerotick.local
+    password: admin-dev-password
 
 springdoc:
   api-docs:

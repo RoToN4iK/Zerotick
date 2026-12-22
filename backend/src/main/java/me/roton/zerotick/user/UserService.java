@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.Optional;
 
 @Service
 public class UserService {
@@ -33,6 +34,17 @@ public class UserService {
         }
 
         return users.save(new User(email, passwordEncoder.encode(rawPassword), displayName, role));
+    }
+
+    @Transactional
+    public User changeRole(Long id, Role role) {
+        Optional<User> user = users.findById(id);
+        if (user.isEmpty()) {
+            throw new ApiException(HttpStatus.NOT_FOUND, ErrorCode.USER_NOT_FOUND, "User not found");
+        }
+
+        user.get().changeRole(role);
+        return user.get();
     }
 
     public static String normalizeEmail(String email) {

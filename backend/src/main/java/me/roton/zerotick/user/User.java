@@ -67,4 +67,8 @@ public class User {
     public Instant getCreatedAt() {
         return createdAt;
     }
+
+    public void changeRole(Role role) {
+        this.role = role;
+    }
 }

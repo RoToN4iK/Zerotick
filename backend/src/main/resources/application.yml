@@ -26,6 +26,11 @@ zerotick:
   auth:
     jwt-secret: ${JWT_SECRET}
     access-ttl: 15m
+    refresh-ttl: 7d
+    cookie-secure: true
+  admin:
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
 
 springdoc:
   api-docs:

@@ -119,7 +119,6 @@ class AuthApiIT {
 
     @Test
     void passwordOver72BytesIsRejected() throws Exception {
-        // 40 літер, але 80 байтів: BCrypt бере максимум 72 і без перевірки це був би 500
         register(uniqueEmail(), "ї".repeat(40), "Ivan")
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
