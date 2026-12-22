@@ -6,6 +6,7 @@ import { Footer } from './core/footer';
 @Component({
   imports: [RouterOutlet, Navbar, Footer],
   selector: 'app-root',
+  host: { class: 'd-flex flex-column min-vh-100' },
   styleUrl: './app.scss',
   templateUrl: './app.html',
 })
