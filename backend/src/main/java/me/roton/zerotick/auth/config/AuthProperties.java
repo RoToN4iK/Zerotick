@@ -1,4 +1,4 @@
-package me.roton.zerotick.auth;
+package me.roton.zerotick.auth.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

@@ -1,4 +1,4 @@
-package me.roton.zerotick.common;
+package me.roton.zerotick.common.error;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.*;

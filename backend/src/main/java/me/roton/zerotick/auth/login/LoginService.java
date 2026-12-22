@@ -1,7 +1,7 @@
-package me.roton.zerotick.auth;
+package me.roton.zerotick.auth.login;
 
-import me.roton.zerotick.common.ApiException;
-import me.roton.zerotick.common.ErrorCode;
+import me.roton.zerotick.common.error.ApiException;
+import me.roton.zerotick.common.error.ErrorCode;
 import me.roton.zerotick.user.User;
 import me.roton.zerotick.user.UserRepository;
 import me.roton.zerotick.user.UserService;
@@ -10,11 +10,11 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
-public class AuthService {
+public class LoginService {
     private final UserRepository users;
     private final PasswordEncoder passwordEncoder;
 
-    public AuthService(UserRepository users, PasswordEncoder passwordEncoder) {
+    public LoginService(UserRepository users, PasswordEncoder passwordEncoder) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
     }

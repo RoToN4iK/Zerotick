@@ -1,7 +1,7 @@
 package me.roton.zerotick.user;
 
-import me.roton.zerotick.common.ApiException;
-import me.roton.zerotick.common.ErrorCode;
+import me.roton.zerotick.common.error.ApiException;
+import me.roton.zerotick.common.error.ErrorCode;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;

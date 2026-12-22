@@ -1,4 +1,4 @@
-package me.roton.zerotick.common;
+package me.roton.zerotick.common.error;
 
 public enum ErrorCode {
     VALIDATION_FAILED,

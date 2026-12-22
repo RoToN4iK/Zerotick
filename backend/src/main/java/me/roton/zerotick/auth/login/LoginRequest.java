@@ -1,4 +1,4 @@
-package me.roton.zerotick.auth;
+package me.roton.zerotick.auth.login;
 
 import jakarta.validation.constraints.NotBlank;
 

@@ -1,38 +1,33 @@
-package me.roton.zerotick.auth;
+package me.roton.zerotick.auth.register;
 
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.Valid;
+import me.roton.zerotick.auth.token.TokenResponse;
+import me.roton.zerotick.auth.token.TokenService;
 import me.roton.zerotick.user.Role;
 import me.roton.zerotick.user.User;
 import me.roton.zerotick.user.UserService;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
 @SecurityRequirements
 @RestController
-@RequestMapping("/api/auth")
-public class AuthController {
+public class RegisterController {
     private final UserService userService;
     private final TokenService tokenService;
-    private final AuthService authService;
 
-    public AuthController(UserService userService, TokenService tokenService, AuthService authService) {
+    public RegisterController(UserService userService, TokenService tokenService) {
         this.userService = userService;
         this.tokenService = tokenService;
-        this.authService = authService;
     }
 
-    @PostMapping("/register")
+    @PostMapping("/api/auth/register")
     @ResponseStatus(HttpStatus.CREATED)
     TokenResponse register(@Valid @RequestBody RegisterRequest request) {
         User user = userService.create(request.email(), request.password(), request.displayName(), Role.BUYER);
-
-        return tokenService.issueAccess(user);
-    }
-
-    @PostMapping("/login")
-    TokenResponse authenticate(@Valid @RequestBody LoginRequest request) {
-        User user = authService.authenticate(request.email(), request.password());
 
         return tokenService.issueAccess(user);
     }

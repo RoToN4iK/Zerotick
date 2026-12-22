@@ -1,4 +1,4 @@
-package me.roton.zerotick.auth;
+package me.roton.zerotick.auth.config;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import org.springframework.beans.factory.annotation.Qualifier;

@@ -1,7 +1,8 @@
-package me.roton.zerotick.user;
+package me.roton.zerotick.user.profile;
 
-import me.roton.zerotick.common.ApiException;
-import me.roton.zerotick.common.ErrorCode;
+import me.roton.zerotick.common.error.ApiException;
+import me.roton.zerotick.common.error.ErrorCode;
+import me.roton.zerotick.user.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;

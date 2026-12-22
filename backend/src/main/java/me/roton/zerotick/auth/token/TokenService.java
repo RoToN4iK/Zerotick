@@ -1,5 +1,6 @@
-package me.roton.zerotick.auth;
+package me.roton.zerotick.auth.token;
 
+import me.roton.zerotick.auth.config.AuthProperties;
 import me.roton.zerotick.user.User;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
