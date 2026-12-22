@@ -14,6 +14,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 import java.util.UUID;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 @SpringBootTest
@@ -48,6 +49,14 @@ public abstract class ApiIT {
 
     protected String adminToken() throws Exception {
         return accessToken(login(ADMIN_EMAIL, ADMIN_PASSWORD).andReturn().getResponse());
+    }
+
+    protected String sellerToken(String email) throws Exception {
+        register(email);
+        mockMvc.perform(as(adminToken(), json(patch("/api/admin/users/{id}/role", userId(email)), """
+            {"role": "SELLER"}
+            """)));
+        return accessToken(login(email, PASSWORD).andReturn().getResponse());
     }
 
     protected long userId(String email) {

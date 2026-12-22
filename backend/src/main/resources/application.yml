@@ -9,6 +9,10 @@ spring:
     redis:
       timeout: 500ms
       connect-timeout: 500ms
+  http:
+    clients:
+      connect-timeout: 3s
+      read-timeout: 3s
 
 management:
   endpoints:
@@ -36,6 +40,8 @@ zerotick:
     self-deposit-limit: 10000
     self-deposit-steps: [ 500, 1000, 5000 ]
     buying-power-multiplier: 10
+  vin:
+    base-url: https://vpic.nhtsa.dot.gov
 
 springdoc:
   api-docs:
