@@ -13,6 +13,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -25,6 +26,7 @@ public abstract class ApiIT {
     protected static final String PASSWORD = "correct-horse-1";
     protected static final String ADMIN_EMAIL = "admin@zerotick.test";
     protected static final String ADMIN_PASSWORD = "test-only-admin-password";
+    private static final AtomicInteger VIN_SEQUENCE = new AtomicInteger();
 
     @Autowired
     protected MockMvc mockMvc;
@@ -33,6 +35,10 @@ public abstract class ApiIT {
 
     protected static String uniqueEmail() {
         return "user-" + UUID.randomUUID() + "@zerotick.test";
+    }
+
+    protected static String uniqueVin() {
+        return "WVWZZZ1JZXW%06d".formatted(VIN_SEQUENCE.incrementAndGet());
     }
 
     protected MockHttpServletResponse register(String email) throws Exception {

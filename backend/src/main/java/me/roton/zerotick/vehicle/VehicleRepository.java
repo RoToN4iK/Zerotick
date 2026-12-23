@@ -1,0 +1,15 @@
+package me.roton.zerotick.vehicle;
+
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface VehicleRepository extends JpaRepository<Vehicle, Long> {
+    boolean existsByVin(String value);
+
+    boolean existsByYardId(Long yardId);
+
+    @EntityGraph(attributePaths = "yard")
+    List<Vehicle> findBySellerIdOrderByIdDesc(Long sellerId);
+}
