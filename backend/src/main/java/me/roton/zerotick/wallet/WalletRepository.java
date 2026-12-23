@@ -22,4 +22,20 @@ public interface WalletRepository extends JpaRepository<Wallet, Long> {
     where w.userId = :userId
     """)
     int addDeposit(Long userId, BigDecimal amount);
+
+    @Modifying
+    @Query("""
+    update Wallet w
+    set w.reserved = w.reserved + :amount, w.version = w.version + 1
+    where w.userId = :userId and w.deposit * :multiplier - w.reserved >= :amount
+    """)
+    int reserve(Long userId, BigDecimal amount, BigDecimal multiplier);
+
+    @Modifying
+    @Query("""
+    update Wallet w
+    set w.reserved = w.reserved - :amount, w.version = w.version + 1
+    where w.userId = :userId
+    """)
+    int release(Long userId, BigDecimal amount);
 }

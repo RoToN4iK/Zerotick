@@ -28,15 +28,24 @@ public class LedgerEntry {
 
     protected LedgerEntry() {}
 
-    private LedgerEntry(Long userId, LedgerType type, DepositSource depositSource, BigDecimal amount) {
+    private LedgerEntry(Long userId, Long lotId, LedgerType type, DepositSource depositSource, BigDecimal amount) {
         this.userId = userId;
+        this.lotId = lotId;
         this.type = type;
         this.depositSource = depositSource;
         this.amount = amount;
     }
 
     public static LedgerEntry deposit(Long userId, DepositSource source, BigDecimal amount) {
-        return new LedgerEntry(userId, LedgerType.DEPOSIT, source, amount);
+        return new LedgerEntry(userId, null, LedgerType.DEPOSIT, source, amount);
+    }
+
+    public static LedgerEntry reserve(Long userId, Long lotId, BigDecimal amount) {
+        return new LedgerEntry(userId, lotId, LedgerType.RESERVE, null, amount);
+    }
+
+    public static LedgerEntry release(Long userId, Long lotId, BigDecimal amount) {
+        return new LedgerEntry(userId, lotId, LedgerType.RELEASE, null, amount);
     }
 
     public Long getLotId() {

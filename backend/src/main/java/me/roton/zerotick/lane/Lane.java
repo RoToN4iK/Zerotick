@@ -39,6 +39,15 @@ public class Lane {
         this.startsAt = startsAt;
     }
 
+    public void showLot(Long lotId) {
+        currentLotId = lotId;
+    }
+
+    public void finish() {
+        status = LaneStatus.FINISHED;
+        currentLotId = null;
+    }
+
     public Long getId() {
         return id;
     }

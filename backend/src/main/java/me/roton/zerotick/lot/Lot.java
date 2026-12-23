@@ -97,6 +97,35 @@ public class Lot {
         this.approvalDeadline = null;
     }
 
+    public void open(Instant closesAt) {
+        this.moveTo(LotStatus.LIVE);
+
+        this.closesAt = closesAt;
+    }
+
+    public void acceptBid(Long bidderId, BigDecimal amount, Instant closesAt) {
+        this.leaderId = bidderId;
+        this.currentBid = amount;
+        this.closesAt = closesAt;
+    }
+
+    public void close(Instant now, Instant approvalDeadline) {
+        if (leaderId == null) {
+            this.moveTo(LotStatus.NOT_SOLD);
+            return;
+        }
+
+        if (reservePrice == null || currentBid.compareTo(reservePrice) >= 0) {
+            this.moveTo(LotStatus.SOLD);
+            this.soldAt = now;
+
+            return;
+        }
+
+        this.moveTo(LotStatus.ON_APPROVAL);
+        this.approvalDeadline = approvalDeadline;
+    }
+
     public Long getLaneId() {
         return laneId;
     }

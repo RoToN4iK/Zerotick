@@ -40,6 +40,13 @@ zerotick:
     self-deposit-limit: 10000
     self-deposit-steps: [ 500, 1000, 5000 ]
     buying-power-multiplier: 10
+  bidding:
+    approval-window: 24h
+    steps:
+      - { from: 0, step: 25 }
+      - { from: 1000, step: 50 }
+      - { from: 5000, step: 100 }
+      - { from: 15000, step: 250 }
   vin:
     base-url: https://vpic.nhtsa.dot.gov
 

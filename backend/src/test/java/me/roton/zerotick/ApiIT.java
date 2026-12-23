@@ -12,11 +12,15 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Arrays;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
@@ -72,6 +76,28 @@ public abstract class ApiIT {
              "primaryDamage": "FRONT_END", "titleType": "SALVAGE", "hasKeys": true, "runAndDrive": false, "yardId": %d}
             """.formatted(uniqueVin(), yardId)))).andReturn().getResponse().getContentAsString();
         return JsonPath.<Number>read(body, "$.id").longValue();
+    }
+
+    protected long listLot(String sellerToken, String startingBid, String reservePrice) throws Exception {
+        String body = mockMvc.perform(as(sellerToken, json(post("/api/seller/lots"), """
+            {"vehicleId": %d, "startingBid": %s, "reservePrice": %s}
+            """.formatted(createVehicle(sellerToken), startingBid, reservePrice)))).andReturn().getResponse().getContentAsString();
+        long id = JsonPath.<Number>read(body, "$.id").longValue();
+        mockMvc.perform(as(sellerToken, post("/api/seller/lots/{id}/publish", id)));
+        return id;
+    }
+
+    protected long scheduleLane(long... lotIds) throws Exception {
+        String admin = adminToken();
+        Long yardId = jdbc.queryForObject("select id from yards where name = 'Brno South'", Long.class);
+        String body = mockMvc.perform(as(admin, json(post("/api/admin/lanes"), """
+            {"yardId": %d, "name": "Lane", "startsAt": "%s"}
+            """.formatted(yardId, Instant.now().plus(1, ChronoUnit.DAYS))))).andReturn().getResponse().getContentAsString();
+        long id = JsonPath.<Number>read(body, "$.id").longValue();
+        mockMvc.perform(as(admin, json(put("/api/admin/lanes/{id}/lots", id), """
+            {"lotIds": %s}
+            """.formatted(Arrays.toString(lotIds)))));
+        return id;
     }
 
     protected long userId(String email) {

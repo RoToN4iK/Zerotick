@@ -81,4 +81,19 @@ public class WalletService {
 
         ledger.save(LedgerEntry.deposit(userId, DepositSource.ADMIN, amount));
     }
+
+    @Transactional
+    public void reserve(Long userId, Long lotId, BigDecimal amount) {
+        if (wallets.reserve(userId, amount, props.buyingPowerMultiplier()) == 0) {
+            throw new ApiException(HttpStatus.CONFLICT, ErrorCode.INSUFFICIENT_BUYING_POWER, "Insufficient buying power");
+        }
+
+        ledger.save(LedgerEntry.reserve(userId, lotId, amount));
+    }
+
+    @Transactional
+    public void release(Long userId, Long lotId, BigDecimal amount) {
+        wallets.release(userId, amount);
+        ledger.save(LedgerEntry.release(userId, lotId, amount));
+    }
 }
