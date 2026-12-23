@@ -65,6 +65,15 @@ public abstract class ApiIT {
         return accessToken(login(email, PASSWORD).andReturn().getResponse());
     }
 
+    protected long createVehicle(String sellerToken) throws Exception {
+        Long yardId = jdbc.queryForObject("select id from yards where name = 'Brno South'", Long.class);
+        String body = mockMvc.perform(as(sellerToken, json(post("/api/seller/vehicles"), """
+            {"vin": "%s", "make": "Volkswagen", "model": "Golf", "year": 2019, "odometerKm": 84000,
+             "primaryDamage": "FRONT_END", "titleType": "SALVAGE", "hasKeys": true, "runAndDrive": false, "yardId": %d}
+            """.formatted(uniqueVin(), yardId)))).andReturn().getResponse().getContentAsString();
+        return JsonPath.<Number>read(body, "$.id").longValue();
+    }
+
     protected long userId(String email) {
         return jdbc.queryForObject("select id from users where email = ?", Long.class, email);
     }
