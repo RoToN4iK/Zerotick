@@ -20,7 +20,7 @@ class LotStatusTest {
     private static final Map<LotStatus, Set<LotStatus>> ALLOWED = Map.of(
         DRAFT, Set.of(LISTED),
         LISTED, Set.of(PRE_BIDDING, CANCELED),
-        PRE_BIDDING, Set.of(LIVE, CANCELED),
+        PRE_BIDDING, Set.of(LIVE, LISTED, CANCELED),
         LIVE, Set.of(SOLD, ON_APPROVAL, NOT_SOLD),
         ON_APPROVAL, Set.of(SOLD, NOT_SOLD),
         SOLD, Set.of(PAID),

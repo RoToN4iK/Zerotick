@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Objects;
 
 @Entity
 @Table(name = "lots")
@@ -31,6 +32,12 @@ public class Lot {
     @Column(insertable = false, updatable = false)
     private BigDecimal price;
 
+    private Long laneId;
+    private Integer sequence;
+    private Instant closesAt;
+    private Instant soldAt;
+    private Instant approvalDeadline;
+
     @Version
     private Long version;
 
@@ -46,6 +53,10 @@ public class Lot {
     public void moveTo(LotStatus next) {
         if (!status.canMoveTo(next)) {
             throw new ApiException(HttpStatus.CONFLICT, ErrorCode.INVALID_LOT_STATUS, "Invalid lot status");
+        }
+
+        if (next == LotStatus.LISTED || next == LotStatus.CANCELED) {
+            leaveLane();
         }
 
         status = next;
@@ -66,6 +77,40 @@ public class Lot {
 
         this.startingBid = startingBid;
         this.reservePrice = reservePrice;
+    }
+
+    public void putInLane(Long laneId, int sequence) {
+        if (!Objects.equals(this.laneId, laneId) || this.laneId == null) {
+            moveTo(LotStatus.PRE_BIDDING);
+        }
+
+        this.laneId = laneId;
+        this.sequence = sequence;
+    }
+
+    private void leaveLane() {
+        this.laneId = null;
+        this.sequence = null;
+        this.currentBid = null;
+        this.leaderId = null;
+        this.closesAt = null;
+        this.approvalDeadline = null;
+    }
+
+    public Long getLaneId() {
+        return laneId;
+    }
+
+    public Integer getSequence() {
+        return sequence;
+    }
+
+    public Instant getClosesAt() {
+        return closesAt;
+    }
+
+    public Instant getApprovalDeadline() {
+        return approvalDeadline;
     }
 
     public Long getId() {

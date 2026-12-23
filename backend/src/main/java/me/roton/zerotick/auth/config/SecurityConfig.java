@@ -40,7 +40,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**", "/api/meta", "/actuator/**").permitAll()
                 .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/lots/**", "/api/yards").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/lots/**", "/api/yards", "/api/lanes/**").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/seller/**").hasRole("SELLER")
                 .requestMatchers(HttpMethod.POST, "/api/me/wallet/deposit").hasRole("BUYER")

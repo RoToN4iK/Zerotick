@@ -2,6 +2,7 @@ package me.roton.zerotick.yard;
 
 import me.roton.zerotick.common.error.ApiException;
 import me.roton.zerotick.common.error.ErrorCode;
+import me.roton.zerotick.lane.LaneRepository;
 import me.roton.zerotick.vehicle.VehicleRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -13,10 +14,12 @@ import java.util.Optional;
 @Service
 public class YardService {
     private final YardRepository yards;
+    private final LaneRepository lanes;
     private final VehicleRepository vehicles;
 
-    public YardService(YardRepository yards, VehicleRepository vehicles) {
+    public YardService(YardRepository yards, LaneRepository lanes, VehicleRepository vehicles) {
         this.yards = yards;
+        this.lanes = lanes;
         this.vehicles = vehicles;
     }
 
@@ -42,7 +45,7 @@ public class YardService {
     public void delete(Long id) {
         Yard yard = find(id);
 
-        if (vehicles.existsByYardId(id)) {
+        if (vehicles.existsByYardId(id) || lanes.existsByYardId(id)) {
             throw new ApiException(HttpStatus.CONFLICT, ErrorCode.YARD_IN_USE, "Yard is in use");
         }
 

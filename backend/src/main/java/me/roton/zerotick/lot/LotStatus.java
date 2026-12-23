@@ -7,7 +7,7 @@ public enum LotStatus {
         return switch (this) {
             case DRAFT, NOT_SOLD -> next == LISTED;
             case LISTED -> next == PRE_BIDDING || next == CANCELED;
-            case PRE_BIDDING -> next == LIVE || next == CANCELED;
+            case PRE_BIDDING -> next == LIVE || next == CANCELED || next == LISTED;
             case LIVE -> next == SOLD || next == ON_APPROVAL || next == NOT_SOLD;
             case ON_APPROVAL -> next == SOLD || next == NOT_SOLD;
             case SOLD -> next == PAID;

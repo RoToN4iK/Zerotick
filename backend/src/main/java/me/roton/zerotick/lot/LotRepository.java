@@ -26,4 +26,10 @@ public interface LotRepository extends JpaRepository<Lot, Long>, JpaSpecificatio
 
     @EntityGraph(attributePaths = {"vehicle", "vehicle.yard"})
     Optional<Lot> findByIdAndStatusNotIn(Long id, Collection<LotStatus> statuses);
+
+    @EntityGraph(attributePaths = {"vehicle", "vehicle.yard"})
+    List<Lot> findByLaneIdOrderBySequence(Long laneId);
+
+    @EntityGraph(attributePaths = {"vehicle", "vehicle.yard"})
+    List<Lot> findByIdIn(Collection<Long> ids);
 }
