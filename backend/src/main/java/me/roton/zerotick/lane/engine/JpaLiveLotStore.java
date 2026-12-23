@@ -89,6 +89,29 @@ public class JpaLiveLotStore implements LiveLotStore {
         }
     }
 
+    @Override
+    @Transactional
+    public void pauseLane(long laneId) {
+        lanes.findForUpdate(laneId).orElseThrow().pause();
+    }
+
+    @Override
+    @Transactional
+    public Optional<LiveLot> resumeLane(long laneId, Instant closesAt) {
+        lanes.findForUpdate(laneId).orElseThrow().resume();
+
+        Optional<Lot> lot = lots.findFirstByLaneIdAndStatusOrderBySequence(laneId, LotStatus.LIVE);
+
+        if (lot.isEmpty()) {
+            return Optional.empty();
+        }
+
+        lot.get().extend(closesAt);
+        lots.flush();
+
+        return Optional.of(LiveLot.from(lot.get()));
+    }
+
     private Lot find(LiveLot live) {
         Lot lot = lots.findById(live.id()).orElseThrow();
 

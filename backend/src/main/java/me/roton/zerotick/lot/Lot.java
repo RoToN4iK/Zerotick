@@ -126,6 +126,10 @@ public class Lot {
         this.approvalDeadline = approvalDeadline;
     }
 
+    public void extend(Instant closesAt) {
+        this.closesAt = closesAt;
+    }
+
     public Long getLaneId() {
         return laneId;
     }

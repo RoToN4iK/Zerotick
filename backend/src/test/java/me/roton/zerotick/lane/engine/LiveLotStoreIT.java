@@ -193,6 +193,36 @@ class LiveLotStoreIT extends ApiIT {
     }
 
     @Test
+    void resumedLotKeepsBidAndGetsNewWindow() throws Exception {
+        LiveLot led = store.placeBid(openLot("500", "null"), anna, new BigDecimal("500"), CLOSES_AT);
+        long lane = ((Number) lot(led.id()).get("lane_id")).longValue();
+
+        store.pauseLane(lane);
+        assertThat(lane(lane)).containsEntry("status", "PAUSED").containsEntry("current_lot_id", led.id());
+
+        LiveLot resumed = store.resumeLane(lane, CLOSES_AT.plusSeconds(60)).orElseThrow();
+        assertThat(lane(lane)).containsEntry("status", "RUNNING");
+        assertThat(resumed.id()).isEqualTo(led.id());
+        assertThat(resumed.currentBid()).isEqualByComparingTo("500");
+        assertThat(resumed.leaderId()).isEqualTo(anna);
+        assertThat(resumed.closesAt()).isEqualTo(CLOSES_AT.plusSeconds(60));
+        assertThat(instant(led.id(), "closes_at")).isEqualTo(CLOSES_AT.plusSeconds(60));
+
+        LiveLot outbid = store.placeBid(resumed, boris, new BigDecimal("525"), CLOSES_AT.plusSeconds(60));
+        assertThat(outbid.leaderId()).isEqualTo(boris);
+    }
+
+    @Test
+    void nothingToResumeBetweenLots() throws Exception {
+        LiveLot opened = openLot("500", "null");
+        long lane = ((Number) lot(opened.id()).get("lane_id")).longValue();
+        store.close(opened, NOW);
+
+        assertThat(store.resumeLane(lane, CLOSES_AT)).isEmpty();
+        assertThat(lane(lane)).containsEntry("status", "RUNNING");
+    }
+
+    @Test
     void parallelLanesDoNotDeadlock() throws Exception {
         LiveLot first = store.placeBid(openLot("500", "null"), anna, new BigDecimal("500"), CLOSES_AT);
         LiveLot second = store.placeBid(openLot("500", "null"), boris, new BigDecimal("500"), CLOSES_AT);

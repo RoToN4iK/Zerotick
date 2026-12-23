@@ -14,4 +14,8 @@ public interface LiveLotStore {
     LotStatus close(LiveLot live, Instant now);
 
     void finishLane(long laneId);
+
+    void pauseLane(long laneId);
+
+    Optional<LiveLot> resumeLane(long laneId, Instant closesAt);
 }

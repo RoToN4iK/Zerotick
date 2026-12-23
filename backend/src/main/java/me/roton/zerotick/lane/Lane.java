@@ -48,6 +48,14 @@ public class Lane {
         currentLotId = null;
     }
 
+    public void pause() {
+        status = LaneStatus.PAUSED;
+    }
+
+    public void resume() {
+        status = LaneStatus.RUNNING;
+    }
+
     public Long getId() {
         return id;
     }
