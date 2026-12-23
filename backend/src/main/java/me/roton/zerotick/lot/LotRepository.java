@@ -1,12 +1,17 @@
 package me.roton.zerotick.lot;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
-public interface LotRepository extends JpaRepository<Lot, Long> {
+public interface LotRepository extends JpaRepository<Lot, Long>, JpaSpecificationExecutor<Lot> {
     boolean existsByVehicleIdAndStatusNot(Long vehicleId, LotStatus status);
 
     @EntityGraph(attributePaths = {"vehicle", "vehicle.yard"})
@@ -14,4 +19,11 @@ public interface LotRepository extends JpaRepository<Lot, Long> {
 
     @EntityGraph(attributePaths = {"vehicle", "vehicle.yard"})
     Optional<Lot> findByIdAndVehicleSellerId(Long id, Long sellerId);
+
+    @Override
+    @EntityGraph(attributePaths = {"vehicle", "vehicle.yard"})
+    Page<Lot> findAll(Specification<Lot> spec, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"vehicle", "vehicle.yard"})
+    Optional<Lot> findByIdAndStatusNotIn(Long id, Collection<LotStatus> statuses);
 }
