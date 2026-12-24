@@ -12,15 +12,15 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
@@ -97,6 +97,33 @@ public abstract class ApiIT {
         mockMvc.perform(as(admin, json(put("/api/admin/lanes/{id}/lots", id), """
             {"lotIds": %s}
             """.formatted(Arrays.toString(lotIds)))));
+        return id;
+    }
+
+    protected void assertWalletsConsistent() {
+        assertThat(jdbc.queryForList("""
+            select w.user_id, w.reserved, w.deposit,
+                   coalesce((select sum(l.current_bid) from lots l
+                             where l.leader_id = w.user_id
+                               and l.status in ('PRE_BIDDING', 'LIVE', 'SOLD', 'ON_APPROVAL')), 0) as leading,
+                   coalesce((select sum(case e.type when 'RESERVE' then e.amount else -e.amount end)
+                             from wallet_ledger e
+                             where e.user_id = w.user_id and e.type <> 'DEPOSIT'), 0) as ledger
+            from wallets w
+            """))
+            .allSatisfy(w -> {
+                BigDecimal reserved = (BigDecimal) w.get("reserved");
+                assertThat(reserved).as(w + "").isEqualByComparingTo((BigDecimal) w.get("leading"));
+                assertThat(reserved).as(w + "").isEqualByComparingTo((BigDecimal) w.get("ledger"));
+                assertThat(reserved).as(w + "").isLessThanOrEqualTo(((BigDecimal) w.get("deposit")).multiply(BigDecimal.TEN));
+            });
+    }
+
+    protected long quickBuyer(int deposit) {
+        Long id = jdbc.queryForObject("""
+            insert into users (email, password_hash, display_name, role) values (?, 'none', 'Quick', 'BUYER') returning id
+            """, Long.class, uniqueEmail());
+        jdbc.update("insert into wallets (user_id, deposit) values (?, ?)", id, deposit);
         return id;
     }
 

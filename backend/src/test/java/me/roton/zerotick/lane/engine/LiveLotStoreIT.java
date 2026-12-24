@@ -4,6 +4,7 @@ import me.roton.zerotick.ApiIT;
 import me.roton.zerotick.common.error.ApiException;
 import me.roton.zerotick.lot.LotStatus;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,11 +16,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CyclicBarrier;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -35,6 +32,11 @@ class LiveLotStoreIT extends ApiIT {
     private String seller;
     private long anna;
     private long boris;
+
+    @AfterEach
+    void walletsMatchLots() {
+        assertWalletsConsistent();
+    }
 
     @BeforeEach
     void newUsers() throws Exception {

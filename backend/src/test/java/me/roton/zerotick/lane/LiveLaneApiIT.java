@@ -2,6 +2,7 @@ package me.roton.zerotick.lane;
 
 import com.jayway.jsonpath.JsonPath;
 import me.roton.zerotick.ApiIT;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.ResultActions;
@@ -23,6 +24,11 @@ class LiveLaneApiIT extends ApiIT {
     private String borisEmail;
     private String anna;
     private String boris;
+
+    @AfterEach
+    void walletsMatchLots() {
+        assertWalletsConsistent();
+    }
 
     @BeforeEach
     void newUsers() throws Exception {

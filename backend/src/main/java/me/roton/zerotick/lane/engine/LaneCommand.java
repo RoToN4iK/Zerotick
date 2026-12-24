@@ -15,4 +15,7 @@ public sealed interface LaneCommand {
     record Resume(CompletableFuture<Void> reply) implements LaneCommand { }
 
     record Shutdown() implements LaneCommand { }
+
+    record StartPaused() implements LaneCommand {
+    }
 }

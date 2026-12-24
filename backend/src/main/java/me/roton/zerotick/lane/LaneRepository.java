@@ -27,4 +27,6 @@ public interface LaneRepository extends JpaRepository<Lane, Long> {
     @Modifying
     @Query("update Lane l set l.status = RUNNING where l.id = :id and l.status = SCHEDULED")
     int markRunning(Long id);
+
+    List<Lane> findByStatus(LaneStatus status);
 }

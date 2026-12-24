@@ -10,6 +10,9 @@ import java.time.Clock;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 @Component
 @EnableConfigurationProperties(LaneProperties.class)
@@ -22,6 +25,7 @@ public class LaneRegistry {
     private final ApplicationEventPublisher events;
 
     private final Map<Long, LaneEngine> engines = new ConcurrentHashMap<>();
+    private final ExecutorService threads = Executors.newVirtualThreadPerTaskExecutor();
 
     public LaneRegistry(LiveLotStore store, BidSteps steps, LaneProperties props, LaneTimer timer, Clock clock, ApplicationEventPublisher events) {
         this.store = store;
@@ -34,16 +38,27 @@ public class LaneRegistry {
 
 
     public void start(long laneId) {
+        launch(laneId, new LaneCommand.Start());
+    }
+
+    public void startPaused(long laneId) {
+        launch(laneId, new LaneCommand.StartPaused());
+    }
+
+    private void launch(long laneId, LaneCommand first) {
         LaneEngine engine = new LaneEngine(laneId, store, steps, props, timer, clock, events::publishEvent);
 
         if (engines.putIfAbsent(laneId, engine) != null) {
             return;
         }
 
-        engine.submit(new LaneCommand.Start());
-        Thread.ofVirtual().name("lane-" + laneId).start(() -> {
-            engine.run();
-            engines.remove(laneId);
+        engine.submit(first);
+        threads.execute(() -> {
+            try {
+                engine.run();
+            } finally {
+                engines.remove(laneId);
+            }
         });
     }
 
@@ -55,5 +70,12 @@ public class LaneRegistry {
     @PreDestroy
     void stopAll() {
         engines.values().forEach(it -> it.submit(new LaneCommand.Shutdown()));
+        threads.shutdown();
+
+        try {
+            threads.awaitTermination(5, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 }

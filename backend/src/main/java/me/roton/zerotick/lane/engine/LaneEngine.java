@@ -80,6 +80,7 @@ public class LaneEngine implements Runnable {
                 case LaneCommand.Pause pause -> onPause(pause);
                 case LaneCommand.Resume resume -> onResume(resume);
                 case LaneCommand.Shutdown shutdown -> stopped = true;
+                case LaneCommand.StartPaused start -> paused = true;
             }
         } catch (RuntimeException e) {
             log.error("Lane {} failed on {}", laneId, command, e);
