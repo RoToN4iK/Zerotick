@@ -9,5 +9,6 @@ public record LaneProperties(
     Duration openingWindow,
     Duration bidExtension,
     Duration breakBetweenLots,
-    Duration retryDelay
+    Duration retryDelay,
+    Duration replyTimeout
 ) { }

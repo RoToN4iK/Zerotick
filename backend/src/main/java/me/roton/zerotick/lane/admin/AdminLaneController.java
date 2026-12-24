@@ -19,21 +19,21 @@ public class AdminLaneController {
     @PostMapping("/api/admin/lanes")
     @ResponseStatus(HttpStatus.CREATED)
     LaneDetails create(@Valid @RequestBody CreateLaneRequest request) {
-        return laneViewService.get(laneService.create(request));
+        return laneViewService.get(laneService.create(request), null);
     }
 
     @PutMapping("/api/admin/lanes/{id}")
     LaneDetails update(@PathVariable Long id, @Valid @RequestBody UpdateLaneRequest request) {
         laneService.update(id, request);
 
-        return laneViewService.get(id);
+        return laneViewService.get(id, null);
     }
 
     @PutMapping("/api/admin/lanes/{id}/lots")
     LaneDetails setLots(@PathVariable Long id, @Valid @RequestBody LaneLotsRequest request) {
         laneService.setLots(id, request.lotIds());
 
-        return laneViewService.get(id);
+        return laneViewService.get(id, null);
     }
 
     @DeleteMapping("/api/admin/lanes/{id}")

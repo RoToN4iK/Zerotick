@@ -5,12 +5,13 @@ import me.roton.zerotick.lot.LotStatus;
 import me.roton.zerotick.vehicle.seller.VehicleResponse;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public record LotDetails(
     Long id, LotStatus status, BigDecimal price, BigDecimal startingBid, BigDecimal currentBid,
-    Boolean reserveMet, VehicleResponse vehicle
+    Boolean reserveMet, VehicleResponse vehicle, List<BidView> bids
 ) {
-    public static LotDetails from(Lot lot) {
+    public static LotDetails from(Lot lot, List<BidView> bids) {
         return new LotDetails(
             lot.getId(),
             lot.getStatus(),
@@ -18,7 +19,8 @@ public record LotDetails(
             lot.getStartingBid(),
             lot.getCurrentBid(),
             reserveMet(lot),
-            VehicleResponse.from(lot.getVehicle())
+            VehicleResponse.from(lot.getVehicle()),
+            bids
         );
     }
 

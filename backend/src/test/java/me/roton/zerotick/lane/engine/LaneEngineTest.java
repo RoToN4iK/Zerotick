@@ -5,16 +5,9 @@ import me.roton.zerotick.bidding.BiddingProperties;
 import me.roton.zerotick.bidding.BiddingProperties.Step;
 import me.roton.zerotick.common.error.ApiException;
 import me.roton.zerotick.common.error.ErrorCode;
-import me.roton.zerotick.lane.engine.LaneCommand.Pause;
-import me.roton.zerotick.lane.engine.LaneCommand.PlaceBid;
-import me.roton.zerotick.lane.engine.LaneCommand.Resume;
+import me.roton.zerotick.lane.engine.LaneCommand.*;
 import me.roton.zerotick.lane.engine.LaneCommand.Shutdown;
-import me.roton.zerotick.lane.engine.LaneCommand.Start;
-import me.roton.zerotick.lane.engine.LaneEvent.BidPlaced;
-import me.roton.zerotick.lane.engine.LaneEvent.LaneFinished;
-import me.roton.zerotick.lane.engine.LaneEvent.LotClosed;
-import me.roton.zerotick.lane.engine.LaneEvent.LotOpened;
-import me.roton.zerotick.lane.engine.LaneEvent.LotResumed;
+import me.roton.zerotick.lane.engine.LaneEvent.*;
 import me.roton.zerotick.lot.LotStatus;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -22,21 +15,9 @@ import org.junit.jupiter.api.Timeout;
 import org.springframework.http.HttpStatus;
 
 import java.math.BigDecimal;
-import java.time.Clock;
-import java.time.Duration;
-import java.time.Instant;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Deque;
-import java.util.List;
-import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
+import java.time.*;
+import java.util.*;
+import java.util.concurrent.*;
 import java.util.function.Consumer;
 import java.util.stream.LongStream;
 
@@ -489,7 +470,7 @@ class LaneEngineTest {
         BidSteps steps = new BidSteps(new BiddingProperties(
             List.of(step("0", "25"), step("1000", "50"), step("5000", "100"), step("15000", "250")), Duration.ofHours(24)));
         LaneProperties props = new LaneProperties(
-            Duration.ofSeconds(20), Duration.ofSeconds(10), Duration.ofSeconds(3), Duration.ofSeconds(1));
+            Duration.ofSeconds(20), Duration.ofSeconds(10), Duration.ofSeconds(3), Duration.ofSeconds(1), Duration.ofSeconds(3));
         return new LaneEngine(LANE, store, steps, props, timer, clock, listener);
     }
 

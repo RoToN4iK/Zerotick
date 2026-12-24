@@ -5,3 +5,9 @@ zerotick:
   admin:
     email: admin@zerotick.test
     password: test-only-admin-password
+  lane:
+    opening-window: 3s
+    bid-extension: 1s
+    break-between-lots: 300ms
+    retry-delay: 200ms
+    start-check: 100ms

@@ -28,5 +28,6 @@ public enum ErrorCode {
     LOT_NOT_LIVE,
     OWN_LOT,
     ALREADY_LEADING,
-    BID_TOO_LOW
+    BID_TOO_LOW,
+    RESULT_UNKNOWN
 }

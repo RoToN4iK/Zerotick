@@ -1,0 +1,87 @@
+package me.roton.zerotick.lane.engine;
+
+import me.roton.zerotick.common.error.ApiException;
+import me.roton.zerotick.common.error.ErrorCode;
+import me.roton.zerotick.lane.LaneRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+
+@Service
+public class LaneGateway {
+    private final LaneRegistry registry;
+    private final LaneRepository lanes;
+    private final LaneProperties props;
+
+    public LaneGateway(LaneRegistry registry, LaneRepository lanes, LaneProperties props) {
+        this.registry = registry;
+        this.lanes = lanes;
+        this.props = props;
+    }
+
+    public BidResult placeBid(long laneId, long lotId, long bidderId, BigDecimal amount) {
+        Optional<LaneEngine> engine = registry.find(laneId);
+        if (engine.isEmpty()) {
+            throw new ApiException(HttpStatus.CONFLICT, ErrorCode.LOT_NOT_LIVE, "Lot is not live");
+        }
+
+        CompletableFuture<BidResult> reply = new CompletableFuture<>();
+        engine.get().submit(new LaneCommand.PlaceBid(lotId, bidderId, amount, reply));
+
+        return await(reply);
+    }
+
+    private <T> T await(CompletableFuture<T> reply) {
+        try {
+            return reply.get(props.replyTimeout().toMillis(), TimeUnit.MILLISECONDS);
+        } catch (ExecutionException e) {
+            if (e.getCause() instanceof ApiException api) {
+                throw api;
+            }
+            throw unknown();
+        } catch (TimeoutException e) {
+            reply.cancel(false);
+            throw unknown();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw unknown();
+        }
+    }
+
+    public void pause(long laneId) {
+        CompletableFuture<Void> reply = new CompletableFuture<>();
+        running(laneId).submit(new LaneCommand.Pause(reply));
+
+        await(reply);
+    }
+
+    public void resume(long laneId) {
+        CompletableFuture<Void> reply = new CompletableFuture<>();
+        running(laneId).submit(new LaneCommand.Resume(reply));
+
+        await(reply);
+    }
+
+    private LaneEngine running(long laneId) {
+        if (!lanes.existsById(laneId)) {
+            throw new ApiException(HttpStatus.NOT_FOUND, ErrorCode.LANE_NOT_FOUND, "Lane not found");
+        }
+
+        Optional<LaneEngine> engine = registry.find(laneId);
+        if (engine.isEmpty()) {
+            throw new ApiException(HttpStatus.CONFLICT, ErrorCode.INVALID_LANE_STATUS, "Invalid lane status");
+        }
+
+        return engine.get();
+    }
+
+    private static ApiException unknown() {
+        return new ApiException(HttpStatus.GATEWAY_TIMEOUT, ErrorCode.RESULT_UNKNOWN, "Result is unknown, reload the lane");
+    }
+}

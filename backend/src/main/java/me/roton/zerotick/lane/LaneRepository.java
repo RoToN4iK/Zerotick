@@ -1,11 +1,10 @@
 package me.roton.zerotick.lane;
 
 import jakarta.persistence.LockModeType;
-import org.springframework.data.jpa.repository.EntityGraph;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
-import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.*;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,4 +20,11 @@ public interface LaneRepository extends JpaRepository<Lane, Long> {
     Optional<Lane> findForUpdate(Long id);
 
     boolean existsByYardId(Long yardId);
+
+    List<Lane> findByStatusAndStartsAtLessThanEqual(LaneStatus status, Instant now);
+
+    @Transactional
+    @Modifying
+    @Query("update Lane l set l.status = RUNNING where l.id = :id and l.status = SCHEDULED")
+    int markRunning(Long id);
 }

@@ -45,6 +45,8 @@ zerotick:
     bid-extension: 10s
     break-between-lots: 3s
     retry-delay: 1s
+    reply-timeout: 3s
+    start-check: 1s
   bidding:
     approval-window: 24h
     steps:

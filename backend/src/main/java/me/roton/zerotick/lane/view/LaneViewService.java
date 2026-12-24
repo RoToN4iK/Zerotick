@@ -1,15 +1,24 @@
 package me.roton.zerotick.lane.view;
 
+import me.roton.zerotick.bidding.BidSteps;
+import me.roton.zerotick.bidding.BidderAlias;
 import me.roton.zerotick.common.error.ApiException;
 import me.roton.zerotick.common.error.ErrorCode;
 import me.roton.zerotick.lane.Lane;
 import me.roton.zerotick.lane.LaneRepository;
 import me.roton.zerotick.lane.LaneStatus;
+import me.roton.zerotick.lot.Lot;
 import me.roton.zerotick.lot.LotRepository;
+import me.roton.zerotick.lot.LotStatus;
+import me.roton.zerotick.lot.catalog.LotCard;
+import me.roton.zerotick.yard.view.YardResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,10 +26,16 @@ import java.util.Optional;
 public class LaneViewService {
     private final LaneRepository lanes;
     private final LotRepository lots;
+    private final BidSteps steps;
+    private final BidderAlias alias;
+    private final Clock clock;
 
-    public LaneViewService(LaneRepository lanes, LotRepository lots) {
+    public LaneViewService(LaneRepository lanes, LotRepository lots, BidSteps steps, BidderAlias alias, Clock clock) {
         this.lanes = lanes;
         this.lots = lots;
+        this.steps = steps;
+        this.alias = alias;
+        this.clock = clock;
     }
 
     @Transactional(readOnly = true)
@@ -29,13 +44,37 @@ public class LaneViewService {
     }
 
     @Transactional(readOnly = true)
-    public LaneDetails get(Long id) {
+    public LaneDetails get(Long id, Long viewerId) {
         Optional<Lane> lane = lanes.findWithYardById(id);
 
         if (lane.isEmpty()) {
             throw new ApiException(HttpStatus.NOT_FOUND, ErrorCode.LANE_NOT_FOUND, "Lane not found");
         }
 
-        return LaneDetails.from(lane.get(), lots.findByLaneIdOrderBySequence(id));
+        return details(lane.get(), lots.findByLaneIdOrderBySequence(id), viewerId);
+    }
+
+    private LaneDetails details(Lane lane, List<Lot> queue, Long viewerId) {
+        Instant closesAt = null;
+        BigDecimal nextBid = null;
+        String leader = null;
+        Boolean leading = null;
+
+        for (Lot lot : queue) {
+            if (lot.getStatus() != LotStatus.LIVE) {
+                continue;
+            }
+
+            closesAt = lot.getClosesAt();
+            nextBid = steps.minimumNext(lot.getStartingBid(), lot.getCurrentBid());
+            leader = lot.getLeaderId() == null ? null : alias.of(lot.getLeaderId());
+            leading = viewerId == null ? null : viewerId.equals(lot.getLeaderId());
+        }
+
+        return new LaneDetails(
+            lane.getId(), lane.getName(), lane.getStatus(), lane.getStartsAt(), YardResponse.from(lane.getYard()),
+            lane.getCurrentLotId(), closesAt, nextBid, leader, leading,
+            clock.instant(), queue.stream().map(LotCard::from).toList()
+        );
     }
 }

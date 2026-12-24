@@ -24,6 +24,6 @@ public class CatalogController {
 
     @GetMapping("/api/lots/{id}")
     LotDetails get(@PathVariable Long id) {
-        return LotDetails.from(catalogService.get(id));
+        return catalogService.get(id);
     }
 }
