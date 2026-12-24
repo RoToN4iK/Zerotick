@@ -1,5 +1,6 @@
 package me.roton.zerotick.lot.seller;
 
+import me.roton.zerotick.bidding.BidProcessor;
 import me.roton.zerotick.common.error.ApiException;
 import me.roton.zerotick.common.error.ErrorCode;
 import me.roton.zerotick.lot.Lot;
@@ -18,10 +19,12 @@ import java.util.Optional;
 public class SellerLotService {
     private final LotRepository lots;
     private final VehicleRepository vehicles;
+    private final BidProcessor processor;
 
-    public SellerLotService(LotRepository lots, VehicleRepository vehicles) {
+    public SellerLotService(LotRepository lots, VehicleRepository vehicles, BidProcessor processor) {
         this.lots = lots;
         this.vehicles = vehicles;
+        this.processor = processor;
     }
 
     @Transactional(readOnly = true)
@@ -54,8 +57,12 @@ public class SellerLotService {
     @Transactional
     public Lot moveTo(Long sellerId, Long lotId, LotStatus next) {
         Lot lot = find(sellerId, lotId);
-        lot.moveTo(next);
 
+        if (next == LotStatus.CANCELED) {
+            processor.release(lot);
+        }
+
+        lot.moveTo(next);
         return lot;
     }
 

@@ -13,8 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 @EnableConfigurationProperties(WalletProperties.class)
@@ -95,5 +94,17 @@ public class WalletService {
     public void release(Long userId, Long lotId, BigDecimal amount) {
         wallets.release(userId, amount);
         ledger.save(LedgerEntry.release(userId, lotId, amount));
+    }
+
+    @Transactional
+    public Map<Long, BigDecimal> lockAvailable(Collection<Long> userIds) {
+        Map<Long, BigDecimal> available = new HashMap<>();
+
+        for (Wallet wallet : wallets.findForUpdate(userIds)) {
+            BigDecimal buyingPower = wallet.getDeposit().multiply(props.buyingPowerMultiplier());
+            available.put(wallet.getUserId(), buyingPower.subtract(wallet.getReserved()));
+        }
+
+        return available;
     }
 }

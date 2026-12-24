@@ -29,5 +29,7 @@ public enum ErrorCode {
     OWN_LOT,
     ALREADY_LEADING,
     BID_TOO_LOW,
-    RESULT_UNKNOWN
+    RESULT_UNKNOWN,
+    LOT_NOT_OPEN,
+    MAX_BID_NOT_FOUND
 }

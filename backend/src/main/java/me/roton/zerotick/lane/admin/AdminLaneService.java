@@ -1,5 +1,6 @@
 package me.roton.zerotick.lane.admin;
 
+import me.roton.zerotick.bidding.BidProcessor;
 import me.roton.zerotick.common.error.ApiException;
 import me.roton.zerotick.common.error.ErrorCode;
 import me.roton.zerotick.lane.Lane;
@@ -25,11 +26,13 @@ public class AdminLaneService {
     private final LaneRepository lanes;
     private final LotRepository lots;
     private final YardService yardService;
+    private final BidProcessor processor;
 
-    public AdminLaneService(LaneRepository lanes, LotRepository lots, YardService yardService) {
+    public AdminLaneService(LaneRepository lanes, LotRepository lots, YardService yardService, BidProcessor processor) {
         this.lanes = lanes;
         this.lots = lots;
         this.yardService = yardService;
+        this.processor = processor;
     }
 
     @Transactional
@@ -51,7 +54,7 @@ public class AdminLaneService {
     public void delete(Long id) {
         Lane lane = findScheduled(id);
 
-        lots.findByLaneIdOrderBySequence(id).forEach(it -> it.moveTo(LotStatus.LISTED));
+        lots.findByLaneIdOrderBySequence(id).forEach(this::removeFromLane);
         lanes.delete(lane);
     }
 
@@ -61,7 +64,7 @@ public class AdminLaneService {
 
         lots.findByLaneIdOrderBySequence(id).forEach(it -> {
             if (!lotIds.contains(it.getId())) {
-                it.moveTo(LotStatus.LISTED);
+                removeFromLane(it);
             }
         });
 
@@ -94,5 +97,10 @@ public class AdminLaneService {
         }
 
         return lane.get();
+    }
+
+    private void removeFromLane(Lot lot) {
+        processor.release(lot);
+        lot.moveTo(LotStatus.LISTED);
     }
 }
