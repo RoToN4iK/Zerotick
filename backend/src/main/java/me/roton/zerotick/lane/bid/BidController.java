@@ -2,7 +2,7 @@ package me.roton.zerotick.lane.bid;
 
 import jakarta.validation.Valid;
 import me.roton.zerotick.lane.engine.BidResult;
-import me.roton.zerotick.lane.engine.LaneGateway;
+import me.roton.zerotick.lane.runtime.LaneGateway;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.PathVariable;

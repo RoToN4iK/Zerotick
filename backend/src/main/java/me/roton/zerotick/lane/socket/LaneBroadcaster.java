@@ -3,7 +3,7 @@ package me.roton.zerotick.lane.socket;
 import me.roton.zerotick.bidding.BidSteps;
 import me.roton.zerotick.bidding.BidderAlias;
 import me.roton.zerotick.lane.engine.LaneEvent;
-import me.roton.zerotick.lane.engine.LiveLot;
+import me.roton.zerotick.lane.engine.store.LiveLot;
 import me.roton.zerotick.lot.LotStatus;
 import org.springframework.context.event.EventListener;
 import org.springframework.messaging.simp.SimpMessagingTemplate;

@@ -1,4 +1,4 @@
-package me.roton.zerotick.lane.engine;
+package me.roton.zerotick.lane.engine.store;
 
 import me.roton.zerotick.bidding.Bid;
 import me.roton.zerotick.bidding.BidRepository;

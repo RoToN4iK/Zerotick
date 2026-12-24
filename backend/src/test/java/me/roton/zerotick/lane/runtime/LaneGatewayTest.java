@@ -1,20 +1,23 @@
-package me.roton.zerotick.lane.engine;
+package me.roton.zerotick.lane.runtime;
 
 import me.roton.zerotick.common.error.ApiException;
 import me.roton.zerotick.lane.LaneRepository;
+import me.roton.zerotick.lane.engine.LaneCommand.PlaceBid;
+import me.roton.zerotick.lane.engine.LaneEngine;
+import me.roton.zerotick.lane.engine.LaneProperties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
+import org.mockito.ArgumentCaptor;
 
 import java.math.BigDecimal;
-import java.time.Clock;
 import java.time.Duration;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
 @Timeout(10)
 class LaneGatewayTest {
@@ -22,13 +25,9 @@ class LaneGatewayTest {
 
     private final LaneProperties props = new LaneProperties(
         Duration.ofSeconds(20), Duration.ofSeconds(10), Duration.ofSeconds(3), Duration.ofSeconds(1), Duration.ofMillis(100));
-    private final LiveLotStore store = mock(LiveLotStore.class);
+    private final LaneEngine engine = mock(LaneEngine.class);
     private final LaneRegistry registry = mock(LaneRegistry.class);
     private final LaneGateway gateway = new LaneGateway(registry, mock(LaneRepository.class), props);
-    private final LaneEngine engine = new LaneEngine(
-        LANE, store, null, props, (delay, task) -> {
-    }, Clock.systemUTC(), event -> {
-    });
 
     @BeforeEach
     void laneIsRunning() {
@@ -39,19 +38,18 @@ class LaneGatewayTest {
     void silentLaneMeansUnknownResult() {
         assertUnknown();
 
-        assertThat(engine.poll()).isInstanceOfSatisfying(
-            LaneCommand.PlaceBid.class, bid -> assertThat(bid.reply()).isDone());
+        ArgumentCaptor<PlaceBid> bid = ArgumentCaptor.forClass(PlaceBid.class);
+        verify(engine).submit(bid.capture());
+        assertThat(bid.getValue().reply()).isDone();
     }
 
     @Test
     void unexpectedErrorMeansUnknownResult() {
-        Thread.ofVirtual().start(() -> {
-            LaneCommand command;
-            while ((command = engine.poll()) == null) {
-                Thread.onSpinWait();
-            }
-            ((LaneCommand.PlaceBid) command).reply().completeExceptionally(new IllegalStateException("database is down"));
-        });
+        doAnswer(call -> {
+            PlaceBid bid = call.getArgument(0);
+            bid.reply().completeExceptionally(new IllegalStateException("database is down"));
+            return null;
+        }).when(engine).submit(any());
 
         assertUnknown();
     }

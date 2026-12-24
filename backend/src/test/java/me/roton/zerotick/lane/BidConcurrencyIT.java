@@ -2,7 +2,7 @@ package me.roton.zerotick.lane;
 
 import me.roton.zerotick.ApiIT;
 import me.roton.zerotick.common.error.ApiException;
-import me.roton.zerotick.lane.engine.LaneGateway;
+import me.roton.zerotick.lane.runtime.LaneGateway;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

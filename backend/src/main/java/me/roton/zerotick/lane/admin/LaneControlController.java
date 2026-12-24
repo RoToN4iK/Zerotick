@@ -1,6 +1,6 @@
 package me.roton.zerotick.lane.admin;
 
-import me.roton.zerotick.lane.engine.LaneGateway;
+import me.roton.zerotick.lane.runtime.LaneGateway;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
