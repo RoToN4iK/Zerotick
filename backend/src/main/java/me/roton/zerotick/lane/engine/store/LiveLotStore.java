@@ -11,6 +11,10 @@ public interface LiveLotStore {
 
     LiveLot placeBid(LiveLot live, long bidderId, BigDecimal amount, Instant closesAt);
 
+    LiveLot setMaxBid(LiveLot lot, long bidderId, BigDecimal maxAmount, Instant closesAt);
+
+    void cancelMaxBid(LiveLot lot, long bidderId);
+
     LotStatus close(LiveLot live, Instant now);
 
     void finishLane(long laneId);

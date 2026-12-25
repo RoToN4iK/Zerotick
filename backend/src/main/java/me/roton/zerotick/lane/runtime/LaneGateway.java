@@ -30,13 +30,10 @@ public class LaneGateway {
     }
 
     public BidResult placeBid(long laneId, long lotId, long bidderId, BigDecimal amount) {
-        Optional<LaneEngine> engine = registry.find(laneId);
-        if (engine.isEmpty()) {
-            throw new ApiException(HttpStatus.CONFLICT, ErrorCode.LOT_NOT_LIVE, "Lot is not live");
-        }
+        LaneEngine engine = live(laneId);
 
         CompletableFuture<BidResult> reply = new CompletableFuture<>();
-        engine.get().submit(new LaneCommand.PlaceBid(lotId, bidderId, amount, reply));
+        engine.submit(new LaneCommand.PlaceBid(lotId, bidderId, amount, reply));
 
         return await(reply);
     }
@@ -56,6 +53,20 @@ public class LaneGateway {
             Thread.currentThread().interrupt();
             throw unknown();
         }
+    }
+
+    public void setMaxBid(long laneId, long lotId, long bidderId, BigDecimal maxAmount) {
+        CompletableFuture<Void> reply = new CompletableFuture<>();
+        live(laneId).submit(new LaneCommand.SetMaxBid(lotId, bidderId, maxAmount, reply));
+
+        await(reply);
+    }
+
+    public void cancelMaxBid(long laneId, long lotId, long bidderId) {
+        CompletableFuture<Void> reply = new CompletableFuture<>();
+        live(laneId).submit(new LaneCommand.CancelMaxBid(lotId, bidderId, reply));
+
+        await(reply);
     }
 
     public void pause(long laneId) {
@@ -83,6 +94,11 @@ public class LaneGateway {
         }
 
         return engine.get();
+    }
+
+    private LaneEngine live(long laneId) {
+        return registry.find(laneId)
+            .orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, ErrorCode.LOT_NOT_LIVE, "Lot is not live"));
     }
 
     private static ApiException unknown() {

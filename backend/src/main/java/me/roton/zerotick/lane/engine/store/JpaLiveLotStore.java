@@ -1,14 +1,11 @@
 package me.roton.zerotick.lane.engine.store;
 
-import me.roton.zerotick.bidding.Bid;
-import me.roton.zerotick.bidding.BidRepository;
-import me.roton.zerotick.bidding.BidSource;
+import me.roton.zerotick.bidding.BidProcessor;
 import me.roton.zerotick.bidding.BiddingProperties;
 import me.roton.zerotick.lane.LaneRepository;
 import me.roton.zerotick.lot.Lot;
 import me.roton.zerotick.lot.LotRepository;
 import me.roton.zerotick.lot.LotStatus;
-import me.roton.zerotick.wallet.WalletService;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,15 +18,13 @@ import java.util.Optional;
 public class JpaLiveLotStore implements LiveLotStore {
     private final LaneRepository lanes;
     private final LotRepository lots;
-    private final BidRepository bids;
-    private final WalletService walletService;
+    private final BidProcessor processor;
     private final BiddingProperties props;
 
-    public JpaLiveLotStore(LaneRepository lanes, LotRepository lots, BidRepository bids, WalletService walletService, BiddingProperties props) {
+    public JpaLiveLotStore(LaneRepository lanes, LotRepository lots, BidProcessor processor, BiddingProperties props) {
         this.lanes = lanes;
         this.lots = lots;
-        this.bids = bids;
-        this.walletService = walletService;
+        this.processor = processor;
         this.props = props;
     }
 
@@ -52,10 +47,9 @@ public class JpaLiveLotStore implements LiveLotStore {
     @Transactional
     public LiveLot placeBid(LiveLot live, long bidderId, BigDecimal amount, Instant closesAt) {
         Lot lot = find(live);
-        moveMoney(live, bidderId, amount);
-        lot.acceptBid(bidderId, amount, closesAt);
 
-        bids.save(new Bid(lot.getId(), bidderId, amount, BidSource.MANUAL));
+        processor.placeBid(lot, bidderId, amount);
+        lot.extend(closesAt);
         lots.flush();
 
         return LiveLot.from(lot);
@@ -63,9 +57,30 @@ public class JpaLiveLotStore implements LiveLotStore {
 
     @Override
     @Transactional
+    public LiveLot setMaxBid(LiveLot live, long bidderId, BigDecimal maxAmount, Instant closesAt) {
+        Lot lot = find(live);
+        processor.setMax(lot, bidderId, maxAmount);
+
+        if (!LiveLot.from(lot).sameBid(live)) {
+            lot.extend(closesAt);
+        }
+
+        lots.flush();
+        return LiveLot.from(lot);
+    }
+
+    @Override
+    @Transactional
+    public void cancelMaxBid(LiveLot live, long bidderId) {
+        processor.cancelMax(find(live), bidderId);
+    }
+
+    @Override
+    @Transactional
     public LotStatus close(LiveLot live, Instant now) {
         Lot lot = find(live);
 
+        processor.cancelAll(lot);
         lot.close(now, now.plus(props.approvalWindow()));
 
         return lot.getStatus();
@@ -75,18 +90,6 @@ public class JpaLiveLotStore implements LiveLotStore {
     @Transactional
     public void finishLane(long laneId) {
         lanes.findForUpdate(laneId).orElseThrow().finish();
-    }
-
-    private void moveMoney(LiveLot live, long bidderId, BigDecimal amount) {
-        if (live.leaderId() == null) {
-            walletService.reserve(bidderId, live.id(), amount);
-        } else if (live.leaderId() < bidderId) {
-            walletService.release(live.leaderId(), live.id(), live.currentBid());
-            walletService.reserve(bidderId, live.id(), amount);
-        } else {
-            walletService.reserve(bidderId, live.id(), amount);
-            walletService.release(live.leaderId(), live.id(), live.currentBid());
-        }
     }
 
     @Override

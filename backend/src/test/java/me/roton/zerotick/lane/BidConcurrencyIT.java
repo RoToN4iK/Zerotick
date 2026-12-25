@@ -108,6 +108,38 @@ class BidConcurrencyIT extends ApiIT {
     }
 
     @Test
+    void bidsAndMaxBidsInTwoLanes() throws Exception {
+        long firstLot = listLot(seller, "100", "null");
+        long secondLot = listLot(seller, "100", "null");
+        long firstLane = startLane(firstLot);
+        long secondLane = startLane(secondLot);
+        waitForLots("LIVE", firstLot, secondLot);
+        List<Long> bidders = new ArrayList<>();
+        for (int i = 0; i < 6; i++) {
+            bidders.add(quickBuyer(i % 2 == 0 ? 2000 : 150));
+        }
+
+        List<Callable<String>> tasks = new ArrayList<>();
+        for (int i = 0; i < 90; i++) {
+            long lane = i % 2 == 0 ? firstLane : secondLane;
+            long lot = i % 2 == 0 ? firstLot : secondLot;
+            long bidder = bidders.get(i * 5 % 6);
+            BigDecimal amount = new BigDecimal(100 + i * 53 % 90 * 25);
+            tasks.add(i % 3 == 0 ? () -> bid(lane, lot, bidder, amount.toString()) : () -> setMax(lane, lot, bidder, amount));
+        }
+
+        assertThat(together(tasks)).contains(ACCEPTED)
+            .isSubsetOf(ACCEPTED, "BID_TOO_LOW", "ALREADY_LEADING", "INSUFFICIENT_BUYING_POWER");
+        for (long lot : new long[]{firstLot, secondLot}) {
+            assertThat(jdbc.queryForList("select amount from bids where lot_id = ? order by id", BigDecimal.class, lot)).isSorted();
+            assertThat(jdbc.queryForObject("""
+                select count(*) from max_bids m join lots l on l.id = m.lot_id
+                where m.lot_id = ? and m.status = 'ACTIVE' and m.bidder_id <> l.leader_id
+                """, Integer.class, lot)).isZero();
+        }
+    }
+
+    @Test
     void cancelRacesWithOpening() throws Exception {
         List<Long> canceled = new ArrayList<>();
         List<Long> next = new ArrayList<>();
@@ -142,6 +174,15 @@ class BidConcurrencyIT extends ApiIT {
     private String bid(long lane, long lot, long bidder, String amount) {
         try {
             laneGateway.placeBid(lane, lot, bidder, new BigDecimal(amount));
+            return ACCEPTED;
+        } catch (ApiException e) {
+            return e.getCode().name();
+        }
+    }
+
+    private String setMax(long lane, long lot, long bidder, BigDecimal amount) {
+        try {
+            laneGateway.setMaxBid(lane, lot, bidder, amount);
             return ACCEPTED;
         } catch (ApiException e) {
             return e.getCode().name();

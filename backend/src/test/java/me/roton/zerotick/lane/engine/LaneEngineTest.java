@@ -134,7 +134,7 @@ class LaneEngineTest {
 
             BidResult result = accepted(bid(ANNA, "500"));
 
-            assertThat(result).isEqualTo(new BidResult(10, new BigDecimal("500"), START.plusSeconds(20)));
+            assertThat(result).isEqualTo(new BidResult(10, new BigDecimal("500"), new BigDecimal("500"), true, START.plusSeconds(20)));
             assertThat(last()).isInstanceOfSatisfying(BidPlaced.class, e -> {
                 assertThat(e.seq()).isEqualTo(2);
                 assertThat(e.serverTime()).isEqualTo(START.plusSeconds(5));
@@ -257,6 +257,93 @@ class LaneEngineTest {
 
             assertThat(store.live.leaderId()).isNull();
             assertThat(events).hasSize(1);
+        }
+    }
+
+    @Nested
+    class MaxBids {
+        @Test
+        void newPriceIsAnnouncedAndExtendsLot() {
+            open();
+            clock.advance(15);
+            store.autoPrice = new BigDecimal("500");
+
+            assertThat(setMax(ANNA, "3000")).isCompleted();
+
+            assertThat(last()).isInstanceOfSatisfying(BidPlaced.class, e -> {
+                assertThat(e.lot().leaderId()).isEqualTo(ANNA);
+                assertThat(e.lot().currentBid()).isEqualByComparingTo("500");
+                assertThat(e.lot().closesAt()).isEqualTo(START.plusSeconds(25));
+            });
+            assertThat(timer.delay()).isEqualTo(Duration.ofSeconds(10));
+        }
+
+        @Test
+        void samePriceIsSilent() {
+            open();
+            accepted(bid(ANNA, "500"));
+            Runnable before = timer.peek();
+            int announced = events.size();
+            clock.advance(15);
+
+            assertThat(setMax(ANNA, "3000")).isCompleted();
+
+            assertThat(events).hasSize(announced);
+            assertThat(timer.peek()).isSameAs(before);
+            accepted(bid(BORIS, "525"));
+        }
+
+        @Test
+        void maxNeedsLiveLot() {
+            assertRejected(setMax(ANNA, "3000"), "LOT_NOT_LIVE");
+            open();
+            pause();
+            assertRejected(setMax(ANNA, "3000"), "LANE_PAUSED");
+            assertRejected(cancelMax(ANNA), "LANE_PAUSED");
+            resume();
+            clock.advance(20);
+            assertRejected(setMax(ANNA, "3000"), "LOT_NOT_LIVE");
+            assertRejected(cancelMax(ANNA), "LOT_NOT_LIVE");
+        }
+
+        @Test
+        void refusalKeepsLotOpen() {
+            open();
+            store.failure = new ApiException(HttpStatus.CONFLICT, ErrorCode.BID_TOO_LOW, "Too low");
+            assertRejected(setMax(ANNA, "1"), "BID_TOO_LOW");
+            store.failure = new ApiException(HttpStatus.CONFLICT, ErrorCode.MAX_BID_NOT_FOUND, "None");
+            assertRejected(cancelMax(ANNA), "MAX_BID_NOT_FOUND");
+
+            assertThat(cancelMax(ANNA)).isCompleted();
+            assertThat(events).hasSize(1);
+            accepted(bid(ANNA, "500"));
+        }
+
+        @Test
+        void abandonedMaxIsSkipped() {
+            open();
+            CompletableFuture<Void> reply = new CompletableFuture<>();
+            reply.cancel(false);
+            int calls = store.calls;
+
+            engine.handle(new SetMaxBid(10, ANNA, new BigDecimal("3000"), reply));
+
+            assertThat(store.calls).isEqualTo(calls);
+        }
+
+        @Test
+        void bidderLearnsThatProxyAnswered() {
+            open();
+            accepted(bid(ANNA, "500"));
+            store.proxyLeader = ANNA;
+            store.autoPrice = new BigDecimal("650");
+
+            BidResult result = accepted(bid(BORIS, "600"));
+
+            assertThat(result.amount()).isEqualByComparingTo("600");
+            assertThat(result.currentBid()).isEqualByComparingTo("650");
+            assertThat(result.leading()).isFalse();
+            assertRejected(bid(ANNA, "700"), "ALREADY_LEADING");
         }
     }
 
@@ -503,6 +590,18 @@ class LaneEngineTest {
         return reply;
     }
 
+    private CompletableFuture<Void> setMax(long bidder, String max) {
+        CompletableFuture<Void> reply = new CompletableFuture<>();
+        engine.handle(new SetMaxBid(10, bidder, new BigDecimal(max), reply));
+        return reply;
+    }
+
+    private CompletableFuture<Void> cancelMax(long bidder) {
+        CompletableFuture<Void> reply = new CompletableFuture<>();
+        engine.handle(new CancelMaxBid(10, bidder, reply));
+        return reply;
+    }
+
     private CompletableFuture<Void> pause() {
         CompletableFuture<Void> reply = new CompletableFuture<>();
         engine.handle(new Pause(reply));
@@ -596,6 +695,8 @@ class LaneEngineTest {
         private final List<BigDecimal> amounts = new ArrayList<>();
         private LiveLot live;
         private RuntimeException failure;
+        private BigDecimal autoPrice;
+        private Long proxyLeader;
         private boolean finished;
         private boolean paused;
         private int calls;
@@ -632,8 +733,24 @@ class LaneEngineTest {
             assertThat(lot).isEqualTo(live);
             amounts.add(amount);
             live = new LiveLot(lot.id(), lot.sellerId(), lot.startingBid(), lot.reservePrice(),
-                amount, bidderId, closesAt, lot.version() + 1);
+                proxyLeader == null ? amount : autoPrice, proxyLeader == null ? bidderId : proxyLeader, closesAt, lot.version() + 1);
             return live;
+        }
+
+        @Override
+        public LiveLot setMaxBid(LiveLot lot, long bidderId, BigDecimal maxAmount, Instant closesAt) {
+            call();
+            assertThat(lot).isEqualTo(live);
+            if (autoPrice != null) {
+                live = new LiveLot(lot.id(), lot.sellerId(), lot.startingBid(), lot.reservePrice(),
+                    autoPrice, bidderId, closesAt, lot.version() + 1);
+            }
+            return live;
+        }
+
+        @Override
+        public void cancelMaxBid(LiveLot lot, long bidderId) {
+            call();
         }
 
         @Override

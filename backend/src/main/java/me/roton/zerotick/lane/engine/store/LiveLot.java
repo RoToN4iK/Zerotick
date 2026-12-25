@@ -4,6 +4,7 @@ import me.roton.zerotick.lot.Lot;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Objects;
 
 public record LiveLot(
     long id, long sellerId, BigDecimal startingBid, BigDecimal reservePrice,
@@ -20,5 +21,12 @@ public record LiveLot(
             lot.getClosesAt(),
             lot.getVersion()
         );
+    }
+
+    public boolean sameBid(LiveLot other) {
+        if (currentBid == null || other.currentBid == null) {
+            return currentBid == other.currentBid;
+        }
+        return Objects.equals(leaderId, other.leaderId) && currentBid.compareTo(other.currentBid) == 0;
     }
 }

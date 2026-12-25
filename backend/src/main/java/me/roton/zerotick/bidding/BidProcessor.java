@@ -48,7 +48,7 @@ public class BidProcessor {
         maxBids.flush();
 
         MaxBid created = maxBids.save(new MaxBid(lot.getId(), bidderId, maxAmount));
-        resolve(lot, active(lot), available);
+        resolve(lot, state(lot, lot.getCurrentBid(), lot.getLeaderId()), active(lot), available);
 
         return created;
     }
@@ -58,7 +58,34 @@ public class BidProcessor {
             walletService.release(lot.getLeaderId(), lot.getId(), lot.getCurrentBid());
         }
 
-        active(lot).forEach(bid -> bid.finish(MaxBidStatus.CANCELED));
+        cancelAll(lot);
+    }
+
+    public void placeBid(Lot lot, Long bidderId, BigDecimal amount) {
+        List<MaxBid> active = active(lot);
+        Map<Long, BigDecimal> available = lockAvailable(lot, active, bidderId);
+
+        if (amount.compareTo(available.get(bidderId)) > 0) {
+            throw conflict(ErrorCode.INSUFFICIENT_BUYING_POWER, "Insufficient buying power");
+        }
+
+        bids.save(new Bid(lot.getId(), bidderId, amount, BidSource.MANUAL));
+
+        resolve(lot, state(lot, amount, bidderId), active, available);
+    }
+
+    public void cancelAll(Lot lot) {
+        active(lot).forEach(it -> it.finish(MaxBidStatus.CANCELED));
+    }
+
+    public void cancelMax(Lot lot, Long bidderId) {
+        for (MaxBid bid : active(lot)) {
+            if (bid.getBidderId().equals(bidderId)) {
+                bid.finish(MaxBidStatus.CANCELED);
+                return;
+            }
+        }
+        throw new ApiException(HttpStatus.NOT_FOUND, ErrorCode.MAX_BID_NOT_FOUND, "Max bid is not found");
     }
 
     private void checkMax(Lot lot, Long bidderId, BigDecimal maxAmount, BigDecimal available) {
@@ -98,8 +125,7 @@ public class BidProcessor {
         walletService.reserve(result.leaderId(), lot.getId(), result.currentBid());
     }
 
-    private void resolve(Lot lot, List<MaxBid> active, Map<Long, BigDecimal> available) {
-        AuctionState state = new AuctionState(lot.getStartingBid(), lot.getReservePrice(), lot.getCurrentBid(), lot.getLeaderId());
+    private void resolve(Lot lot, AuctionState state, List<MaxBid> active, Map<Long, BigDecimal> available) {
         List<ProxyBid> proxies = active.stream()
             .map(max -> new ProxyBid(max.getBidderId(), max.getMaxAmount(), available.get(max.getBidderId())))
             .toList();
@@ -143,6 +169,10 @@ public class BidProcessor {
         }
 
         return available;
+    }
+
+    private static AuctionState state(Lot lot, BigDecimal currentBid, Long leaderId) {
+        return new AuctionState(lot.getStartingBid(), lot.getReservePrice(), currentBid, leaderId);
     }
 
     private static ApiException conflict(ErrorCode code, String detail) {

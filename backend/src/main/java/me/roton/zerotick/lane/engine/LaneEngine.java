@@ -80,6 +80,8 @@ public class LaneEngine implements Runnable {
                 case LaneCommand.Start start -> openLot();
                 case LaneCommand.TimerFired fired -> onTimer(fired);
                 case LaneCommand.PlaceBid bid -> onBid(bid);
+                case LaneCommand.SetMaxBid set -> onSetMaxBid(set);
+                case LaneCommand.CancelMaxBid cancel -> onCancelMaxBid(cancel);
                 case LaneCommand.Pause pause -> onPause(pause);
                 case LaneCommand.Resume resume -> onResume(resume);
                 case LaneCommand.Shutdown shutdown -> stopped = true;
@@ -172,19 +174,25 @@ public class LaneEngine implements Runnable {
             schedule(Duration.between(now, closesAt));
 
             publish(new LaneEvent.BidPlaced(laneId, ++seq, now, current));
-            bid.reply().complete(new BidResult(current.id(), current.currentBid(), current.closesAt()));
+            boolean leading = current.leaderId() == bid.bidderId();
+            bid.reply().complete(new BidResult(current.id(), bid.amount(), current.currentBid(), leading, current.closesAt()));
         } catch (ApiException e) {
             reject(bid, e);
         }
     }
 
-    private void check(LaneCommand.PlaceBid bid, Instant now) {
+    private void checkLive(long lotId, Instant now) {
         if (paused) {
             throw conflict(ErrorCode.LANE_PAUSED, "Lane is paused");
         }
-        if (current == null || current.id() != bid.lotId() || !now.isBefore(current.closesAt())) {
+        if (current == null || current.id() != lotId || !now.isBefore(current.closesAt())) {
             throw conflict(ErrorCode.LOT_NOT_LIVE, "Lot is not live");
         }
+    }
+
+    private void check(LaneCommand.PlaceBid bid, Instant now) {
+        checkLive(bid.lotId(), now);
+
         if (current.sellerId() == bid.bidderId()) {
             throw conflict(ErrorCode.OWN_LOT, "Its your own lot");
         }
@@ -193,6 +201,45 @@ public class LaneEngine implements Runnable {
         }
         if (bid.amount().compareTo(steps.minimumNext(current.startingBid(), current.currentBid())) < 0) {
             throw conflict(ErrorCode.BID_TOO_LOW, "Bid too low");
+        }
+    }
+
+    private void onSetMaxBid(LaneCommand.SetMaxBid set) {
+        if (set.reply().isDone()) {
+            return;
+        }
+
+        Instant now = clock.instant();
+        try {
+            checkLive(set.lotId(), now);
+
+            LiveLot before = current;
+            this.current = store.setMaxBid(before, set.bidderId(), set.maxAmount(), extend(before.closesAt(), now));
+
+            if (!current.sameBid(before)) {
+                schedule(Duration.between(now, current.closesAt()));
+                publish(new LaneEvent.BidPlaced(laneId, ++seq, now, current));
+            }
+
+            set.reply().complete(null);
+        } catch (ApiException e) {
+            reject(set, e);
+        }
+    }
+
+    private void onCancelMaxBid(LaneCommand.CancelMaxBid cancel) {
+        if (cancel.reply().isDone()) {
+            return;
+        }
+
+        Instant now = clock.instant();
+        try {
+            checkLive(cancel.lotId(), now);
+
+            store.cancelMaxBid(current, cancel.bidderId());
+            cancel.reply().complete(null);
+        } catch (ApiException e) {
+            reject(cancel, e);
         }
     }
 
@@ -235,6 +282,8 @@ public class LaneEngine implements Runnable {
     private static void reject(LaneCommand command, RuntimeException e) {
         switch (command) {
             case LaneCommand.PlaceBid bid -> bid.reply().completeExceptionally(e);
+            case LaneCommand.SetMaxBid set -> set.reply().completeExceptionally(e);
+            case LaneCommand.CancelMaxBid cancel -> cancel.reply().completeExceptionally(e);
             case LaneCommand.Pause pause -> pause.reply().completeExceptionally(e);
             case LaneCommand.Resume resume -> resume.reply().completeExceptionally(e);
             default -> { }
