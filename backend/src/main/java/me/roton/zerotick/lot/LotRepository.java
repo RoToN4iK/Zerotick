@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.*;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -34,6 +35,9 @@ public interface LotRepository extends JpaRepository<Lot, Long>, JpaSpecificatio
 
     @EntityGraph(attributePaths = "vehicle")
     Optional<Lot> findFirstByLaneIdAndStatusOrderBySequence(Long laneId, LotStatus status);
+
+    @Query("select l.id from Lot l where l.status = LotStatus.ON_APPROVAL and l.approvalDeadline <= :now")
+    List<Long> findOverdueApprovals(Instant now);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select l from Lot l where l.id = :id")

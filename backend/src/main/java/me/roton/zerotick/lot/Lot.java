@@ -130,6 +130,27 @@ public class Lot {
         this.closesAt = closesAt;
     }
 
+    public void approve(Instant now) {
+        checkOnApproval();
+
+        moveTo(LotStatus.SOLD);
+        this.soldAt = now;
+        this.approvalDeadline = null;
+    }
+
+    public void reject() {
+        checkOnApproval();
+
+        moveTo(LotStatus.NOT_SOLD);
+        this.approvalDeadline = null;
+    }
+
+    private void checkOnApproval() {
+        if (this.status != LotStatus.ON_APPROVAL) {
+            throw new ApiException(HttpStatus.CONFLICT, ErrorCode.INVALID_LOT_STATUS, "Lot is not on approval");
+        }
+    }
+
     public Long getLaneId() {
         return laneId;
     }

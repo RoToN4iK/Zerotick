@@ -48,6 +48,10 @@ public class LedgerEntry {
         return new LedgerEntry(userId, lotId, LedgerType.RELEASE, null, amount);
     }
 
+    public static LedgerEntry capture(Long userId, Long lotId, BigDecimal amount) {
+        return new LedgerEntry(userId, lotId, LedgerType.CAPTURE, null, amount);
+    }
+
     public Long getLotId() {
         return lotId;
     }

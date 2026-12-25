@@ -97,6 +97,12 @@ public class WalletService {
     }
 
     @Transactional
+    public void capture(Long userId, Long lotId, BigDecimal amount) {
+        wallets.release(userId, amount);
+        ledger.save(LedgerEntry.capture(userId, lotId, amount));
+    }
+
+    @Transactional
     public Map<Long, BigDecimal> lockAvailable(Collection<Long> userIds) {
         Map<Long, BigDecimal> available = new HashMap<>();
 

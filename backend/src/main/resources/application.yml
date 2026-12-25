@@ -49,6 +49,7 @@ zerotick:
     start-check: 1s
   bidding:
     approval-window: 24h
+    approval-check: 1m
     steps:
       - { from: 0, step: 25 }
       - { from: 1000, step: 50 }

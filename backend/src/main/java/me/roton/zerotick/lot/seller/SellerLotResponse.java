@@ -9,7 +9,7 @@ import java.time.Instant;
 
 public record SellerLotResponse(
     Long id, LotStatus status, BigDecimal startingBid, BigDecimal reservePrice,
-    BigDecimal currentBid, BigDecimal price, VehicleResponse vehicle, Instant createdAt
+    BigDecimal currentBid, BigDecimal price, VehicleResponse vehicle, Instant approvalDeadline, Instant createdAt
 ) {
     public static SellerLotResponse from(Lot lot) {
         return new SellerLotResponse(
@@ -20,6 +20,7 @@ public record SellerLotResponse(
             lot.getCurrentBid(),
             lot.getPrice(),
             VehicleResponse.from(lot.getVehicle()),
+            lot.getApprovalDeadline(),
             lot.getCreatedAt()
         );
     }
