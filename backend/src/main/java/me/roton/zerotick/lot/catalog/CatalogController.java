@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @SecurityRequirements
 public class CatalogController {
@@ -25,5 +27,10 @@ public class CatalogController {
     @GetMapping("/api/lots/{id}")
     LotDetails get(@PathVariable Long id) {
         return catalogService.get(id);
+    }
+
+    @GetMapping("/api/lots/makes")
+    List<String> makes() {
+        return catalogService.makes();
     }
 }

@@ -48,4 +48,9 @@ public class CatalogService {
 
         return LotDetails.from(lot.get(), history);
     }
+
+    @Transactional(readOnly = true)
+    public List<String> makes() {
+        return lots.findMakes(LotSpecifications.ACTIVE);
+    }
 }

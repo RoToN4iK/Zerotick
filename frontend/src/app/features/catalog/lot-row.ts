@@ -8,20 +8,7 @@ import { MoneyPipe } from '../../shared/money';
 @Component({
   selector: 'app-lot-row',
   imports: [DecimalPipe, DamageDiagram, MoneyPipe],
-  template: `
-    <app-damage-diagram [damage]="lot().primaryDamage" />
-
-    <div class="about">
-      <h2>{{ lot().year }} {{ lot().make }} {{ lot().model }}</h2>
-      <p>{{ damage() }}, {{ lot().odometerKm | number }} km</p>
-      <p>{{ lot().yard.name }}</p>
-    </div>
-
-    <div class="deal">
-      <strong>{{ lot().price | money }}</strong>
-      <span [class.live]="lot().status === 'LIVE'">{{ status() }}</span>
-    </div>
-  `,
+  templateUrl: './lot-row.html',
   styleUrl: './lot-row.scss',
 })
 export class LotRow {

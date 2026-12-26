@@ -1,0 +1,83 @@
+<h1>Catalog</h1>
+
+<div class="filters">
+  <label>
+    Make
+    <select class="form-select" #makePicker (change)="make.set(makePicker.value)">
+      <option value="">Any make</option>
+      @if (makes.hasValue()) {
+        @for (name of makes.value(); track name) {
+          <option [value]="name">{{ name }}</option>
+        }
+      }
+    </select>
+  </label>
+
+  <label>
+    Damage
+    <select class="form-select" #damagePicker (change)="damage.set(damagePicker.value)">
+      <option value="">Any damage</option>
+      @for (type of damageTypes; track type[0]) {
+        <option [value]="type[0]">{{ type[1] }}</option>
+      }
+    </select>
+  </label>
+
+  <label>
+    Price from, €
+    <input
+      class="form-control"
+      name="priceFrom"
+      type="number"
+      min="0"
+      placeholder="0"
+      #priceFromField
+      (input)="priceFrom.set(priceFromField.value)"
+    />
+  </label>
+
+  <label>
+    Price to, €
+    <input
+      class="form-control"
+      name="priceTo"
+      type="number"
+      min="0"
+      placeholder="Any"
+      #priceToField
+      (input)="priceTo.set(priceToField.value)"
+    />
+  </label>
+</div>
+
+<div class="toolbar">
+  <p>
+    @if (lots.isLoading()) {
+      Loading…
+    } @else if (lots.hasValue()) {
+      {{ lots.value().total }} lots
+    }
+  </p>
+
+  <label>
+    Sort by
+    <select class="form-select" #picker (change)="sort.set(picker.value)">
+      <option value="NEWEST">Newest</option>
+      <option value="PRICE_ASC">Cheapest first</option>
+      <option value="PRICE_DESC">Most expensive first</option>
+      <option value="YEAR_DESC">Newest cars first</option>
+    </select>
+  </label>
+</div>
+
+@if (lots.error()) {
+  <p>Could not load lots</p>
+} @else if (lots.hasValue()) {
+  <div class="d-grid gap-2">
+    @for (lot of lots.value().items; track lot.id) {
+      <app-lot-row [lot]="lot"/>
+    } @empty {
+      <p>No lots found</p>
+    }
+  </div>
+}

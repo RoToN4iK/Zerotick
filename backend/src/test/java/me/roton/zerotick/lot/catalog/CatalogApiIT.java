@@ -135,6 +135,32 @@ class CatalogApiIT extends ApiIT {
     }
 
     @Test
+    void makesAreUniqueAndSorted() throws Exception {
+        String second = make;
+        lot("Golf", 2018, "HAIL", BRNO, "500");
+        lot("Passat", 2019, "BURN", BRNO, "500");
+        String first = "AA" + make;
+        make = first;
+        lot("Polo", 2020, "SIDE", BRNO, "500");
+
+        assertThat(makes()).containsSubsequence(first, second).doesNotHaveDuplicates();
+    }
+
+    @Test
+    void makesWithoutActiveLotsAreHidden() throws Exception {
+        long id = lot("Golf", 2018, "HAIL", BRNO, "500");
+
+        for (String status : List.of("LISTED", "PRE_BIDDING", "LIVE")) {
+            setStatus(id, status);
+            assertThat(makes()).contains(make);
+        }
+        for (String status : List.of("DRAFT", "CANCELED", "SOLD", "NOT_SOLD")) {
+            setStatus(id, status);
+            assertThat(makes()).doesNotContain(make);
+        }
+    }
+
+    @Test
     void finishedLotsAreShownOnlyOnRequest() throws Exception {
         long id = lot("Golf", 2018, "HAIL", BRNO, "500");
         setStatus(id, "SOLD");
@@ -264,6 +290,13 @@ class CatalogApiIT extends ApiIT {
             .andExpect(status().isOk())
             .andReturn().getResponse().getContentAsString();
         return readIds(body);
+    }
+
+    private List<String> makes() throws Exception {
+        String body = mockMvc.perform(get("/api/lots/makes"))
+            .andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsString();
+        return JsonPath.read(body, "$");
     }
 
     private static List<Long> readIds(String body) {

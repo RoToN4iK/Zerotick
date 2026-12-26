@@ -42,4 +42,7 @@ public interface LotRepository extends JpaRepository<Lot, Long>, JpaSpecificatio
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select l from Lot l where l.id = :id")
     Optional<Lot> findForUpdate(Long id);
+
+    @Query("select distinct l.vehicle.make from Lot l where l.status in :statuses order by l.vehicle.make")
+    List<String> findMakes(Collection<LotStatus> statuses);
 }

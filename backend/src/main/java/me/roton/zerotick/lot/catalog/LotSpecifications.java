@@ -15,7 +15,7 @@ import java.util.Set;
 
 public final class LotSpecifications {
     public static final Set<LotStatus> HIDDEN = Set.of(LotStatus.DRAFT, LotStatus.CANCELED);
-    private static final Set<LotStatus> ACTIVE = Set.of(LotStatus.LISTED, LotStatus.PRE_BIDDING, LotStatus.LIVE);
+    public static final Set<LotStatus> ACTIVE = Set.of(LotStatus.LISTED, LotStatus.PRE_BIDDING, LotStatus.LIVE);
 
     private LotSpecifications() {}
 
