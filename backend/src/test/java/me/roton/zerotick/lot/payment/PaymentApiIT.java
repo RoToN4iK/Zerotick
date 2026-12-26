@@ -96,6 +96,13 @@ class PaymentApiIT extends ApiIT {
     }
 
     @Test
+    void lotWithoutBidsHasNoWinner() throws Exception {
+        long lot = listLot(seller, "500", "null");
+
+        assertError(pay(anna, lot), 404, "LOT_NOT_FOUND");
+    }
+
+    @Test
     void doubleClickPaysOnce() throws Exception {
         long lot = closedLot("2500");
         closedLot("5000");

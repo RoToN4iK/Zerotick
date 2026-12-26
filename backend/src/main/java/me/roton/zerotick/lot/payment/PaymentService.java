@@ -30,7 +30,7 @@ public class PaymentService {
     public LotDetails pay(Long buyerId, Long lotId) {
         Optional<Lot> lot = lots.findForUpdate(lotId);
 
-        if (lot.isEmpty() || !lot.get().getLeaderId().equals(buyerId)) {
+        if (lot.isEmpty() || !buyerId.equals(lot.get().getLeaderId())) {
             throw new ApiException(HttpStatus.NOT_FOUND, ErrorCode.LOT_NOT_FOUND, "Lot not found");
         }
 

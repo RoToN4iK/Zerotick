@@ -1,1 +1,32 @@
-@use "bootstrap/scss/bootstrap";
+@use '@fontsource/onest/latin-400.css' as onest400;
+@use '@fontsource/onest/latin-ext-400.css' as onest400ext;
+@use '@fontsource/onest/latin-600.css' as onest600;
+@use '@fontsource/onest/latin-ext-600.css' as onest600ext;
+
+$concrete: #e6eaed;
+$ink: #16303c;
+$petrol: #0c5a6b;
+$marker: #d63a2f;
+$tag: #ffcf33;
+
+@use 'bootstrap/scss/bootstrap' with (
+  $primary: $petrol,
+  $danger: #b52a20,
+  $body-color: $ink,
+  $body-bg: $concrete,
+  $body-tertiary-bg: #fff,
+  $border-color: #c6cfd5,
+  $border-radius: 0.25rem,
+  $font-family-sans-serif: (
+    Onest,
+    system-ui,
+    sans-serif,
+  ),
+  $headings-font-weight: 600
+);
+
+:root {
+  --ink: #{$ink};
+  --marker: #{$marker};
+  --tag: #{$tag};
+}
