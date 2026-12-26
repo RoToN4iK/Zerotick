@@ -1,5 +1,6 @@
-import { Component, effect, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Auth } from './auth/auth';
 
 @Component({
   selector: 'app-navbar',
@@ -8,6 +9,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 })
 export class Navbar {
   protected readonly theme = signal(localStorage.getItem('theme') ?? 'light');
+  protected readonly auth = inject(Auth);
 
   constructor() {
     effect(() => {

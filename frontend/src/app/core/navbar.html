@@ -9,6 +9,13 @@
       <button class="nav-link" type="button" (click)="toggleTheme()">
         {{ theme() === 'dark' ? 'Light theme' : 'Dark theme' }}
       </button>
+
+      @if (auth.user.hasValue()) {
+        <span class="navbar-text px-2">{{ auth.user.value().displayName }}</span>
+        <button class="nav-link" type="button" (click)="auth.logout()">Log out</button>
+      } @else {
+        <a class="nav-link" routerLink="/login" routerLinkActive="active">Log in</a>
+      }
     </div>
   </div>
 </nav>

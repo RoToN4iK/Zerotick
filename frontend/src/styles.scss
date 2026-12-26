@@ -39,6 +39,7 @@ $tag: #ffcf33;
   --muted: #4d6370;
   --field-border: #aebac2;
   --marker: #{$marker};
+  --error: #b52a20;
   --car: #fff;
   --tag: #{$tag};
   --on-tag: #{$ink};
@@ -50,6 +51,7 @@ $tag: #ffcf33;
   --muted: #b4bbd9;
   --field-border: #6272a4;
   --marker: #ff5555;
+  --error: #ff8080;
   --car: #282a36;
   --tag: #f1fa8c;
   --on-tag: #282a36;
@@ -66,4 +68,19 @@ $tag: #ffcf33;
   --bs-btn-active-border-color: #bd93f9;
   --bs-btn-disabled-color: #6272a4;
   --bs-btn-disabled-border-color: #6272a4;
+}
+
+[data-bs-theme='dark'] .btn-primary {
+  --bs-btn-color: #282a36;
+  --bs-btn-bg: #bd93f9;
+  --bs-btn-border-color: #bd93f9;
+  --bs-btn-hover-color: #282a36;
+  --bs-btn-hover-bg: #cfb0fb;
+  --bs-btn-hover-border-color: #cfb0fb;
+  --bs-btn-active-color: #282a36;
+  --bs-btn-active-bg: #cfb0fb;
+  --bs-btn-active-border-color: #cfb0fb;
+  --bs-btn-disabled-color: #282a36;
+  --bs-btn-disabled-bg: #bd93f9;
+  --bs-btn-disabled-border-color: #bd93f9;
 }
