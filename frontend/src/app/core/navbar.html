@@ -1,0 +1,14 @@
+<nav class="navbar navbar-expand bg-body-tertiary border-bottom">
+  <div class="container">
+    <a class="navbar-brand fw-bold" routerLink="/">Zerotick</a>
+    <div class="navbar-nav me-auto">
+      <a class="nav-link" routerLink="/catalog" routerLinkActive="active">Catalog</a>
+      <a class="nav-link" routerLink="/live" routerLinkActive="active">Live</a>
+    </div>
+    <div class="navbar-nav">
+      <button class="nav-link" type="button" (click)="toggleTheme()">
+        {{ theme() === 'dark' ? 'Light theme' : 'Dark theme' }}
+      </button>
+    </div>
+  </div>
+</nav>

@@ -86,7 +86,7 @@ import { DamageType } from '../core/api/lots';
       fill: var(--ink);
     }
     .body {
-      fill: #fff;
+      fill: var(--car);
     }
     .glass {
       fill: none;

@@ -5,7 +5,7 @@ h1 {
 label {
   display: grid;
   gap: 0.25rem;
-  color: #4d6370;
+  color: var(--muted);
   font-size: 0.875rem;
 }
 
@@ -14,7 +14,7 @@ label {
   grid-template-columns: 1.4fr 1.4fr 1fr 1fr;
   gap: 1rem;
   padding: 1rem 1.25rem 1.25rem;
-  background: #fff;
+  background: var(--surface);
 }
 
 .toolbar {

@@ -4,7 +4,7 @@
   gap: 0 1.5rem;
   align-items: center;
   padding: 1rem 1.25rem;
-  background: #fff;
+  background: var(--surface);
 }
 
 h2 {
@@ -14,14 +14,14 @@ h2 {
 
 p {
   margin: 0;
-  color: #4d6370;
+  color: var(--muted);
 }
 
 .deal {
   display: grid;
   justify-items: end;
   gap: 0.25rem;
-  color: #4d6370;
+  color: var(--muted);
   text-align: right;
 }
 
@@ -37,7 +37,7 @@ strong {
   padding: 0 0.5rem;
   border-radius: 0.25rem;
   background: var(--tag);
-  color: var(--ink);
+  color: var(--on-tag);
   font-weight: 600;
 }
 

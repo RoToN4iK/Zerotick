@@ -16,8 +16,13 @@ $tag: #ffcf33;
   $body-bg: $concrete,
   $body-tertiary-bg: #fff,
   $border-color: #c6cfd5,
-  $input-bg: #fff,
-  $input-border-color: #aebac2,
+  $input-bg: var(--surface),
+  $input-border-color: var(--field-border),
+  $body-color-dark: #f8f8f2,
+  $body-bg-dark: #282a36,
+  $body-tertiary-bg-dark: #21222c,
+  $border-color-dark: #44475a,
+  $link-color-dark: #bd93f9,
   $border-radius: 0.25rem,
   $font-family-sans-serif: (
     Onest,
@@ -27,8 +32,25 @@ $tag: #ffcf33;
   $headings-font-weight: 600
 );
 
+/* Light theme; the dark one uses the Dracula palette, https://draculatheme.com */
 :root {
+  --surface: #fff;
   --ink: #{$ink};
+  --muted: #4d6370;
+  --field-border: #aebac2;
   --marker: #{$marker};
+  --car: #fff;
   --tag: #{$tag};
+  --on-tag: #{$ink};
+}
+
+[data-bs-theme='dark'] {
+  --surface: #343746;
+  --ink: #f8f8f2;
+  --muted: #b4bbd9;
+  --field-border: #6272a4;
+  --marker: #ff5555;
+  --car: #282a36;
+  --tag: #f1fa8c;
+  --on-tag: #282a36;
 }
