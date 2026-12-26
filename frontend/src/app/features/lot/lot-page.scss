@@ -12,20 +12,31 @@ h1 {
 .car,
 .deal,
 .bids {
-  padding: 1.25rem;
+  padding: 1.5rem;
+  border-radius: var(--radius);
   background: var(--surface);
 }
 
+.car {
+  padding: 0.75rem;
+}
+
+.tile {
+  padding: 2rem 1.5rem;
+  border-radius: calc(var(--radius) - 0.75rem);
+  background: var(--tint);
+}
+
 app-damage-diagram {
-  max-width: 28rem;
-  margin: 0.5rem auto 1.75rem;
+  max-width: 26rem;
+  margin: 0 auto;
 }
 
 dl {
   display: grid;
   grid-template-columns: 11rem minmax(0, 1fr);
-  gap: 0.5rem 1rem;
-  margin: 0;
+  gap: 0.625rem 1rem;
+  margin: 1.5rem 0.75rem 0.75rem;
 }
 
 dt {
@@ -45,9 +56,14 @@ dd {
 
 .deal strong {
   display: block;
-  font-size: 2.25rem;
+  width: fit-content;
+  margin: 0.5rem 0 0.75rem -0.25rem;
+  padding: 0.25rem 1.25rem;
+  border-radius: 2rem;
+  background: var(--price);
+  color: var(--on-price);
+  font-size: 2rem;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
   line-height: 1.3;
 }
 

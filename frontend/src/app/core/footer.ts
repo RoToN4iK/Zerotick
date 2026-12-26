@@ -5,7 +5,7 @@ import { MetaService } from './meta.service';
 
 @Component({
   selector: 'app-footer',
-  template: `<footer class="container py-3 text-body-secondary border-top">{{ text() }}</footer>`,
+  template: `<footer class="container pb-4 text-body-secondary">{{ text() }}</footer>`,
 })
 export class Footer {
   protected readonly text = toSignal(

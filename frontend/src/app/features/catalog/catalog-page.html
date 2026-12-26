@@ -75,7 +75,7 @@
 @if (lots.error()) {
   <p>Could not load lots</p>
 } @else if (lots.hasValue()) {
-  <div class="d-grid gap-2">
+  <div class="d-grid gap-3">
     @for (lot of lots.value().items; track lot.id) {
       <app-lot-row [lot]="lot"/>
     } @empty {

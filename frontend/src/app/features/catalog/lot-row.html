@@ -1,4 +1,6 @@
-<app-damage-diagram [damage]="lot().primaryDamage"/>
+<div class="tile">
+  <app-damage-diagram [damage]="lot().primaryDamage"/>
+</div>
 
 <div class="about">
   <h2><a [routerLink]="['/lots', lot().id]">{{ lot().year }} {{ lot().make }} {{ lot().model }}</a></h2>

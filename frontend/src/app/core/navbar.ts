@@ -6,6 +6,8 @@ import { Auth } from './auth/auth';
   selector: 'app-navbar',
   imports: [RouterLink, RouterLinkActive],
   templateUrl: './navbar.html',
+  styleUrl: './navbar.scss',
+  host: { class: 'container' },
 })
 export class Navbar {
   protected readonly theme = signal(localStorage.getItem('theme') ?? 'light');

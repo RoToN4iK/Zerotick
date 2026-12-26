@@ -11,7 +11,9 @@
 
   <div class="layout">
     <section class="car">
-      <app-damage-diagram [damage]="car.primaryDamage"/>
+      <div class="tile">
+        <app-damage-diagram [damage]="car.primaryDamage"/>
+      </div>
       <dl>
         <dt>Damage</dt>
         <dd>{{ damages[car.primaryDamage] }}</dd>
