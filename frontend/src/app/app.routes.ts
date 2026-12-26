@@ -8,6 +8,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/catalog/catalog-page').then((m) => m.CatalogPage),
   },
   {
+    path: 'lots/:id',
+    loadComponent: () => import('./features/lot/lot-page').then((m) => m.LotPage),
+  },
+  {
     path: 'live',
     loadComponent: () => import('./features/live/live-page').then((m) => m.LivePage),
   },

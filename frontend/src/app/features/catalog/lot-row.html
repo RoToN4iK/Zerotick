@@ -1,7 +1,7 @@
 <app-damage-diagram [damage]="lot().primaryDamage"/>
 
 <div class="about">
-  <h2>{{ lot().year }} {{ lot().make }} {{ lot().model }}</h2>
+  <h2><a [routerLink]="['/lots', lot().id]">{{ lot().year }} {{ lot().make }} {{ lot().model }}</a></h2>
   <p>{{ damage() }}, {{ lot().odometerKm | number }} km</p>
   <p>{{ lot().yard.name }}</p>
 </div>

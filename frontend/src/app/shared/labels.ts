@@ -1,4 +1,4 @@
-import { DamageType, LotStatus } from '../core/api/lots';
+import { DamageType, LotStatus, TitleType } from '../core/api/lots';
 
 export const DAMAGE_LABELS: Record<DamageType, string> = {
   FRONT_END: 'Front end',
@@ -25,4 +25,10 @@ export const STATUS_LABELS: Record<LotStatus, string> = {
   PAID: 'Sold',
   NOT_SOLD: 'Not sold',
   CANCELED: 'Canceled',
+};
+
+export const TITLE_LABELS: Record<TitleType, string> = {
+  CLEAN: 'Clean',
+  SALVAGE: 'Salvage',
+  NON_REPAIRABLE: 'Non-repairable',
 };

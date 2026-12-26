@@ -1,0 +1,70 @@
+@if (lot.isLoading()) {
+  <p>Loading…</p>
+} @else if (lot.statusCode() === 404) {
+  <h1>There is no such lot</h1>
+} @else if (lot.error()) {
+  <p>Could not load the lot</p>
+} @else if (lot.hasValue()) {
+  @let car = lot.value().vehicle;
+
+  <h1>{{ car.year }} {{ car.make }} {{ car.model }}</h1>
+
+  <div class="layout">
+    <section class="car">
+      <app-damage-diagram [damage]="car.primaryDamage"/>
+      <dl>
+        <dt>Damage</dt>
+        <dd>{{ damages[car.primaryDamage] }}</dd>
+        <dt>Odometer</dt>
+        <dd>{{ car.odometerKm | number }} km</dd>
+        <dt>Title</dt>
+        <dd>{{ titles[car.titleType] }}</dd>
+        <dt>Keys</dt>
+        <dd>{{ car.hasKeys ? 'Yes' : 'No' }}</dd>
+        <dt>Runs and drives</dt>
+        <dd>{{ car.runAndDrive ? 'Yes' : 'No' }}</dd>
+        <dt>VIN</dt>
+        <dd>{{ car.vin }}</dd>
+        <dt>Yard</dt>
+        <dd>{{ car.yard.name }}</dd>
+        @if (car.engine) {
+          <dt>Engine</dt>
+          <dd>{{ car.engine }}</dd>
+        }
+        @if (car.fuel) {
+          <dt>Fuel</dt>
+          <dd>{{ car.fuel }}</dd>
+        }
+        @if (car.secondaryDamage) {
+          <dt>Also damaged</dt>
+          <dd>{{ damages[car.secondaryDamage] }}</dd>
+        }
+      </dl>
+    </section>
+
+    <aside>
+      <div class="deal">
+        <p>{{ lot.value().currentBid ? 'Current bid' : 'Starting price' }}</p>
+        <strong>{{ lot.value().price | money }}</strong>
+        <p>{{ statuses[lot.value().status] }}</p>
+        @if (lot.value().reserveMet !== null) {
+          <p>{{ lot.value().reserveMet ? 'Reserve met' : 'Reserve not met' }}</p>
+        }
+      </div>
+      <div class="bids">
+        <h2>Bids</h2>
+
+        @if (lot.value().bids.length > 0) {
+          <ol>
+            @for (bid of lot.value().bids; track $index) {
+              <li>{{ bid.amount | money }} <span>{{ bid.bidder }}</span>
+                <span>{{ bid.createdAt | date: 'HH:mm' }}</span></li>
+            }
+          </ol>
+        } @else {
+          <p>No bids yet</p>
+        }
+      </div>
+    </aside>
+  </div>
+}

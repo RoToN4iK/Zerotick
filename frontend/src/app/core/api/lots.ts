@@ -41,3 +41,43 @@ export interface LotCard {
   odometerKm: number | null;
   yard: Yard;
 }
+
+export type TitleType = 'CLEAN' | 'SALVAGE' | 'NON_REPAIRABLE';
+
+export interface Vehicle {
+  id: number;
+  vin: string;
+  make: string;
+  model: string;
+  year: number;
+  bodyType: string | null;
+  engine: string | null;
+  fuel: string | null;
+  transmission: string | null;
+  drive: string | null;
+  odometerKm: number;
+  primaryDamage: DamageType;
+  secondaryDamage: DamageType | null;
+  titleType: TitleType;
+  hasKeys: boolean;
+  runAndDrive: boolean;
+  yard: Yard;
+  createdAt: string;
+}
+
+export interface Bid {
+  amount: number;
+  bidder: string;
+  createdAt: string;
+}
+
+export interface LotDetails {
+  id: number;
+  status: LotStatus;
+  price: number;
+  startingBid: number;
+  currentBid: number | null;
+  reserveMet: boolean | null;
+  vehicle: Vehicle;
+  bids: Bid[];
+}

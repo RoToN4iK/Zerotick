@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { LotCard } from '../../core/api/lots';
 import { LotRow } from './lot-row';
 
@@ -15,6 +16,8 @@ const golf: LotCard = {
 };
 
 describe('LotRow', () => {
+  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
+
   async function render(lot: LotCard): Promise<HTMLElement> {
     const fixture = TestBed.createComponent(LotRow);
     fixture.componentRef.setInput('lot', lot);
@@ -45,5 +48,10 @@ describe('LotRow', () => {
   it('highlights a live lot', async () => {
     const row = await render({ ...golf, status: 'LIVE' });
     expect(row.querySelector('.live')?.textContent).toContain('Live now');
+  });
+
+  it('links to the lot page', async () => {
+    const row = await render(golf);
+    expect(row.querySelector('h2 a')?.getAttribute('href')).toBe('/lots/1');
   });
 });

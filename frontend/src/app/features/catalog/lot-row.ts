@@ -4,10 +4,11 @@ import { LotCard } from '../../core/api/lots';
 import { DamageDiagram } from '../../shared/damage-diagram';
 import { DAMAGE_LABELS, STATUS_LABELS } from '../../shared/labels';
 import { MoneyPipe } from '../../shared/money';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-lot-row',
-  imports: [DecimalPipe, DamageDiagram, MoneyPipe],
+  imports: [DecimalPipe, DamageDiagram, MoneyPipe, RouterLink],
   templateUrl: './lot-row.html',
   styleUrl: './lot-row.scss',
 })
