@@ -3,11 +3,11 @@
 <div class="filters">
   <label>
     Make
-    <select class="form-select" #makePicker (change)="make.set(makePicker.value)">
+    <select class="form-select" #makePicker (change)="setFilter('make', makePicker.value)">
       <option value="">Any make</option>
       @if (makes.hasValue()) {
         @for (name of makes.value(); track name) {
-          <option [value]="name">{{ name }}</option>
+          <option [value]="name" [selected]="name === make()">{{ name }}</option>
         }
       }
     </select>
@@ -15,10 +15,10 @@
 
   <label>
     Damage
-    <select class="form-select" #damagePicker (change)="damage.set(damagePicker.value)">
+    <select class="form-select" #damagePicker (change)="setFilter('damage', damagePicker.value)">
       <option value="">Any damage</option>
       @for (type of damageTypes; track type[0]) {
-        <option [value]="type[0]">{{ type[1] }}</option>
+        <option [value]="type[0]" [selected]="type[0] === damage()">{{ type[1] }}</option>
       }
     </select>
   </label>
@@ -32,7 +32,8 @@
       min="0"
       placeholder="0"
       #priceFromField
-      (input)="priceFrom.set(priceFromField.value)"
+      [value]="priceFrom() ?? ''"
+      (input)="setFilter('priceFrom', priceFromField.value)"
     />
   </label>
 
@@ -45,7 +46,8 @@
       min="0"
       placeholder="Any"
       #priceToField
-      (input)="priceTo.set(priceToField.value)"
+      [value]="priceTo() ?? ''"
+      (input)="setFilter('priceTo', priceToField.value)"
     />
   </label>
 </div>
@@ -61,7 +63,7 @@
 
   <label>
     Sort by
-    <select class="form-select" #picker (change)="sort.set(picker.value)">
+    <select class="form-select" #picker [value]="sort() ?? 'NEWEST'" (change)="setFilter('sort', picker.value)">
       <option value="NEWEST">Newest</option>
       <option value="PRICE_ASC">Cheapest first</option>
       <option value="PRICE_DESC">Most expensive first</option>
@@ -79,5 +81,27 @@
     } @empty {
       <p>No lots found</p>
     }
+  </div>
+}
+
+@if (pageCount() > 1) {
+  <div class="pager">
+    <button
+      class="btn btn-outline-primary"
+      type="button"
+      [disabled]="pageNumber() === 1"
+      (click)="setFilter('page', pageNumber() - 1)"
+    >
+      Previous
+    </button>
+    <span>Page {{ pageNumber() }} of {{ pageCount() }}</span>
+    <button
+      class="btn btn-outline-primary"
+      type="button"
+      [disabled]="pageNumber() === pageCount()"
+      (click)="setFilter('page', pageNumber() + 1)"
+    >
+      Next
+    </button>
   </div>
 }

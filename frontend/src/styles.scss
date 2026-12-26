@@ -54,3 +54,16 @@ $tag: #ffcf33;
   --tag: #f1fa8c;
   --on-tag: #282a36;
 }
+
+[data-bs-theme='dark'] .btn-outline-primary {
+  --bs-btn-color: #bd93f9;
+  --bs-btn-border-color: #bd93f9;
+  --bs-btn-hover-color: #282a36;
+  --bs-btn-hover-bg: #bd93f9;
+  --bs-btn-hover-border-color: #bd93f9;
+  --bs-btn-active-color: #282a36;
+  --bs-btn-active-bg: #bd93f9;
+  --bs-btn-active-border-color: #bd93f9;
+  --bs-btn-disabled-color: #6272a4;
+  --bs-btn-disabled-border-color: #6272a4;
+}

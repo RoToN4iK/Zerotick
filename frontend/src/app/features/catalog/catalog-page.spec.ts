@@ -1,7 +1,8 @@
 import { HttpRequest } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { LotCard } from '../../core/api/lots';
 import { DAMAGE_LABELS } from '../../shared/labels';
 import { CatalogPage } from './catalog-page';
@@ -21,37 +22,72 @@ function lot(id: number, model: string, price: number): LotCard {
 }
 
 const isLots = (r: HttpRequest<unknown>) => r.urlWithParams.split('?')[0] === '/api/lots';
+const pageOf = (...items: LotCard[]) => ({ items, page: 0, size: 24, total: items.length });
 
 describe('CatalogPage', () => {
-  function open({ makes }: { makes: string[] | null } = { makes: ['AUDI', 'BMW'] }) {
-    TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClientTesting()] });
-    const fixture = TestBed.createComponent(CatalogPage);
-    fixture.detectChanges();
-    const request = TestBed.inject(HttpTestingController).expectOne(isLots);
+  let harness: RouterTestingHarness;
+
+  async function open(query = '', makes: string[] | null = ['AUDI', 'BMW']) {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: 'catalog', component: CatalogPage }], withComponentInputBinding()),
+        provideHttpClientTesting(),
+      ],
+    });
+    harness = await RouterTestingHarness.create(`/catalog${query}`);
     const failed = { status: 500, statusText: 'Server Error' };
     TestBed.inject(HttpTestingController)
       .match('/api/lots/makes')
       .forEach((r) => (makes ? r.flush(makes) : r.flush(null, failed)));
-    const text = async () => {
-      await fixture.whenStable();
-      return fixture.nativeElement.textContent as string;
-    };
-    return { fixture, request, text };
+    return nextRequest();
   }
 
-  it('says that lots are loading', () => {
-    const { fixture } = open();
-    expect(fixture.nativeElement.textContent).toContain('Loading');
+  function nextRequest() {
+    return vi.waitFor(() => {
+      harness.detectChanges();
+      const request = TestBed.inject(HttpTestingController)
+        .match(isLots)
+        .filter((r) => !r.cancelled)
+        .at(-1);
+      expect(request, 'a request for lots').toBeDefined();
+      const query = new URL(request!.request.urlWithParams, 'http://localhost').searchParams;
+      return { request: request!, query };
+    }, 2000);
+  }
+
+  async function text() {
+    await harness.fixture.whenStable();
+    return harness.routeNativeElement!.textContent!;
+  }
+
+  const NEIGHBOURS: Record<string, string> = { sort: 'PRICE_DESC', damage: 'HAIL', make: 'BMW' };
+
+  function field(name: string): HTMLInputElement | HTMLSelectElement {
+    const page = harness.routeNativeElement!;
+    const found = NEIGHBOURS[name]
+      ? [...page.querySelectorAll('select')].find((s) =>
+          [...s.options].some((option) => option.value === NEIGHBOURS[name]),
+        )
+      : page.querySelector<HTMLInputElement>(`input[name="${name}"]`);
+    expect(found, `a field for ${name}`).toBeTruthy();
+    return found!;
+  }
+
+  function fill(name: string, value: string) {
+    const target = field(name);
+    target.value = value;
+    target.dispatchEvent(new Event('input'));
+    target.dispatchEvent(new Event('change'));
+  }
+
+  it('says that lots are loading', async () => {
+    await open();
+    expect(harness.routeNativeElement!.textContent).toContain('Loading');
   });
 
   it('shows lots from the api', async () => {
-    const { request, text } = open();
-    request.flush({
-      items: [lot(1, 'Golf', 1500), lot(2, 'Passat', 725.5)],
-      page: 0,
-      size: 24,
-      total: 2,
-    });
+    const { request } = await open();
+    request.flush(pageOf(lot(1, 'Golf', 1500), lot(2, 'Passat', 725.5)));
 
     const shown = await text();
     expect(shown).toContain('2019 Volkswagen Golf');
@@ -62,14 +98,13 @@ describe('CatalogPage', () => {
   });
 
   it('says when there are no lots', async () => {
-    const { request, text } = open();
-    request.flush({ items: [], page: 0, size: 24, total: 0 });
-
+    const { request } = await open();
+    request.flush(pageOf());
     expect(await text()).toContain('No lots found');
   });
 
   it('says when lots could not be loaded', async () => {
-    const { request, text } = open();
+    const { request } = await open();
     request.flush(null, { status: 500, statusText: 'Server Error' });
 
     const shown = await text();
@@ -77,133 +112,165 @@ describe('CatalogPage', () => {
     expect(shown).not.toContain('Loading');
   });
 
-  function choose(page: HTMLElement, value: string, neighbour = value) {
-    const select = [...page.querySelectorAll('select')].find((s) =>
-      [...s.options].some((option) => option.value === neighbour),
-    );
-    expect(select, `a select with the option ${neighbour}`).toBeDefined();
-    select!.value = value;
-    select!.dispatchEvent(new Event('change'));
-    return select!;
-  }
-
-  function nextRequest() {
-    const request = TestBed.inject(HttpTestingController).expectOne(isLots);
-    const query = new URL(request.request.urlWithParams, 'http://localhost').searchParams;
-    return { request, query };
-  }
-
   it('asks the api for sorted lots', async () => {
-    const { fixture, request, text } = open();
-    request.flush({
-      items: [lot(1, 'Golf', 1500), lot(2, 'Passat', 725.5)],
-      page: 0,
-      size: 24,
-      total: 2,
-    });
+    const { request, query } = await open();
+    expect(query.get('sort')).toBe('NEWEST');
+    request.flush(pageOf(lot(1, 'Golf', 1500), lot(2, 'Passat', 725.5)));
     await text();
 
-    const select = choose(fixture.nativeElement, 'PRICE_ASC');
-    fixture.detectChanges();
-
-    const sorted = nextRequest();
+    fill('sort', 'PRICE_ASC');
+    const sorted = await nextRequest();
     expect(sorted.query.get('sort')).toBe('PRICE_ASC');
-    sorted.request.flush({
-      items: [lot(2, 'Passat', 725.5), lot(1, 'Golf', 1500)],
-      page: 0,
-      size: 24,
-      total: 2,
-    });
+    sorted.request.flush(pageOf(lot(2, 'Passat', 725.5), lot(1, 'Golf', 1500)));
     expect(await text()).toMatch(/Passat.*Golf/s);
-    expect(select.isConnected).toBe(true);
-    expect(select.value).toBe('PRICE_ASC');
+    expect(field('sort').value).toBe('PRICE_ASC');
   });
 
   it('filters lots by damage and keeps the order', async () => {
-    const { fixture, request, text } = open();
-    const none = { items: [], page: 0, size: 24, total: 0 };
-    request.flush(none);
+    (await open()).request.flush(pageOf());
+    await text();
+    fill('sort', 'PRICE_ASC');
+    (await nextRequest()).request.flush(pageOf());
     await text();
 
-    choose(fixture.nativeElement, 'PRICE_ASC');
-    const damage = choose(fixture.nativeElement, 'HAIL');
-    fixture.detectChanges();
-    const filtered = nextRequest();
+    fill('damage', 'HAIL');
+    const filtered = await nextRequest();
     expect(filtered.query.get('sort')).toBe('PRICE_ASC');
     expect(filtered.query.get('damage')).toBe('HAIL');
-    filtered.request.flush(none);
+    filtered.request.flush(pageOf());
     await text();
 
-    choose(fixture.nativeElement, '', 'HAIL');
-    fixture.detectChanges();
-    const all = nextRequest();
+    fill('damage', '');
+    const all = await nextRequest();
     expect(all.query.get('damage') ?? '').toBe('');
     expect(all.query.get('sort')).toBe('PRICE_ASC');
-    expect(damage.value).toBe('');
+    expect(field('damage').value).toBe('');
   });
 
-  it('offers every kind of damage', () => {
-    const { fixture } = open();
-    const options = [...fixture.nativeElement.querySelectorAll('option')].map((o) => o.value);
+  it('offers every kind of damage', async () => {
+    await open();
+    const options = [...harness.routeNativeElement!.querySelectorAll('option')].map((o) => o.value);
     expect(options).toEqual(expect.arrayContaining(Object.keys(DAMAGE_LABELS)));
-    expect(fixture.nativeElement.textContent).toContain('Minor dents');
+    expect(harness.routeNativeElement!.textContent).toContain('Minor dents');
   });
-
-  async function openEmpty() {
-    const { fixture, request, text } = open();
-    request.flush({ items: [], page: 0, size: 24, total: 0 });
-    await text();
-    return { fixture, page: fixture.nativeElement as HTMLElement };
-  }
-
-  function type(page: HTMLElement, name: string, value: string) {
-    const field = page.querySelector<HTMLInputElement>(`input[name="${name}"]`);
-    expect(field, `an input with the name ${name}`).not.toBeNull();
-    field!.value = value;
-    field!.dispatchEvent(new Event('input'));
-  }
 
   it('offers makes from the api', async () => {
-    const { fixture, page } = await openEmpty();
-    expect(page.textContent).toContain('Any make');
+    (await open()).request.flush(pageOf());
+    expect(await text()).toContain('Any make');
 
-    choose(page, 'BMW');
-    fixture.detectChanges();
-    const { query } = nextRequest();
+    fill('make', 'BMW');
+    const { query } = await nextRequest();
     expect(query.get('make')).toBe('BMW');
     expect(query.get('sort')).toBe('NEWEST');
   });
 
   it('shows lots even when makes could not be loaded', async () => {
-    const { request, text } = open({ makes: null });
-    request.flush({ items: [lot(1, 'Golf', 1500)], page: 0, size: 24, total: 1 });
+    const { request } = await open('', null);
+    request.flush(pageOf(lot(1, 'Golf', 1500)));
     expect(await text()).toContain('2019 Volkswagen Golf');
   });
 
-  it('filters by price while the user is typing', async () => {
-    const { fixture, page } = await openEmpty();
-    type(page, 'priceFrom', '1000');
-    type(page, 'priceTo', '2000');
-
-    await vi.waitFor(() => {
-      fixture.detectChanges();
-      const { query } = nextRequest();
-      expect(query.get('priceFrom')).toBe('1000');
-      expect(query.get('priceTo')).toBe('2000');
-    }, 2000);
+  it('waits until the user stops typing the price', async () => {
+    (await open()).request.flush(pageOf());
+    await text();
+    for (const price of ['5', '50', '500', '5000']) {
+      fill('priceFrom', price);
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      harness.detectChanges();
+      TestBed.inject(HttpTestingController).expectNone(isLots);
+    }
+    expect((await nextRequest()).query.get('priceFrom')).toBe('5000');
   });
 
-  it('waits until the user stops typing', async () => {
-    const { fixture, page } = await openEmpty();
-    for (const price of ['5', '50', '500', '5000']) {
-      type(page, 'priceFrom', price);
-      fixture.detectChanges();
-    }
-    TestBed.inject(HttpTestingController).expectNone(isLots);
+  const FILTERS = [
+    ['sort', 'PRICE_DESC'],
+    ['damage', 'HAIL'],
+    ['make', 'BMW'],
+    ['priceFrom', '1000'],
+    ['priceTo', '2000'],
+  ];
 
-    await vi.waitFor(() => {
-      fixture.detectChanges();
-      expect(nextRequest().query.get('priceFrom')).toBe('5000');
-    }, 2000);
+  it.each(FILTERS)('reads %s from the address', async (name, value) => {
+    const { request, query } = await open(`?${name}=${value}`);
+    expect(query.get(name)).toBe(value);
+    request.flush(pageOf());
+    await text();
+    expect(field(name).value).toBe(value);
+  });
+
+  it.each(FILTERS)('puts %s into the address', async (name, value) => {
+    (await open('?note=1')).request.flush(pageOf());
+    await text();
+    fill(name, value);
+    const { query } = await nextRequest();
+    expect(query.get(name)).toBe(value);
+    expect(TestBed.inject(Router).url).toContain('note=1');
+    expect(TestBed.inject(Router).url).toContain(`${name}=${value}`);
+  });
+
+  it('removes an empty filter from the address', async () => {
+    (await open('?damage=HAIL')).request.flush(pageOf());
+    await text();
+    fill('damage', '');
+    await nextRequest();
+    expect(TestBed.inject(Router).url).toBe('/catalog');
+  });
+
+  const manyLots = { items: [lot(1, 'Golf', 1500)], page: 0, size: 10, total: 25 };
+
+  function button(name: string): HTMLButtonElement {
+    const found = [...harness.routeNativeElement!.querySelectorAll('button')].find((b) =>
+      b.textContent!.includes(name),
+    );
+    expect(found, `a button ${name}`).toBeDefined();
+    return found!;
+  }
+
+  it('asks for the first ten lots', async () => {
+    const { request, query } = await open();
+    expect(query.get('page')).toBe('0');
+    expect(query.get('size')).toBe('10');
+    request.flush(manyLots);
+    expect(await text()).toContain('Page 1 of 3');
+    expect(button('Previous').disabled).toBe(true);
+    expect(button('Next').disabled).toBe(false);
+  });
+
+  it('turns pages', async () => {
+    (await open('?sort=PRICE_ASC')).request.flush(manyLots);
+    await text();
+
+    button('Next').click();
+    const second = await nextRequest();
+    expect(second.query.get('page')).toBe('1');
+    expect(second.query.get('sort')).toBe('PRICE_ASC');
+    expect(TestBed.inject(Router).url).toContain('page=2');
+    second.request.flush(manyLots);
+    expect(await text()).toContain('Page 2 of 3');
+
+    button('Previous').click();
+    expect((await nextRequest()).query.get('page')).toBe('0');
+  });
+
+  it('opens the last page from the address', async () => {
+    const { request, query } = await open('?page=3');
+    expect(query.get('page')).toBe('2');
+    request.flush(manyLots);
+    expect(await text()).toContain('Page 3 of 3');
+    expect(button('Next').disabled).toBe(true);
+  });
+
+  it('starts from the first page after a new filter', async () => {
+    (await open('?page=3')).request.flush(manyLots);
+    await text();
+    fill('damage', 'HAIL');
+    const { query } = await nextRequest();
+    expect(query.get('page')).toBe('0');
+    expect(TestBed.inject(Router).url).toBe('/catalog?damage=HAIL');
+  });
+
+  it('does not show pages when one is enough', async () => {
+    (await open()).request.flush(pageOf(lot(1, 'Golf', 1500)));
+    expect(await text()).not.toContain('Page 1');
   });
 });
