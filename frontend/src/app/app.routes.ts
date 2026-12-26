@@ -20,6 +20,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/login/login-page').then((m) => m.LoginPage),
   },
   {
+    path: 'signup',
+    loadComponent: () => import('./features/signup/signup-page').then((m) => m.SignupPage),
+  },
+  {
     path: '**',
     loadComponent: () => import('./features/not-found/not-found-page').then((m) => m.NotFoundPage),
   },

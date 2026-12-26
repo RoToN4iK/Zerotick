@@ -83,7 +83,7 @@ import { DamageType } from '../core/api/lots';
       display: block;
     }
     .wheels {
-      fill: var(--car-line);
+      fill: var(--wheel);
     }
     .body {
       fill: var(--car);

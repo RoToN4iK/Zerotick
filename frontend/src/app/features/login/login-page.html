@@ -1,5 +1,8 @@
 <form (submit)="$event.preventDefault(); login(email.value, password.value)">
-  <h1>Log in</h1>
+  <div class="tabs">
+    <a routerLink="/login" routerLinkActive="active">Log in</a>
+    <a routerLink="/signup" routerLinkActive="active">Sign up</a>
+  </div>
 
   <label>
     Email

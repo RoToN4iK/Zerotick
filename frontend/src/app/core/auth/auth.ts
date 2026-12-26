@@ -25,6 +25,14 @@ export class Auth {
     this.token.set(response.accessToken);
   }
 
+  async signUp(displayName: string, email: string, password: string): Promise<void> {
+    const response = await firstValueFrom(
+      this.http.post<TokenResponse>('/api/auth/register', { displayName, email, password }),
+    );
+
+    this.token.set(response.accessToken);
+  }
+
   async logout(): Promise<void> {
     await firstValueFrom(this.http.post('/api/auth/logout', null));
     this.token.set(null);

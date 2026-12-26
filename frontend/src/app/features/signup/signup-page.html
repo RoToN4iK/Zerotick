@@ -1,0 +1,26 @@
+<form (submit)="$event.preventDefault(); signUp(displayName.value, email.value, password.value)">
+  <div class="tabs">
+    <a routerLink="/login" routerLinkActive="active">Log in</a>
+    <a routerLink="/signup" routerLinkActive="active">Sign up</a>
+  </div>
+
+  <label>
+    Name
+    <input class="form-control" type="text" autocomplete="name" minlength="2" maxlength="40" required #displayName/>
+  </label>
+
+  <label>
+    Email
+    <input class="form-control" type="email" autocomplete="username" required #email/>
+  </label>
+
+  <label>
+    Password, at least 8 characters
+    <input class="form-control" type="password" autocomplete="new-password" minlength="8" required #password/>
+  </label>
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  <button class="btn btn-primary" [disabled]="sending()">Sign up</button>
+</form>

@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Auth } from '../../core/auth/auth';
 import { errorCode } from '../../core/api/errors';
 
@@ -9,7 +9,7 @@ const ERRORS: Record<string, string> = {
 };
 
 @Component({
-  imports: [],
+  imports: [RouterLink, RouterLinkActive],
   selector: 'app-login-page',
   templateUrl: './login-page.html',
   styleUrl: './login-page.scss',
