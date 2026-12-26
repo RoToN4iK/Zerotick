@@ -86,7 +86,7 @@ describe('LotPage', () => {
     it('shows the facts', async () => {
       const { page, answer } = await open();
       await answer(golf);
-      const facts = page.querySelector('dl')?.textContent?.replace(/\s+/g, ' ');
+      const facts = page.querySelector('dl')?.textContent.replace(/\s+/g, ' ');
       for (const fact of ['WVWZZZ1JZXW000001', '84,000 km', 'Front end', 'Salvage', 'Brno South']) {
         expect(facts).toContain(fact);
       }
