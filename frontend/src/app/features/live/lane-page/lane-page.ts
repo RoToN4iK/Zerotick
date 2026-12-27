@@ -16,9 +16,13 @@ import { applyMessage } from './apply-message';
   styleUrl: './lane-page.scss',
 })
 export class LanePage {
-  readonly id = input.required<string>();
   private readonly feed = inject(LaneFeed);
   private readonly ping = inject(Ping);
+
+  readonly id = input.required<string>();
+
+  protected readonly statuses = LANE_LABELS;
+  protected readonly lane = httpResource<LaneDetails>(() => `/api/lanes/${this.id()}`);
 
   constructor() {
     effect((onCleanup) => {
@@ -33,7 +37,4 @@ export class LanePage {
       onCleanup(() => subscription.unsubscribe());
     });
   }
-
-  protected readonly statuses = LANE_LABELS;
-  protected readonly lane = httpResource<LaneDetails>(() => `/api/lanes/${this.id()}`);
 }

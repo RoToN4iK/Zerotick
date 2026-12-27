@@ -1,9 +1,10 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
 import { Bid, LotStatus } from '../../core/api/lots';
 import { Auth } from '../../core/auth/auth';
 import { STATUS_LABELS } from '../labels';
 import { MoneyPipe } from '../money';
 import { TimeRing } from '../time-ring/time-ring';
+import { Wallet } from '../../core/wallet/wallet';
 
 export interface Bidding {
   status: LotStatus;
@@ -23,9 +24,12 @@ export interface Bidding {
 })
 export class BidPanel {
   private readonly auth = inject(Auth);
+  private readonly wallet = inject(Wallet);
+
   readonly lot = input.required<Bidding>();
 
   protected readonly statuses = STATUS_LABELS;
+
   private readonly me = computed(() =>
     this.auth.user.hasValue() ? this.auth.user.value().alias : null,
   );
@@ -42,4 +46,14 @@ export class BidPanel {
   protected readonly won = computed(
     () => this.leading() && ['SOLD', 'PAID'].includes(this.lot().status),
   );
+  private readonly reserved = computed(() =>
+    this.leading() && this.lot().status !== 'PAID' ? this.lot().price : 0,
+  );
+
+  constructor() {
+    effect(() => {
+      this.reserved();
+      this.wallet.balance.reload();
+    });
+  }
 }

@@ -19,6 +19,7 @@ const ERRORS: Record<string, string> = {
 })
 export class MaxBid {
   private readonly http = inject(HttpClient);
+
   readonly lotId = input.required<number>();
   readonly placed = output<void>();
 

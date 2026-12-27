@@ -14,12 +14,6 @@ export class TimeRing {
 
   private readonly now = signal(Date.now());
   private readonly offset = computed(() => Date.parse(this.serverTime()) - Date.now());
-
-  constructor() {
-    const timer = setInterval(() => this.now.set(Date.now()), 100);
-    inject(DestroyRef).onDestroy(() => clearInterval(timer));
-  }
-
   protected readonly percent = computed(() => {
     const closesAt = this.closesAt();
     if (closesAt === null) {
@@ -29,4 +23,9 @@ export class TimeRing {
     const left = Date.parse(closesAt) - (this.now() + this.offset());
     return Math.min(100, Math.max(0, (left / FULL_RING) * 100));
   });
+
+  constructor() {
+    const timer = setInterval(() => this.now.set(Date.now()), 100);
+    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  }
 }

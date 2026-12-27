@@ -16,6 +16,7 @@ export class Auth {
   readonly token = signal<string | null>(null);
   private readonly loggedIn = computed(() => this.token() != null);
   readonly user = httpResource<User>(() => (this.loggedIn() ? '/api/me' : undefined));
+  private refreshing: Promise<string> | null = null;
 
   async login(email: string, password: string): Promise<void> {
     const response = await firstValueFrom(
@@ -38,11 +39,17 @@ export class Auth {
     this.token.set(null);
   }
 
-  private refreshing: Promise<string> | null = null;
-
   refresh(): Promise<string> {
     this.refreshing ??= this.askForToken().finally(() => (this.refreshing = null));
     return this.refreshing;
+  }
+
+  async restore(): Promise<void> {
+    try {
+      await this.refresh();
+    } catch {
+      this.token.set(null);
+    }
   }
 
   private async askForToken(): Promise<string> {
@@ -58,14 +65,6 @@ export class Auth {
         this.token.set(null);
       }
       throw e;
-    }
-  }
-
-  async restore(): Promise<void> {
-    try {
-      await this.refresh();
-    } catch {
-      this.token.set(null);
     }
   }
 }

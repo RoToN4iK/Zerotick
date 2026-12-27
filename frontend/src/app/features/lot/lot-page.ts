@@ -34,7 +34,20 @@ export class LotPage {
   protected readonly auth = inject(Auth);
   private readonly feed = inject(LaneFeed);
   private readonly ping = inject(Ping);
+
   readonly id = input.required<string>();
+
+  protected readonly damages = DAMAGE_LABELS;
+  protected readonly titles = TITLE_LABELS;
+
+  protected readonly lot = httpResource<LotDetails>(() => `/api/lots/${this.id()}`);
+  private readonly laneId = computed(() => (this.lot.hasValue() ? this.lot.value().laneId : null));
+  protected readonly mine = computed(
+    () =>
+      this.lot.hasValue() &&
+      this.auth.user.hasValue() &&
+      this.auth.user.value().alias === this.lot.value().leader,
+  );
 
   constructor() {
     effect((onCleanup) => {
@@ -52,16 +65,4 @@ export class LotPage {
       onCleanup(() => subscription.unsubscribe());
     });
   }
-
-  protected readonly mine = computed(
-    () =>
-      this.lot.hasValue() &&
-      this.auth.user.hasValue() &&
-      this.auth.user.value().alias === this.lot.value().leader,
-  );
-
-  protected readonly damages = DAMAGE_LABELS;
-  protected readonly titles = TITLE_LABELS;
-  protected readonly lot = httpResource<LotDetails>(() => `/api/lots/${this.id()}`);
-  private readonly laneId = computed(() => (this.lot.hasValue() ? this.lot.value().laneId : null));
 }

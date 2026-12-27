@@ -19,6 +19,9 @@
     </span>
   </button>
 
+  @if (wallet.balance.hasValue()) {
+    <span class="balance">{{ wallet.balance.value().available | money }} to bid</span>
+  }
   @if (auth.user.hasValue()) {
     <span class="user">{{ auth.user.value().displayName }}</span>
     <button type="button" (click)="auth.logout()">Log out</button>

@@ -21,14 +21,15 @@ export class CatalogPage {
   readonly damage = input<string>();
   readonly make = input<string>();
   readonly priceFrom = input<string>();
-  protected readonly settledPriceFrom = debounced(this.priceFrom, 400);
   readonly priceTo = input<string>();
-  protected readonly settledPriceTo = debounced(this.priceTo, 400);
   readonly page = input<string>();
+
+  protected readonly damageTypes = Object.entries(DAMAGE_LABELS);
+  protected readonly settledPriceFrom = debounced(this.priceFrom, 400);
+  protected readonly settledPriceTo = debounced(this.priceTo, 400);
   protected readonly pageNumber = computed(() => Number(this.page() ?? 1));
 
   protected readonly makes = httpResource<string[]>(() => '/api/lots/makes');
-
   protected readonly lots = httpResource<PageResponse<LotCard>>(() => ({
     url: '/api/lots',
     params: {
@@ -41,12 +42,9 @@ export class CatalogPage {
       priceTo: this.settledPriceTo.value() ?? '',
     },
   }));
-
   protected readonly pageCount = computed(() =>
     this.lots.hasValue() ? Math.ceil(this.lots.value().total / PAGE_SIZE) : 0,
   );
-
-  protected readonly damageTypes = Object.entries(DAMAGE_LABELS);
 
   protected setFilter(name: string, value: string | number) {
     this.router.navigate([], {
