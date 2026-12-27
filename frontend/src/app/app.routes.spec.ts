@@ -18,7 +18,7 @@ describe('routes', () => {
 
   it('shows live', async () => {
     const harness = await RouterTestingHarness.create('/live');
-    expect(harness.routeNativeElement?.textContent).toContain('Live Auction');
+    expect(harness.routeNativeElement?.textContent).toContain('Live auctions');
   });
 
   it('shows not found for unknown url', async () => {

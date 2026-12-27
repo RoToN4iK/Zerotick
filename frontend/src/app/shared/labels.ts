@@ -1,3 +1,4 @@
+import { LaneStatus } from '../core/api/lanes';
 import { DamageType, LotStatus, TitleType } from '../core/api/lots';
 
 export const DAMAGE_LABELS: Record<DamageType, string> = {
@@ -31,4 +32,11 @@ export const TITLE_LABELS: Record<TitleType, string> = {
   CLEAN: 'Clean',
   SALVAGE: 'Salvage',
   NON_REPAIRABLE: 'Non-repairable',
+};
+
+export const LANE_LABELS: Record<LaneStatus, string> = {
+  SCHEDULED: 'Scheduled',
+  RUNNING: 'Live now',
+  PAUSED: 'Paused',
+  FINISHED: 'Finished',
 };

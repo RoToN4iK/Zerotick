@@ -1,0 +1,20 @@
+<h1>Live auctions</h1>
+
+@if (lanes.isLoading()) {
+  <p>Loading…</p>
+} @else if (lanes.hasValue()) {
+  <div class="d-grid gap-3">
+    @for (lane of lanes.value(); track lane.id) {
+      <article class="lane">
+        <h2>{{ lane.name }}</h2>
+        <p>{{ lane.yard.name }}</p>
+        <time>{{ lane.startsAt | date: 'd MMM, HH:mm' }}</time>
+        <span class="status" [class.live]="lane.status === 'RUNNING'">{{ statuses[lane.status] }}</span>
+      </article>
+    } @empty {
+      <p>No auctions scheduled</p>
+    }
+  </div>
+} @else {
+  <p>Could not load auctions</p>
+}
