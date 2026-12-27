@@ -3,7 +3,9 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
-import { LotDetails } from '../../core/api/lots';
+import { LotDetails, LotStatus } from '../../core/api/lots';
+import { Role } from '../../core/api/users';
+import { Auth } from '../../core/auth/auth';
 
 const golf: LotDetails = {
   id: 7,
@@ -139,9 +141,9 @@ describe('LotPage', () => {
       expect(await answer({ ...golf, reserveMet: false })).toContain('Reserve not met');
     });
 
-    it('keeps quiet about the reserve when there is none', async () => {
+    it('tells when there is no reserve', async () => {
       const { answer } = await open();
-      expect(await answer(golf)).not.toContain('eserve');
+      expect(await answer(golf)).toContain('No reserve');
     });
   });
 
@@ -150,5 +152,69 @@ describe('LotPage', () => {
     const text = await answer(null, 404);
     expect(text).toContain('There is no such lot');
     expect(text).not.toContain('Could not load');
+  });
+
+  describe('my bid', () => {
+    async function openAs(role: Role | null, status: LotStatus = 'PRE_BIDDING') {
+      const { page, answer } = await open();
+      const http = TestBed.inject(HttpTestingController);
+      if (role) {
+        TestBed.inject(Auth).token.set('my-token');
+        TestBed.tick();
+        http.expectOne('/api/me').flush({ id: 4, email: 'a@b.c', displayName: 'Anna', role });
+      }
+      await answer({ ...golf, status });
+      return { page, http };
+    }
+
+    it.each<LotStatus>(['PRE_BIDDING', 'LIVE'])(
+      'lets a buyer bid when the lot is %s',
+      async (s) => {
+        const { page } = await openAs('BUYER', s);
+        expect(page.querySelector('app-max-bid')).not.toBeNull();
+      },
+    );
+
+    it.each<LotStatus>(['LISTED', 'ON_APPROVAL', 'SOLD', 'PAID', 'NOT_SOLD'])(
+      'hides the form when the lot is %s',
+      async (s) => {
+        const { page } = await openAs('BUYER', s);
+        expect(page.querySelector('app-max-bid')).toBeNull();
+      },
+    );
+
+    it('invites a guest to log in', async () => {
+      const { page } = await openAs(null);
+      expect(page.querySelector('app-max-bid')).toBeNull();
+      expect(page.querySelector('a[href="/login"]')?.textContent).toContain('Log in to bid');
+    });
+
+    it.each<Role>(['SELLER', 'ADMIN'])('hides the form from %s', async (role) => {
+      const { page } = await openAs(role);
+      expect(page.querySelector('app-max-bid')).toBeNull();
+      expect(page.querySelector('a[href="/login"]')).toBeNull();
+    });
+
+    it('refreshes the price without hiding the page', async () => {
+      const { page, http } = await openAs('BUYER');
+      const form = page.querySelector('app-max-bid form')!;
+      form.querySelector('input')!.value = '2000';
+      form.dispatchEvent(new Event('submit', { cancelable: true }));
+      http
+        .expectOne('/api/lots/7/max-bids')
+        .flush({ lotId: 7, maxAmount: 2000, status: 'ACTIVE', currentBid: 1500, leading: true });
+      const again = await vi.waitFor(() => {
+        TestBed.tick();
+        return http.expectOne('/api/lots/7');
+      });
+
+      expect(page.querySelector('h1')?.textContent).toContain('Golf');
+      expect(page.querySelector('app-max-bid form')).toBe(form);
+      again.flush({ ...golf, currentBid: 1500, price: 1500 });
+      await vi.waitFor(() => {
+        TestBed.tick();
+        expect(page.querySelector('.deal')?.textContent).toContain('Current bid');
+      });
+    });
   });
 });

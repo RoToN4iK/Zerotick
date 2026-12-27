@@ -1,10 +1,4 @@
-@if (lot.isLoading()) {
-  <p>Loading…</p>
-} @else if (lot.statusCode() === 404) {
-  <h1>There is no such lot</h1>
-} @else if (lot.error()) {
-  <p>Could not load the lot</p>
-} @else if (lot.hasValue()) {
+@if (lot.hasValue()) {
   @let car = lot.value().vehicle;
 
   <h1>{{ car.year }} {{ car.make }} {{ car.model }}</h1>
@@ -49,10 +43,22 @@
         <p>{{ lot.value().currentBid ? 'Current bid' : 'Starting price' }}</p>
         <strong>{{ lot.value().price | money }}</strong>
         <p>{{ statuses[lot.value().status] }}</p>
-        @if (lot.value().reserveMet !== null) {
-          <p>{{ lot.value().reserveMet ? 'Reserve met' : 'Reserve not met' }}</p>
-        }
+        <app-reserve-note
+          [status]="lot.value().status"
+          [reserveMet]="lot.value().reserveMet"
+        />
       </div>
+      @if (lot.value().status === 'PRE_BIDDING' || lot.value().status === 'LIVE') {
+        @if (auth.user.hasValue() && auth.user.value().role === 'BUYER') {
+          <div class="my-bid">
+            <app-max-bid [lotId]="lot.value().id" (placed)="lot.reload()"/>
+          </div>
+        } @else if (!auth.token()) {
+          <div class="my-bid">
+            <a class="btn btn-primary w-100" routerLink="/login">Log in to bid</a>
+          </div>
+        }
+      }
       <div class="bids">
         <h2>Bids</h2>
 
@@ -69,4 +75,11 @@
       </div>
     </aside>
   </div>
+
+} @else if (lot.isLoading()) {
+  <p>Loading…</p>
+} @else if (lot.statusCode() === 404) {
+  <h1>There is no such lot</h1>
+} @else {
+  <p>Could not load the lot</p>
 }

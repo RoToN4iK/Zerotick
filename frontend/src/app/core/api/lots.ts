@@ -81,3 +81,13 @@ export interface LotDetails {
   vehicle: Vehicle;
   bids: Bid[];
 }
+
+export type MaxBidStatus = 'ACTIVE' | 'EXHAUSTED' | 'CANCELED' | 'OUTBID';
+
+export interface MyMaxBid {
+  lotId: number;
+  maxAmount: number;
+  status: MaxBidStatus;
+  currentBid: number;
+  leading: boolean;
+}

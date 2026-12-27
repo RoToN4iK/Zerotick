@@ -1,0 +1,19 @@
+<form (submit)="$event.preventDefault(); place(amount.value)">
+  <label>
+    Bid for me up to, €
+    <input class="form-control" type="number" min="1" step="1" required #amount/>
+  </label>
+
+  @if (mine(); as bid) {
+    @if (bid.leading) {
+      <p class="leading">You are leading</p>
+    } @else {
+      <p class="outbid">Someone has a higher maximum</p>
+    }
+  }
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  <button class="btn btn-primary" [disabled]="sending()">Place max bid</button>
+</form>
