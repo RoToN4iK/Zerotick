@@ -1,8 +1,18 @@
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { Role } from './api/users';
 import { Auth } from './auth/auth';
 import { Navbar } from './navbar';
+
+const wallet = {
+  deposit: 10000,
+  buyingPower: 100000,
+  reserved: 14250,
+  available: 85750,
+  selfDepositRemaining: 2000,
+  recentEntries: [],
+};
 
 describe('Navbar', () => {
   const theme = () => document.documentElement.getAttribute('data-bs-theme');
@@ -60,7 +70,7 @@ describe('Navbar', () => {
     );
   });
 
-  async function logIn() {
+  async function logIn(role: Role = 'BUYER', walletStatus = 200) {
     const { fixture } = await open();
     const navbar = fixture.nativeElement as HTMLElement;
     TestBed.inject(Auth).token.set('my-token');
@@ -69,13 +79,22 @@ describe('Navbar', () => {
       id: 4,
       email: 'anna@zerotick.test',
       displayName: 'Anna',
-      role: 'BUYER',
+      role,
       alias: 'Bidder #4E1C07',
     });
+    await vi.waitFor(() => {
+      TestBed.tick();
+      expect(navbar.textContent).toContain('Anna');
+    });
+    TestBed.tick();
+    const asked = TestBed.inject(HttpTestingController).match('/api/me/wallet');
+    asked.forEach((request) =>
+      request.flush(walletStatus === 200 ? wallet : null, { status: walletStatus, statusText: '' }),
+    );
     await fixture.whenStable();
     const logOut = () =>
       [...navbar.querySelectorAll('button')].find((b) => b.textContent!.includes('Log out'));
-    return { fixture, navbar, logOut };
+    return { fixture, navbar, logOut, asked: asked.length };
   }
 
   it('does not ask who a guest is', async () => {
@@ -102,5 +121,37 @@ describe('Navbar', () => {
     await fixture.whenStable();
     expect(navbar.textContent).not.toContain('Anna');
     expect(navbar.querySelector('a[href="/login"]')).not.toBeNull();
+  });
+
+  describe('balance', () => {
+    it('shows a buyer how much they can still bid', async () => {
+      const { navbar, asked } = await logIn();
+      expect(asked).toBe(1);
+      expect(navbar.querySelector('.balance')?.textContent).toContain('€85,750');
+    });
+
+    it.each<Role>(['SELLER', 'ADMIN'])('is not for the role %s', async (role) => {
+      const { navbar, asked } = await logIn(role);
+      expect(asked).toBe(0);
+      expect(navbar.textContent).toContain('Anna');
+      expect(navbar.querySelector('.balance')).toBeNull();
+    });
+
+    it('keeps the navbar when the wallet does not load', async () => {
+      const { navbar, asked } = await logIn('BUYER', 502);
+      expect(asked).toBe(1);
+      expect(navbar.textContent).toContain('Anna');
+      expect(navbar.querySelector('.balance')).toBeNull();
+    });
+
+    it('goes away after the log out', async () => {
+      const { fixture, navbar, logOut } = await logIn();
+      expect(navbar.querySelector('.balance')).not.toBeNull();
+      logOut()!.click();
+      TestBed.inject(HttpTestingController).expectOne('/api/auth/logout').flush(null);
+      await vi.waitFor(() => expect(TestBed.inject(Auth).token()).toBeNull());
+      await fixture.whenStable();
+      expect(navbar.querySelector('.balance')).toBeNull();
+    });
   });
 });

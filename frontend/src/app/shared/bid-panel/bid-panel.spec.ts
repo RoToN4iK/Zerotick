@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Auth } from '../../core/auth/auth';
+import { Wallet } from '../../core/wallet/wallet';
 import { Bidding, BidPanel } from './bid-panel';
 
 const ANNA = 'Bidder #4E1CD6';
@@ -19,12 +20,25 @@ const bid = (bidder: string, amount: number) => ({ bidder, amount, createdAt: lo
 describe('BidPanel', () => {
   async function render(changes: Partial<Bidding>, alias?: string) {
     const user = { hasValue: () => alias !== undefined, value: () => ({ alias }) };
-    TestBed.configureTestingModule({ providers: [{ provide: Auth, useValue: { user } }] });
+    const reload = vi.fn();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: Auth, useValue: { user } },
+        { provide: Wallet, useValue: { balance: { reload } } },
+      ],
+    });
     const fixture = TestBed.createComponent(BidPanel);
     fixture.componentRef.setInput('lot', { ...lot, ...changes });
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
+    const update = async (next: Partial<Bidding>) => {
+      reload.mockClear();
+      fixture.componentRef.setInput('lot', { ...lot, ...changes, ...next });
+      await fixture.whenStable();
+      return reload.mock.calls.length;
+    };
     return {
+      update,
       shown: element.textContent.replace(/\s+/g, ' '),
       ring: element.querySelector('app-time-ring')!.classList,
     };
@@ -81,5 +95,29 @@ describe('BidPanel', () => {
     expect(shown).toContain('Sold');
     expect(shown).not.toContain('Outbid');
     expect(shown).not.toContain('Next bid');
+  });
+
+  describe('balance', () => {
+    it('is asked again when the buyer takes the lead and when they lose it', async () => {
+      const { update } = await render({ leader: BORIS }, ANNA);
+      expect(await update({ leader: ANNA, price: 1150 })).toBe(1);
+      expect(await update({ leader: BORIS, price: 1200 })).toBe(1);
+    });
+
+    it('is asked again when the price of the leader grows', async () => {
+      const { update } = await render({ leader: ANNA }, ANNA);
+      expect(await update({ price: 1200 })).toBe(1);
+    });
+
+    it('is asked again after the payment', async () => {
+      const { update } = await render({ leader: ANNA, status: 'SOLD', nextBid: null }, ANNA);
+      expect(await update({ status: 'PAID' })).toBe(1);
+    });
+
+    it('is left alone while other people bid', async () => {
+      const { update } = await render({ leader: BORIS }, ANNA);
+      expect(await update({ price: 1150, leader: 'Bidder #C2E114' })).toBe(0);
+      expect(await update({ price: 1200 })).toBe(0);
+    });
   });
 });

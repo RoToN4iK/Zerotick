@@ -10,6 +10,7 @@ import { LaneFeed } from '../../core/live/lane-feed';
 import { Ping } from '../../core/live/ping';
 import { Role } from '../../core/api/users';
 import { Auth } from '../../core/auth/auth';
+import { Wallet } from '../../core/wallet/wallet';
 
 const golf: LotDetails = {
   id: 7,
@@ -57,6 +58,7 @@ describe('LotPage', () => {
         provideHttpClientTesting(),
         { provide: LaneFeed, useValue: { watch } },
         { provide: Ping, useValue: { play } },
+        { provide: Wallet, useValue: { balance: { reload: vi.fn() } } },
       ],
     });
     const harness = await RouterTestingHarness.create('/lots/7');
@@ -308,6 +310,64 @@ describe('LotPage', () => {
         TestBed.tick();
         expect(page.querySelector('.deal')?.textContent).toContain('You are leading');
       });
+    });
+  });
+
+  describe('payment', () => {
+    const ME = 'Bidder #4E1C07';
+
+    async function openWon(status: LotStatus, leader: string, loggedIn = true) {
+      const { page, answer } = await open();
+      const http = TestBed.inject(HttpTestingController);
+      if (loggedIn) {
+        TestBed.inject(Auth).token.set('my-token');
+        TestBed.tick();
+        http
+          .expectOne('/api/me')
+          .flush({ id: 4, email: 'a@b.c', displayName: 'Anna', role: 'BUYER', alias: ME });
+      }
+      const text = await answer({ ...golf, status, leader, price: 1200, nextBid: null });
+      return { page, http, text };
+    }
+
+    it('lets the winner pay', async () => {
+      const { page, text } = await openWon('SOLD', ME);
+      expect(text).toContain('You won');
+      expect(page.querySelector('app-pay button')?.textContent).toContain('Pay €1,200');
+    });
+
+    it('shows the lot as paid after the payment', async () => {
+      const { page, http } = await openWon('SOLD', ME);
+      page.querySelector<HTMLButtonElement>('app-pay button')!.click();
+      http.expectOne('/api/lots/7/pay').flush({});
+      const again = await vi.waitFor(() => {
+        TestBed.tick();
+        return http.expectOne('/api/lots/7');
+      });
+      again.flush({ ...golf, status: 'PAID', leader: ME, price: 1200, nextBid: null });
+      await vi.waitFor(() => {
+        TestBed.tick();
+        expect(page.textContent).toContain('Paid. The car is yours');
+      });
+      expect(page.querySelector('app-pay')).toBeNull();
+    });
+
+    it.each<[LotStatus, string, boolean]>([
+      ['SOLD', 'Bidder #7242A0', true],
+      ['SOLD', ME, false],
+      ['PAID', ME, true],
+      ['ON_APPROVAL', ME, true],
+      ['LIVE', ME, true],
+    ])('hides the button when the lot is %s, %s leads, logged in: %s', async (...lot) => {
+      const { page, text } = await openWon(...lot);
+      expect(text).toContain('Golf');
+      expect(page.querySelector('app-pay')).toBeNull();
+    });
+
+    it('says that it is paid only to the winner', async () => {
+      const { text } = await openWon('PAID', 'Bidder #7242A0');
+      expect(text).toContain('Sold');
+      expect(text).not.toContain('Paid. The car is yours');
     });
   });
 });

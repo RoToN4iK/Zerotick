@@ -57,6 +57,17 @@
           </div>
         }
       }
+      @if (mine() && lot.value().status === 'SOLD') {
+        <div class="my-bid">
+          <app-pay
+            [lotId]="lot.value().id"
+            [amount]="lot.value().price"
+            (paid)="lot.reload()"
+          />
+        </div>
+      } @else if (mine() && lot.value().status === 'PAID') {
+        <p class="my-bid">Paid. The car is yours</p>
+      }
       <div class="bids">
         <h2>Bids</h2>
 

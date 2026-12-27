@@ -12,6 +12,7 @@ import { Auth } from '../../core/auth/auth';
 import { ReserveNote } from './reserve-note/reserve-note';
 import { LaneFeed } from '../../core/live/lane-feed';
 import { Ping } from '../../core/live/ping';
+import { Pay } from './pay/pay';
 
 @Component({
   imports: [
@@ -23,6 +24,7 @@ import { Ping } from '../../core/live/ping';
     DatePipe,
     MaxBid,
     RouterLink,
+    Pay,
   ],
   selector: 'app-lot-page',
   templateUrl: './lot-page.html',
@@ -50,6 +52,13 @@ export class LotPage {
       onCleanup(() => subscription.unsubscribe());
     });
   }
+
+  protected readonly mine = computed(
+    () =>
+      this.lot.hasValue() &&
+      this.auth.user.hasValue() &&
+      this.auth.user.value().alias === this.lot.value().leader,
+  );
 
   protected readonly damages = DAMAGE_LABELS;
   protected readonly titles = TITLE_LABELS;
