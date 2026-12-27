@@ -1,0 +1,96 @@
+import { TestBed } from '@angular/core/testing';
+import { LaneDetails } from '../../../core/api/lanes';
+import { LotCard, LotStatus } from '../../../core/api/lots';
+import { CurrentLot } from './current-lot';
+
+const port = { id: 1, name: 'Bratislava Port', city: 'Bratislava', country: 'SK' };
+
+function lot(id: number, model: string, status: LotStatus = 'PRE_BIDDING'): LotCard {
+  return {
+    id,
+    status,
+    price: 1100,
+    make: 'FORD',
+    model,
+    year: 2016,
+    primaryDamage: 'MECHANICAL',
+    odometerKm: 171000,
+    yard: port,
+  };
+}
+
+const running: LaneDetails = {
+  id: 5,
+  name: 'Lane B',
+  status: 'RUNNING',
+  startsAt: '2026-12-28T17:05:00Z',
+  yard: port,
+  currentLotId: 7,
+  closesAt: '2026-12-28T17:06:00Z',
+  nextBid: 1150,
+  leader: null,
+  leading: null,
+  serverTime: '2026-12-28T17:05:50Z',
+  lots: [lot(16, 'Kuga', 'NOT_SOLD'), lot(7, 'Focus', 'LIVE'), lot(9, 'Fiesta')],
+};
+
+describe('CurrentLot', () => {
+  async function render(lane: LaneDetails) {
+    const fixture = TestBed.createComponent(CurrentLot);
+    fixture.componentRef.setInput('lane', lane);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    return { element, shown: element.textContent.replace(/\s+/g, ' ') };
+  }
+
+  it('shows only the car that is being sold', async () => {
+    const { element, shown } = await render(running);
+    expect(element.querySelector('h2')?.textContent).toContain('2016 FORD Focus');
+    expect(shown).toContain('Mechanical, 171,000 km');
+    expect(shown).not.toContain('Kuga');
+    expect(shown).not.toContain('Fiesta');
+    expect(element.querySelector('app-damage-diagram .damage')).not.toBeNull();
+  });
+
+  it('shows the price and the next bid', async () => {
+    const { element, shown } = await render(running);
+    expect(element.querySelector('strong')?.textContent).toContain('€1,100');
+    expect(shown).toContain('Next bid €1,150');
+  });
+
+  it('says when nobody has bid', async () => {
+    expect((await render(running)).shown).toContain('No bids yet');
+  });
+
+  it('shows a guest who is leading', async () => {
+    const { shown } = await render({ ...running, leader: 'Bidder #BDA8' });
+    expect(shown).toContain('Bidder #BDA8 leads');
+    expect(shown).not.toContain('No bids yet');
+  });
+
+  it('shows another buyer who leads', async () => {
+    const { shown } = await render({ ...running, leader: 'Bidder #BDA8', leading: false });
+    expect(shown).toContain('Bidder #BDA8 leads');
+    expect(shown).not.toContain('You are leading');
+  });
+
+  it('tells the buyer that they lead', async () => {
+    const { element, shown } = await render({ ...running, leader: 'Bidder #BDA8', leading: true });
+    expect(element.querySelector('.leading')?.textContent).toContain('You are leading');
+    expect(shown).not.toContain('Bidder #BDA8');
+  });
+
+  it('shows the result between two cars', async () => {
+    const lots = [lot(7, 'Focus', 'SOLD'), lot(9, 'Fiesta')];
+    const { shown } = await render({ ...running, nextBid: null, lots });
+    expect(shown).toContain('Focus');
+    expect(shown).toContain('Sold');
+    expect(shown).not.toContain('Next bid');
+    expect(shown).not.toContain('No bids yet');
+  });
+
+  it('is empty when no car is being sold', async () => {
+    const { shown } = await render({ ...running, status: 'SCHEDULED', currentLotId: null });
+    expect(shown.trim()).toBe('');
+  });
+});

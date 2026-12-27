@@ -3,9 +3,10 @@ import { LANE_LABELS } from '../../shared/labels';
 import { httpResource } from '@angular/common/http';
 import { LaneSummary } from '../../core/api/lanes';
 import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 
 @Component({
-  imports: [DatePipe],
+  imports: [DatePipe, RouterLink],
   selector: 'app-live-page',
   templateUrl: './live-page.html',
   styleUrl: './live-page.scss',

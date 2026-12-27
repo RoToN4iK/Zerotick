@@ -2,7 +2,7 @@ import { httpResource } from '@angular/common/http';
 import { Component, computed, debounced, inject, input } from '@angular/core';
 import { LotCard } from '../../core/api/lots';
 import { PageResponse } from '../../core/api/page';
-import { LotRow } from './lot-row';
+import { LotRow } from '../../shared/lot-row/lot-row';
 import { DAMAGE_LABELS } from '../../shared/labels';
 import { Router } from '@angular/router';
 

@@ -1,0 +1,20 @@
+@if (lane.hasValue()) {
+  <header>
+    <h1>{{ lane.value().name }}</h1>
+    <p>{{ lane.value().yard.name }}</p>
+    <time>{{ lane.value().startsAt | date: 'd MMM, HH:mm' }}</time>
+    <span class="status" [class.live]="lane.value().status === 'RUNNING'">{{ statuses[lane.value().status] }}</span>
+  </header>
+  <app-current-lot [lane]="lane.value()"/>
+  <div class="d-grid gap-3">
+    @for (lot of lane.value().lots; track lot.id) {
+      <app-lot-row [lot]="lot"/>
+    }
+  </div>
+} @else if (lane.isLoading()) {
+  <p>Loading…</p>
+} @else if (lane.statusCode() === 404) {
+  <h1>There is no such lane</h1>
+} @else {
+  <p>Could not load the lane</p>
+}

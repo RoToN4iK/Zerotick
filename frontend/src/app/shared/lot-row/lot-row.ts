@@ -1,9 +1,9 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 import { LotCard } from '../../core/api/lots';
-import { DamageDiagram } from '../../shared/damage-diagram';
-import { DAMAGE_LABELS, STATUS_LABELS } from '../../shared/labels';
-import { MoneyPipe } from '../../shared/money';
+import { DamageDiagram } from '../damage-diagram';
+import { DAMAGE_LABELS, STATUS_LABELS } from '../labels';
+import { MoneyPipe } from '../money';
 import { RouterLink } from '@angular/router';
 
 @Component({

@@ -60,6 +60,13 @@ describe('LivePage', () => {
     expect(live.map((e) => e.textContent.trim())).toEqual(['Live now']);
   });
 
+  it('links to the lane page', async () => {
+    open().flush([lane(1, 'Lane A'), lane(2, 'Lane B')]);
+    await text();
+    const links = [...(fixture.nativeElement as HTMLElement).querySelectorAll('h2 a')];
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/live/1', '/live/2']);
+  });
+
   it('says when there are no lanes', async () => {
     open().flush([]);
     expect(await text()).toContain('No auctions scheduled');

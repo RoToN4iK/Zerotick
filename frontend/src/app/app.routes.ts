@@ -16,6 +16,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/live/live-page').then((m) => m.LivePage),
   },
   {
+    path: 'live/:id',
+    loadComponent: () => import('./features/live/lane-page/lane-page').then((m) => m.LanePage),
+  },
+  {
     path: 'login',
     loadComponent: () => import('./features/login/login-page').then((m) => m.LoginPage),
   },
