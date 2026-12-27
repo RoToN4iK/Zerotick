@@ -5,4 +5,5 @@ export interface User {
   email: string;
   displayName: string;
   role: Role;
+  alias: string;
 }

@@ -161,7 +161,9 @@ describe('LotPage', () => {
       if (role) {
         TestBed.inject(Auth).token.set('my-token');
         TestBed.tick();
-        http.expectOne('/api/me').flush({ id: 4, email: 'a@b.c', displayName: 'Anna', role });
+        http
+          .expectOne('/api/me')
+          .flush({ id: 4, email: 'a@b.c', displayName: 'Anna', role, alias: 'Bidder #4E1C07' });
       }
       await answer({ ...golf, status });
       return { page, http };

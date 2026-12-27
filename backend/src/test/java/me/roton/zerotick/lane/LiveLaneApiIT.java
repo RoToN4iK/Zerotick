@@ -164,10 +164,24 @@ class LiveLaneApiIT extends ApiIT {
 
         lane(lane)
             .andExpect(jsonPath("$.nextBid").value(525.0))
-            .andExpect(jsonPath("$.leader").value(matchesPattern("Bidder #[0-9A-F]{4}")))
+            .andExpect(jsonPath("$.leader").value(matchesPattern("Bidder #[0-9A-F]{6}")))
             .andExpect(jsonPath("$.leading").value(nullValue()));
         mockMvc.perform(as(anna, get("/api/lanes/{id}", lane))).andExpect(jsonPath("$.leading").value(true));
         mockMvc.perform(as(boris, get("/api/lanes/{id}", lane))).andExpect(jsonPath("$.leading").value(false));
+    }
+
+    @Test
+    void buyerRecognisesTheirOwnAlias() throws Exception {
+        long lot = listLot(seller, "500", "null");
+        long lane = scheduleLane(lot);
+        startNow(lane);
+        waitForLot(lot, "LIVE");
+        bid(anna, lane, lot, "500").andExpect(status().isOk());
+
+        String leader = JsonPath.read(lane(lane).andReturn().getResponse().getContentAsString(), "$.leader");
+
+        mockMvc.perform(as(anna, get("/api/me"))).andExpect(jsonPath("$.alias").value(leader));
+        mockMvc.perform(as(boris, get("/api/me"))).andExpect(jsonPath("$.alias").value(not(leader)));
     }
 
     @Test
@@ -185,7 +199,7 @@ class LiveLaneApiIT extends ApiIT {
             .andExpect(jsonPath("$.bids.length()").value(2))
             .andExpect(jsonPath("$.bids[0].amount").value(525.0))
             .andExpect(jsonPath("$.bids[1].amount").value(500.0))
-            .andExpect(jsonPath("$.bids[0].bidder").value(matchesPattern("Bidder #[0-9A-F]{4}")))
+            .andExpect(jsonPath("$.bids[0].bidder").value(matchesPattern("Bidder #[0-9A-F]{6}")))
             .andExpect(jsonPath("$.bids[0].createdAt").isString())
             .andExpect(content().string(not(containsString("bidderId"))))
             .andExpect(content().string(not(containsString("leaderId"))));

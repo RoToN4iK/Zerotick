@@ -2,9 +2,11 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { Subject } from 'rxjs';
 import { routes } from '../../../app.routes';
-import { LaneDetails } from '../../../core/api/lanes';
+import { LaneDetails, LaneMessage } from '../../../core/api/lanes';
 import { LotCard, LotStatus } from '../../../core/api/lots';
+import { LaneFeed } from '../../../core/live/lane-feed';
 
 const port = { id: 1, name: 'Bratislava Port', city: 'Bratislava', country: 'SK' };
 
@@ -37,10 +39,29 @@ const scheduled: LaneDetails = {
   lots: [lot(16, 'Kuga'), lot(7, 'Focus')],
 };
 
+const bid: LaneMessage = {
+  type: 'BID_PLACED',
+  seq: 4,
+  laneId: 5,
+  serverTime: scheduled.serverTime,
+  lotId: 16,
+  amount: 1100,
+  nextBid: 1150,
+  leader: 'Bidder #BDA84F',
+  closesAt: scheduled.serverTime,
+  lotStatus: 'LIVE',
+};
+
 describe('LanePage', () => {
   async function open() {
+    const messages = new Subject<LaneMessage>();
+    const watch = vi.fn(() => messages);
     TestBed.configureTestingModule({
-      providers: [provideRouter(routes, withComponentInputBinding()), provideHttpClientTesting()],
+      providers: [
+        provideRouter(routes, withComponentInputBinding()),
+        provideHttpClientTesting(),
+        { provide: LaneFeed, useValue: { watch } },
+      ],
     });
     const harness = await RouterTestingHarness.create('/live/5');
     const page = harness.routeNativeElement!;
@@ -51,7 +72,7 @@ describe('LanePage', () => {
       await harness.fixture.whenStable();
       return page.textContent!.replace(/\s+/g, ' ');
     };
-    return { page, answer };
+    return { harness, page, answer, messages, watch };
   }
 
   it('says that the lane is loading', async () => {
@@ -104,5 +125,41 @@ describe('LanePage', () => {
     const shown = await answer(null, 500);
     expect(shown).toContain('Could not load the lane');
     expect(shown).not.toContain('There is no such lane');
+  });
+
+  it('listens to its own lane', async () => {
+    const { answer, watch } = await open();
+    await answer(scheduled);
+    expect(watch).toHaveBeenCalledExactlyOnceWith('5');
+  });
+
+  it('shows a new price without another request', async () => {
+    const { harness, page, answer, messages } = await open();
+    const running: LaneDetails = { ...scheduled, status: 'RUNNING', currentLotId: 16 };
+    await answer({ ...running, nextBid: 1016, lots: [lot(16, 'Kuga', 'LIVE')] });
+
+    messages.next(bid);
+    await harness.fixture.whenStable();
+    expect(page.querySelector('app-current-lot strong')?.textContent).toContain('€1,100');
+    expect(page.querySelector('app-lot-row strong')?.textContent).toContain('€1,100');
+    expect(page.textContent).toContain('Bidder #BDA84F leads');
+    expect(page.textContent).toContain('Next bid €1,150');
+    TestBed.inject(HttpTestingController).expectNone('/api/lanes/5');
+  });
+
+  it('keeps loading when a message comes before the lane', async () => {
+    const { page, answer, messages } = await open();
+    messages.next(bid);
+    TestBed.tick();
+    expect(page.textContent).toContain('Loading');
+    expect(await answer(scheduled)).toContain('Lane B');
+  });
+
+  it('stops listening when the page is closed', async () => {
+    const { harness, answer, messages } = await open();
+    await answer(scheduled);
+    expect(messages.observed).toBe(true);
+    await harness.navigateByUrl('/does-not-exist');
+    expect(messages.observed).toBe(false);
   });
 });

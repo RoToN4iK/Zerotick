@@ -65,9 +65,13 @@ describe('Navbar', () => {
     const navbar = fixture.nativeElement as HTMLElement;
     TestBed.inject(Auth).token.set('my-token');
     fixture.detectChanges();
-    TestBed.inject(HttpTestingController)
-      .expectOne('/api/me')
-      .flush({ id: 4, email: 'anna@zerotick.test', displayName: 'Anna', role: 'BUYER' });
+    TestBed.inject(HttpTestingController).expectOne('/api/me').flush({
+      id: 4,
+      email: 'anna@zerotick.test',
+      displayName: 'Anna',
+      role: 'BUYER',
+      alias: 'Bidder #4E1C07',
+    });
     await fixture.whenStable();
     const logOut = () =>
       [...navbar.querySelectorAll('button')].find((b) => b.textContent!.includes('Log out'));

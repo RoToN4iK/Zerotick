@@ -7,7 +7,7 @@
       <h2>{{ car.year }} {{ car.make }} {{ car.model }}</h2>
       <p>{{ damages[car.primaryDamage] }}, {{ car.odometerKm | number }} km</p>
       <strong>{{ car.price | money }}</strong>
-      @if (lane().leading) {
+      @if (leading()) {
         <p class="leader leading">You are leading</p>
       } @else if (lane().leader) {
         <p class="leader">{{ lane().leader }} leads</p>

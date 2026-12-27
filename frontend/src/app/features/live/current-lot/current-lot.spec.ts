@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { LaneDetails } from '../../../core/api/lanes';
 import { LotCard, LotStatus } from '../../../core/api/lots';
+import { Auth } from '../../../core/auth/auth';
 import { CurrentLot } from './current-lot';
 
 const port = { id: 1, name: 'Bratislava Port', city: 'Bratislava', country: 'SK' };
@@ -35,7 +36,9 @@ const running: LaneDetails = {
 };
 
 describe('CurrentLot', () => {
-  async function render(lane: LaneDetails) {
+  async function render(lane: LaneDetails, alias?: string) {
+    const user = { hasValue: () => alias !== undefined, value: () => ({ alias }) };
+    TestBed.configureTestingModule({ providers: [{ provide: Auth, useValue: { user } }] });
     const fixture = TestBed.createComponent(CurrentLot);
     fixture.componentRef.setInput('lane', lane);
     await fixture.whenStable();
@@ -59,25 +62,30 @@ describe('CurrentLot', () => {
   });
 
   it('says when nobody has bid', async () => {
-    expect((await render(running)).shown).toContain('No bids yet');
+    const { shown } = await render(running, 'Bidder #7242A0');
+    expect(shown).toContain('No bids yet');
+    expect(shown).not.toContain('You are leading');
   });
 
   it('shows a guest who is leading', async () => {
-    const { shown } = await render({ ...running, leader: 'Bidder #BDA8' });
-    expect(shown).toContain('Bidder #BDA8 leads');
+    const { shown } = await render({ ...running, leader: 'Bidder #BDA84F' });
+    expect(shown).toContain('Bidder #BDA84F leads');
     expect(shown).not.toContain('No bids yet');
   });
 
   it('shows another buyer who leads', async () => {
-    const { shown } = await render({ ...running, leader: 'Bidder #BDA8', leading: false });
-    expect(shown).toContain('Bidder #BDA8 leads');
+    const { shown } = await render({ ...running, leader: 'Bidder #BDA84F' }, 'Bidder #7242A0');
+    expect(shown).toContain('Bidder #BDA84F leads');
     expect(shown).not.toContain('You are leading');
   });
 
   it('tells the buyer that they lead', async () => {
-    const { element, shown } = await render({ ...running, leader: 'Bidder #BDA8', leading: true });
+    const { element, shown } = await render(
+      { ...running, leader: 'Bidder #BDA84F' },
+      'Bidder #BDA84F',
+    );
     expect(element.querySelector('.leading')?.textContent).toContain('You are leading');
-    expect(shown).not.toContain('Bidder #BDA8');
+    expect(shown).not.toContain('Bidder #BDA84F');
   });
 
   it('shows the result between two cars', async () => {

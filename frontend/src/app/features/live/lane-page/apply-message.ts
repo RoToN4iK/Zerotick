@@ -1,0 +1,54 @@
+import {
+  LaneDetails,
+  LaneMessage,
+  LotClosedMessage,
+  LotLiveMessage,
+} from '../../../core/api/lanes';
+import { LotCard } from '../../../core/api/lots';
+
+export function applyMessage(lane: LaneDetails, message: LaneMessage): LaneDetails {
+  switch (message.type) {
+    case 'LOT_OPENED':
+    case 'BID_PLACED':
+    case 'LOT_RESUMED':
+      return {
+        ...lane,
+        status: 'RUNNING',
+        currentLotId: message.lotId,
+        nextBid: message.nextBid,
+        leader: message.leader ?? null,
+        closesAt: message.closesAt,
+        serverTime: message.serverTime,
+        lots: updateLot(lane.lots, message),
+      };
+    case 'LOT_CLOSED':
+      return {
+        ...lane,
+        nextBid: null,
+        leader: null,
+        closesAt: null,
+        lots: updateLot(lane.lots, message),
+      };
+    case 'LANE_PAUSED':
+      return { ...lane, status: 'PAUSED' };
+    case 'LANE_FINISHED':
+      return {
+        ...lane,
+        status: 'FINISHED',
+        currentLotId: null,
+        nextBid: null,
+        leader: null,
+        closesAt: null,
+      };
+    default:
+      return lane;
+  }
+}
+
+function updateLot(lots: LotCard[], message: LotLiveMessage | LotClosedMessage): LotCard[] {
+  return lots.map((lot) =>
+    lot.id === message.lotId
+      ? { ...lot, status: message.lotStatus, price: message.amount ?? lot.price }
+      : lot,
+  );
+}

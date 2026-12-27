@@ -1,4 +1,4 @@
-import { LotCard, Yard } from './lots';
+import { LotCard, LotStatus, Yard } from './lots';
 
 export type LaneStatus = 'SCHEDULED' | 'RUNNING' | 'PAUSED' | 'FINISHED';
 
@@ -19,3 +19,33 @@ export interface LaneDetails extends LaneSummary {
   serverTime: string;
   lots: LotCard[];
 }
+
+interface MessageBase {
+  seq: number;
+  laneId: number;
+  serverTime: string;
+}
+
+export interface LotLiveMessage extends MessageBase {
+  type: 'LOT_OPENED' | 'BID_PLACED' | 'LOT_RESUMED';
+  lotId: number;
+  amount?: number;
+  nextBid: number;
+  leader?: string;
+  closesAt: string;
+  lotStatus: LotStatus;
+}
+
+export interface LotClosedMessage extends MessageBase {
+  type: 'LOT_CLOSED';
+  lotId: number;
+  amount?: number;
+  leader?: string;
+  lotStatus: LotStatus;
+}
+
+export interface LaneStatusMessage extends MessageBase {
+  type: 'LANE_PAUSED' | 'LANE_FINISHED';
+}
+
+export type LaneMessage = LotLiveMessage | LotClosedMessage | LaneStatusMessage;

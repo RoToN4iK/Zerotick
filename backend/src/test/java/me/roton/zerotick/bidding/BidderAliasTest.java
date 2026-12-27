@@ -13,7 +13,7 @@ class BidderAliasTest {
 
     @Test
     void aliasIsStableAndHidesUser() {
-        assertThat(alias.of(42)).matches("Bidder #[0-9A-F]{4}").isEqualTo(alias.of(42));
+        assertThat(alias.of(42)).matches("Bidder #[0-9A-F]{6}").isEqualTo(alias.of(42));
     }
 
     @Test

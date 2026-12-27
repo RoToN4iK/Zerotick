@@ -87,7 +87,7 @@ class LaneSocketIT extends ApiIT {
         assertThat(JsonPath.<String>read(first, "$.type")).isEqualTo("BID_PLACED");
         assertThat(number(first, "$.amount")).isEqualTo(500);
         assertThat(number(first, "$.nextBid")).isEqualTo(525);
-        assertThat(JsonPath.<String>read(first, "$.leader")).matches("Bidder #[0-9A-F]{4}");
+        assertThat(JsonPath.<String>read(first, "$.leader")).matches("Bidder #[0-9A-F]{6}");
         assertThat(number(second, "$.amount")).isEqualTo(525);
 
         String closed = next();
