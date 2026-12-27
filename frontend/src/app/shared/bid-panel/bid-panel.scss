@@ -1,0 +1,46 @@
+:host {
+  display: grid;
+  gap: 1rem;
+  text-align: center;
+}
+
+app-time-ring {
+  color: var(--accent);
+
+  &.leading {
+    color: var(--good);
+  }
+
+  &.outbid {
+    color: var(--error);
+  }
+}
+
+strong {
+  color: var(--ink);
+  font-size: 2rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+p {
+  max-width: 9.5rem;
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.leading p,
+.outbid p {
+  color: inherit;
+}
+
+.next {
+  max-width: none;
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 400;
+}

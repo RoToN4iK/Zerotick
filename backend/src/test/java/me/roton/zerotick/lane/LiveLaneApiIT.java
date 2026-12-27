@@ -185,6 +185,38 @@ class LiveLaneApiIT extends ApiIT {
     }
 
     @Test
+    void lotShowsLiveState() throws Exception {
+        long lot = listLot(seller, "500", "null");
+        lot(lot)
+            .andExpect(jsonPath("$.laneId").value(nullValue()))
+            .andExpect(jsonPath("$.nextBid").value(nullValue()));
+
+        long lane = scheduleLane(lot);
+        lot(lot)
+            .andExpect(jsonPath("$.laneId").value(lane))
+            .andExpect(jsonPath("$.nextBid").value(500.0))
+            .andExpect(jsonPath("$.leader").value(nullValue()))
+            .andExpect(jsonPath("$.closesAt").value(nullValue()))
+            .andExpect(jsonPath("$.serverTime").isString());
+
+        startNow(lane);
+        waitForLot(lot, "LIVE");
+        bid(anna, lane, lot, "500").andExpect(status().isOk());
+
+        String leader = JsonPath.read(lane(lane).andReturn().getResponse().getContentAsString(), "$.leader");
+        lot(lot)
+            .andExpect(jsonPath("$.nextBid").value(525.0))
+            .andExpect(jsonPath("$.leader").value(leader))
+            .andExpect(jsonPath("$.closesAt").isString());
+
+        waitForLot(lot, "SOLD");
+        lot(lot)
+            .andExpect(jsonPath("$.nextBid").value(nullValue()))
+            .andExpect(jsonPath("$.leader").value(leader))
+            .andExpect(jsonPath("$.closesAt").value(nullValue()));
+    }
+
+    @Test
     void lotShowsAnonymousBidHistory() throws Exception {
         long lot = listLot(seller, "500", "null");
         long lane = scheduleLane(lot);
@@ -203,6 +235,10 @@ class LiveLaneApiIT extends ApiIT {
             .andExpect(jsonPath("$.bids[0].createdAt").isString())
             .andExpect(content().string(not(containsString("bidderId"))))
             .andExpect(content().string(not(containsString("leaderId"))));
+    }
+
+    private ResultActions lot(long lot) throws Exception {
+        return mockMvc.perform(get("/api/lots/{id}", lot)).andExpect(status().isOk());
     }
 
     private void startNow(long lane) {

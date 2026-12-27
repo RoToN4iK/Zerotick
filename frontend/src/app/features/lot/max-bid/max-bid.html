@@ -6,7 +6,7 @@
 
   @if (mine(); as bid) {
     @if (bid.leading) {
-      <p class="leading">You are leading</p>
+      <p class="leading">We bid for you up to {{ bid.maxAmount | money }}</p>
     } @else {
       <p class="outbid">Someone has a higher maximum</p>
     }

@@ -3,7 +3,11 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
+import { Subject } from 'rxjs';
+import { LaneMessage } from '../../core/api/lanes';
 import { LotDetails, LotStatus } from '../../core/api/lots';
+import { LaneFeed } from '../../core/live/lane-feed';
+import { Ping } from '../../core/live/ping';
 import { Role } from '../../core/api/users';
 import { Auth } from '../../core/auth/auth';
 
@@ -35,12 +39,25 @@ const golf: LotDetails = {
     createdAt: '2026-12-26T10:00:00Z',
   },
   bids: [],
+  laneId: 5,
+  nextBid: 1500,
+  leader: null,
+  closesAt: null,
+  serverTime: '2026-12-26T10:00:00Z',
 };
 
 describe('LotPage', () => {
   async function open() {
+    const messages = new Subject<LaneMessage>();
+    const watch = vi.fn((_: number | string) => messages);
+    const play = vi.fn(() => Promise.resolve());
     TestBed.configureTestingModule({
-      providers: [provideRouter(routes, withComponentInputBinding()), provideHttpClientTesting()],
+      providers: [
+        provideRouter(routes, withComponentInputBinding()),
+        provideHttpClientTesting(),
+        { provide: LaneFeed, useValue: { watch } },
+        { provide: Ping, useValue: { play } },
+      ],
     });
     const harness = await RouterTestingHarness.create('/lots/7');
     const page = harness.routeNativeElement!;
@@ -51,7 +68,7 @@ describe('LotPage', () => {
       await harness.fixture.whenStable();
       return page.textContent!.replace(/\s+/g, ' ');
     };
-    return { page, answer };
+    return { harness, page, answer, messages, watch, play };
   }
 
   describe('price', () => {
@@ -65,17 +82,23 @@ describe('LotPage', () => {
       const text = await answer(golf);
       expect(page.querySelector('h1')?.textContent).toContain('2019 VOLKSWAGEN Golf');
       expect(page.querySelector('.deal strong')?.textContent).toContain('€1,500');
-      expect(text).toContain('Starting price');
-      expect(text).toContain('Auction scheduled');
+      expect(text).toContain('No bids yet');
+      expect(text).toContain('Next bid €1,500');
       expect(text).not.toContain('Loading');
     });
 
     it('shows the current bid', async () => {
       const { answer } = await open();
-      const text = await answer({ ...golf, currentBid: 2300, price: 2300 });
-      expect(text).toContain('Current bid');
+      const text = await answer({
+        ...golf,
+        currentBid: 2300,
+        price: 2300,
+        leader: 'Bidder #7242A0',
+        bids: [{ amount: 2300, bidder: 'Bidder #7242A0', createdAt: golf.serverTime }],
+      });
       expect(text).toContain('€2,300');
-      expect(text).not.toContain('Starting price');
+      expect(text).toContain('Bidder #7242A0 leads');
+      expect(text).not.toContain('No bids yet');
     });
 
     it('says when the lot could not be loaded', async () => {
@@ -147,6 +170,74 @@ describe('LotPage', () => {
     });
   });
 
+  describe('live', () => {
+    const bid = (lotId: number): LaneMessage => ({
+      type: 'BID_PLACED',
+      seq: 4,
+      laneId: 5,
+      serverTime: golf.serverTime,
+      lotId,
+      amount: 1550,
+      nextBid: 1600,
+      leader: 'Bidder #7242A0',
+      closesAt: golf.serverTime,
+      lotStatus: 'LIVE',
+    });
+
+    it('shows a new bid without a page refresh', async () => {
+      const { page, answer, messages, watch } = await open();
+      await answer({ ...golf, status: 'LIVE' });
+      expect(watch.mock.calls.map(([lane]) => String(lane))).toEqual(['5']);
+
+      messages.next(bid(7));
+      const again = await vi.waitFor(() => {
+        TestBed.tick();
+        return TestBed.inject(HttpTestingController).expectOne('/api/lots/7');
+      });
+      expect(page.querySelector('h1')?.textContent).toContain('Golf');
+      const bids = [{ amount: 1550, bidder: 'Bidder #7242A0', createdAt: golf.serverTime }];
+      again.flush({ ...golf, status: 'LIVE', price: 1550, leader: 'Bidder #7242A0', bids });
+      await vi.waitFor(() => {
+        TestBed.tick();
+        expect(page.querySelector('.deal')?.textContent).toContain('€1,550');
+      });
+      expect(page.querySelectorAll('.bids li')).toHaveLength(1);
+      expect(watch).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not care about other lots of the lane', async () => {
+      const { answer, messages } = await open();
+      await answer({ ...golf, status: 'LIVE' });
+      expect(messages.observed).toBe(true);
+      messages.next(bid(8));
+      TestBed.tick();
+      TestBed.inject(HttpTestingController).expectNone('/api/lots/7');
+    });
+
+    it('does not listen when the lot has no lane', async () => {
+      const { answer, watch } = await open();
+      await answer({ ...golf, status: 'LISTED', laneId: null, nextBid: null });
+      expect(watch).not.toHaveBeenCalled();
+    });
+
+    it('makes a sound only for a bid on this lot', async () => {
+      const { answer, messages, play } = await open();
+      await answer({ ...golf, status: 'LIVE' });
+      messages.next(bid(8));
+      expect(play).not.toHaveBeenCalled();
+      messages.next(bid(7));
+      expect(play).toHaveBeenCalledOnce();
+    });
+
+    it('stops listening when the page is closed', async () => {
+      const { harness, answer, messages } = await open();
+      await answer(golf);
+      expect(messages.observed).toBe(true);
+      await harness.navigateByUrl('/does-not-exist');
+      expect(messages.observed).toBe(false);
+    });
+  });
+
   it('says when there is no such lot', async () => {
     const { answer } = await open();
     const text = await answer(null, 404);
@@ -212,10 +303,10 @@ describe('LotPage', () => {
 
       expect(page.querySelector('h1')?.textContent).toContain('Golf');
       expect(page.querySelector('app-max-bid form')).toBe(form);
-      again.flush({ ...golf, currentBid: 1500, price: 1500 });
+      again.flush({ ...golf, currentBid: 1500, leader: 'Bidder #4E1C07' });
       await vi.waitFor(() => {
         TestBed.tick();
-        expect(page.querySelector('.deal')?.textContent).toContain('Current bid');
+        expect(page.querySelector('.deal')?.textContent).toContain('You are leading');
       });
     });
   });

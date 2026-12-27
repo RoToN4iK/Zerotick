@@ -7,6 +7,7 @@ import { routes } from '../../../app.routes';
 import { LaneDetails, LaneMessage } from '../../../core/api/lanes';
 import { LotCard, LotStatus } from '../../../core/api/lots';
 import { LaneFeed } from '../../../core/live/lane-feed';
+import { Ping } from '../../../core/live/ping';
 
 const port = { id: 1, name: 'Bratislava Port', city: 'Bratislava', country: 'SK' };
 
@@ -56,11 +57,13 @@ describe('LanePage', () => {
   async function open() {
     const messages = new Subject<LaneMessage>();
     const watch = vi.fn(() => messages);
+    const play = vi.fn(() => Promise.resolve());
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes, withComponentInputBinding()),
         provideHttpClientTesting(),
         { provide: LaneFeed, useValue: { watch } },
+        { provide: Ping, useValue: { play } },
       ],
     });
     const harness = await RouterTestingHarness.create('/live/5');
@@ -72,7 +75,7 @@ describe('LanePage', () => {
       await harness.fixture.whenStable();
       return page.textContent!.replace(/\s+/g, ' ');
     };
-    return { harness, page, answer, messages, watch };
+    return { harness, page, answer, messages, watch, play };
   }
 
   it('says that the lane is loading', async () => {
@@ -153,6 +156,15 @@ describe('LanePage', () => {
     TestBed.tick();
     expect(page.textContent).toContain('Loading');
     expect(await answer(scheduled)).toContain('Lane B');
+  });
+
+  it('makes a sound only for a bid', async () => {
+    const { answer, messages, play } = await open();
+    await answer(scheduled);
+    messages.next({ ...bid, type: 'LOT_OPENED' });
+    expect(play).not.toHaveBeenCalled();
+    messages.next(bid);
+    expect(play).toHaveBeenCalledOnce();
   });
 
   it('stops listening when the page is closed', async () => {

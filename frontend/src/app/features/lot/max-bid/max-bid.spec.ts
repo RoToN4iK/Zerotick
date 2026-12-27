@@ -50,10 +50,10 @@ describe('MaxBid', () => {
     expect(request.body).toEqual({ maxAmount: 2000 });
   });
 
-  it('says that you are leading', async () => {
+  it('says how far it bids for you', async () => {
     const { send, settle, accept, placed } = await open();
     send().flush(accept(true));
-    expect(await settle()).toContain('You are leading');
+    expect(await settle()).toContain('We bid for you up to €2,000');
     expect(placed).toHaveBeenCalledTimes(1);
   });
 
@@ -62,7 +62,7 @@ describe('MaxBid', () => {
     send().flush(accept(false));
     const text = await settle();
     expect(text).toContain('Someone has a higher maximum');
-    expect(text).not.toContain('You are leading');
+    expect(text).not.toContain('We bid for you up to');
     expect(placed).toHaveBeenCalledTimes(1);
   });
 
@@ -86,7 +86,7 @@ describe('MaxBid', () => {
     request.flush(accept(true));
     await settle();
     send();
-    expect(element.textContent).not.toContain('You are leading');
+    expect(element.textContent).not.toContain('We bid for you up to');
   });
 
   it('does not allow a second click while waiting', async () => {

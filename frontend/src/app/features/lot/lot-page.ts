@@ -1,27 +1,58 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
 import { httpResource } from '@angular/common/http';
 import { LotDetails } from '../../core/api/lots';
-import { DAMAGE_LABELS, STATUS_LABELS, TITLE_LABELS } from '../../shared/labels';
+import { DAMAGE_LABELS, TITLE_LABELS } from '../../shared/labels';
 import { MoneyPipe } from '../../shared/money';
+import { BidPanel } from '../../shared/bid-panel/bid-panel';
 import { DamageDiagram } from '../../shared/damage-diagram';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { MaxBid } from './max-bid/max-bid';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../core/auth/auth';
 import { ReserveNote } from './reserve-note/reserve-note';
+import { LaneFeed } from '../../core/live/lane-feed';
+import { Ping } from '../../core/live/ping';
 
 @Component({
-  imports: [ReserveNote, MoneyPipe, DamageDiagram, DecimalPipe, DatePipe, MaxBid, RouterLink],
+  imports: [
+    BidPanel,
+    ReserveNote,
+    MoneyPipe,
+    DamageDiagram,
+    DecimalPipe,
+    DatePipe,
+    MaxBid,
+    RouterLink,
+  ],
   selector: 'app-lot-page',
   templateUrl: './lot-page.html',
   styleUrl: './lot-page.scss',
 })
 export class LotPage {
   protected readonly auth = inject(Auth);
+  private readonly feed = inject(LaneFeed);
+  private readonly ping = inject(Ping);
   readonly id = input.required<string>();
 
-  protected readonly statuses = STATUS_LABELS;
+  constructor() {
+    effect((onCleanup) => {
+      const laneId = this.laneId();
+      if (laneId === null) return;
+
+      const subscription = this.feed.watch(laneId).subscribe((message) => {
+        if ('lotId' in message && message.lotId === Number(this.id())) {
+          this.lot.reload();
+          if (message.type === 'BID_PLACED') {
+            void this.ping.play();
+          }
+        }
+      });
+      onCleanup(() => subscription.unsubscribe());
+    });
+  }
+
   protected readonly damages = DAMAGE_LABELS;
   protected readonly titles = TITLE_LABELS;
   protected readonly lot = httpResource<LotDetails>(() => `/api/lots/${this.id()}`);
+  private readonly laneId = computed(() => (this.lot.hasValue() ? this.lot.value().laneId : null));
 }

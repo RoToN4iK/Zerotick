@@ -3,7 +3,7 @@
 [![CI](https://github.com/RoToN4iK/Zerotick/actions/workflows/ci.yml/badge.svg)](https://github.com/RoToN4iK/Zerotick/actions/workflows/ci.yml)
 
 An online auction for damaged cars with live bidding. Lots go under the hammer one after another in *lanes*, each lot
-opens for 20 seconds, and a late bid keeps it open for at least 10 more.
+opens for 15 seconds, and every bid starts the countdown again.
 
 The interesting part is what happens when many people bid at the same moment: nobody may win twice, spend money they do
 not have, or lose a bid because the server restarted.

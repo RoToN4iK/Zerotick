@@ -40,9 +40,7 @@
 
     <aside>
       <div class="deal">
-        <p>{{ lot.value().currentBid ? 'Current bid' : 'Starting price' }}</p>
-        <strong>{{ lot.value().price | money }}</strong>
-        <p>{{ statuses[lot.value().status] }}</p>
+        <app-bid-panel [lot]="lot.value()"/>
         <app-reserve-note
           [status]="lot.value().status"
           [reserveMet]="lot.value().reserveMet"

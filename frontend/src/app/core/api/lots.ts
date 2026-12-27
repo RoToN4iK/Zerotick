@@ -80,6 +80,11 @@ export interface LotDetails {
   reserveMet: boolean | null;
   vehicle: Vehicle;
   bids: Bid[];
+  laneId: number | null;
+  nextBid: number | null;
+  leader: string | null;
+  closesAt: string | null;
+  serverTime: string;
 }
 
 export type MaxBidStatus = 'ACTIVE' | 'EXHAUSTED' | 'CANCELED' | 'OUTBID';

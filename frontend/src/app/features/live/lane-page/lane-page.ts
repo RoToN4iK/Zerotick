@@ -6,6 +6,7 @@ import { DatePipe } from '@angular/common';
 import { LotRow } from '../../../shared/lot-row/lot-row';
 import { CurrentLot } from '../current-lot/current-lot';
 import { LaneFeed } from '../../../core/live/lane-feed';
+import { Ping } from '../../../core/live/ping';
 import { applyMessage } from './apply-message';
 
 @Component({
@@ -17,12 +18,16 @@ import { applyMessage } from './apply-message';
 export class LanePage {
   readonly id = input.required<string>();
   private readonly feed = inject(LaneFeed);
+  private readonly ping = inject(Ping);
 
   constructor() {
     effect((onCleanup) => {
       const subscription = this.feed.watch(this.id()).subscribe((message) => {
         if (this.lane.hasValue()) {
           this.lane.set(applyMessage(this.lane.value(), message));
+        }
+        if (message.type === 'BID_PLACED') {
+          void this.ping.play();
         }
       });
       onCleanup(() => subscription.unsubscribe());

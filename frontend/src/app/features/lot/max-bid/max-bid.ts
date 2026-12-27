@@ -2,6 +2,7 @@ import { Component, inject, input, output, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { MyMaxBid } from '../../../core/api/lots';
 import { firstValueFrom } from 'rxjs';
+import { MoneyPipe } from '../../../shared/money';
 import { errorCode } from '../../../core/api/errors';
 
 const ERRORS: Record<string, string> = {
@@ -11,7 +12,7 @@ const ERRORS: Record<string, string> = {
 };
 
 @Component({
-  imports: [],
+  imports: [MoneyPipe],
   selector: 'app-max-bid',
   templateUrl: './max-bid.html',
   styleUrl: './max-bid.scss',

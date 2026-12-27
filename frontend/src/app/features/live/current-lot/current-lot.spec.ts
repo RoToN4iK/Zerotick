@@ -97,6 +97,14 @@ describe('CurrentLot', () => {
     expect(shown).not.toContain('No bids yet');
   });
 
+  it('shows the time that is left only while the lane is running', async () => {
+    const ring = ({ element }: { element: HTMLElement }) =>
+      parseFloat(element.querySelector<SVGElement>('.left')!.style.strokeDasharray);
+    expect(ring(await render(running))).toBeGreaterThan(40);
+    TestBed.resetTestingModule();
+    expect(ring(await render({ ...running, status: 'PAUSED' }))).toBe(0);
+  });
+
   it('is empty when no car is being sold', async () => {
     const { shown } = await render({ ...running, status: 'SCHEDULED', currentLotId: null });
     expect(shown.trim()).toBe('');

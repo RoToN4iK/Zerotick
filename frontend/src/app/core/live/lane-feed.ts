@@ -15,7 +15,7 @@ export class LaneFeed {
     this.stomp.activate();
   }
 
-  watch(laneId: string): Observable<LaneMessage> {
+  watch(laneId: number | string): Observable<LaneMessage> {
     return this.stomp
       .watch(`/topic/lanes/${laneId}`)
       .pipe(map((message) => JSON.parse(message.body) as LaneMessage));

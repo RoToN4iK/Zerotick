@@ -1,24 +1,15 @@
 @if (lot(); as car) {
   <section>
-    <div class="tile">
-      <app-damage-diagram [damage]="car.primaryDamage"/>
-    </div>
-    <div class="about">
+    <div class="car">
+      <div class="tile">
+        <app-damage-diagram [damage]="car.primaryDamage"/>
+      </div>
       <h2>{{ car.year }} {{ car.make }} {{ car.model }}</h2>
       <p>{{ damages[car.primaryDamage] }}, {{ car.odometerKm | number }} km</p>
-      <strong>{{ car.price | money }}</strong>
-      @if (leading()) {
-        <p class="leader leading">You are leading</p>
-      } @else if (lane().leader) {
-        <p class="leader">{{ lane().leader }} leads</p>
-      } @else if (car.status === "LIVE") {
-        <p class="leader">No bids yet</p>
-      } @else {
-        <p class="leader">{{ statuses[car.status] }}</p>
-      }
-      @if (lane().nextBid; as nextBid) {
-        <p>Next bid {{ nextBid | money }}</p>
-      }
     </div>
+
+    @if (bidding(); as state) {
+      <app-bid-panel [lot]="state"/>
+    }
   </section>
 }

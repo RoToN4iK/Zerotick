@@ -1,0 +1,40 @@
+:host {
+  position: relative;
+  display: block;
+  width: 13rem;
+  height: 13rem;
+  margin: 0 auto;
+}
+
+svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+circle {
+  fill: none;
+  stroke-width: 10;
+}
+
+.track {
+  stroke: var(--tint);
+}
+
+.left {
+  stroke: currentColor;
+  stroke-linecap: round;
+}
+
+.empty {
+  stroke: none;
+}
+
+.inside {
+  position: absolute;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  inset: 0;
+}

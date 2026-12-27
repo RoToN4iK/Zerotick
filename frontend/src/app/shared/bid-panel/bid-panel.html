@@ -1,0 +1,27 @@
+<app-time-ring
+  [class.leading]="won() || (open() && leading())"
+  [class.outbid]="outbid()"
+  [closesAt]="lot().closesAt"
+  [serverTime]="lot().serverTime"
+>
+  <strong>{{ lot().price | money }}</strong>
+  <p>
+    @if (won()) {
+      You won
+    } @else if (!open()) {
+      {{ statuses[lot().status] }}
+    } @else if (leading()) {
+      You are leading
+    } @else if (outbid()) {
+      Outbid
+    } @else if (lot().leader) {
+      {{ lot().leader }} leads
+    } @else {
+      No bids yet
+    }
+  </p>
+</app-time-ring>
+
+@if (lot().nextBid; as nextBid) {
+  <p class="next">Next bid {{ nextBid | money }}</p>
+}
