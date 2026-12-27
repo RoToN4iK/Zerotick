@@ -6,9 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.ResultActions;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -65,6 +63,48 @@ class AdminUserApiIT extends ApiIT {
         mockMvc.perform(as(admin, json(patch("/api/admin/users/{id}/role", userId(email)), "{}")))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+    }
+
+    @Test
+    void formerAdminCannotReturnTheRole() throws Exception {
+        String email = uniqueEmail();
+        String formerAdmin = tokenOfNewAdmin(email);
+        changeRole(adminToken(), userId(email), "BUYER").andExpect(status().isOk());
+
+        changeRole(formerAdmin, userId(email), "ADMIN")
+            .andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.code").value("FORBIDDEN"));
+        mockMvc.perform(as(formerAdmin, json(post("/api/admin/users/{id}/deposit", userId(email)), """
+            {"amount": 5000}
+            """))).andExpect(status().isForbidden());
+
+        mockMvc.perform(as(formerAdmin, get("/api/me"))).andExpect(jsonPath("$.role").value("BUYER"));
+    }
+
+    @Test
+    void blockedAdminLosesAccessAtOnce() throws Exception {
+        String email = uniqueEmail();
+        String blockedAdmin = tokenOfNewAdmin(email);
+        jdbc.update("update users set blocked = true where email = ?", email);
+
+        changeRole(blockedAdmin, userId(email), "ADMIN").andExpect(status().isForbidden());
+    }
+
+    @Test
+    void guestCannotReachAdminApi() throws Exception {
+        mockMvc.perform(json(patch("/api/admin/users/{id}/role", 1), """
+                {"role": "ADMIN"}
+                """))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
+    }
+
+    private String tokenOfNewAdmin(String email) throws Exception {
+        register(email);
+        changeRole(adminToken(), userId(email), "ADMIN").andExpect(status().isOk());
+        String token = accessToken(login(email, PASSWORD).andReturn().getResponse());
+        changeRole(token, userId(email), "ADMIN").andExpect(status().isOk());
+        return token;
     }
 
     private ResultActions changeRole(String token, long userId, String role) throws Exception {

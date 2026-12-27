@@ -32,6 +32,7 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(
         HttpSecurity http,
+        AdminAccess adminAccess,
         @Qualifier("handlerExceptionResolver") HandlerExceptionResolver errors
     ) throws Exception {
         return http
@@ -42,7 +43,7 @@ public class SecurityConfig {
                 .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 .requestMatchers("/api/lots/*/max-bids", "/api/lots/*/max-bids/me").hasRole("BUYER")
                 .requestMatchers(HttpMethod.GET, "/api/lots/**", "/api/yards", "/api/lanes/**").permitAll()
-                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                .requestMatchers("/api/admin/**").access(adminAccess)
                 .requestMatchers("/api/seller/**").hasRole("SELLER")
                 .requestMatchers(HttpMethod.POST, "/api/me/wallet/deposit", "/api/lanes/*/lots/*/bids", "/api/lots/*/pay").hasRole("BUYER")
                 .anyRequest().authenticated())
