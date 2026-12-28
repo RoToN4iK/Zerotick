@@ -21,9 +21,21 @@ circle {
   stroke: var(--tint);
 }
 
+:host(.closed) .track {
+  stroke: var(--muted);
+}
+
+:host(.closed.leading) .track {
+  stroke: currentColor;
+}
+
 .left {
   stroke: currentColor;
   stroke-linecap: round;
+}
+
+.full {
+  transition: stroke-dasharray 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .empty {
@@ -37,4 +49,10 @@ circle {
   justify-items: center;
   text-align: center;
   inset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .full {
+    transition: none;
+  }
 }

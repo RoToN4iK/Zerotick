@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { LaneDetails } from '../../../core/api/lanes';
 import { LotCard, LotStatus } from '../../../core/api/lots';
 import { Auth } from '../../../core/auth/auth';
@@ -38,7 +39,9 @@ const running: LaneDetails = {
 describe('CurrentLot', () => {
   async function render(lane: LaneDetails, alias?: string) {
     const user = { hasValue: () => alias !== undefined, value: () => ({ alias }) };
-    TestBed.configureTestingModule({ providers: [{ provide: Auth, useValue: { user } }] });
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: Auth, useValue: { user } }],
+    });
     const fixture = TestBed.createComponent(CurrentLot);
     fixture.componentRef.setInput('lane', lane);
     await fixture.whenStable();
@@ -53,6 +56,11 @@ describe('CurrentLot', () => {
     expect(shown).not.toContain('Kuga');
     expect(shown).not.toContain('Fiesta');
     expect(element.querySelector('app-damage-diagram .damage')).not.toBeNull();
+  });
+
+  it('links to the lot', async () => {
+    const { element } = await render(running);
+    expect(element.querySelector('h2 a')?.getAttribute('href')).toBe('/lots/7');
   });
 
   it('shows the price and the next bid', async () => {

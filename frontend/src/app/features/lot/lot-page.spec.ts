@@ -48,6 +48,9 @@ const golf: LotDetails = {
 };
 
 describe('LotPage', () => {
+  beforeEach(() => (HTMLElement.prototype.animate = vi.fn()));
+  afterEach(() => Reflect.deleteProperty(HTMLElement.prototype, 'animate'));
+
   async function open() {
     const messages = new Subject<LaneMessage>();
     const watch = vi.fn((_: number | string) => messages);
@@ -57,7 +60,7 @@ describe('LotPage', () => {
         provideRouter(routes, withComponentInputBinding()),
         provideHttpClientTesting(),
         { provide: LaneFeed, useValue: { watch } },
-        { provide: Ping, useValue: { play } },
+        { provide: Ping, useValue: { play, tick: vi.fn(), outbid: vi.fn(), closed: vi.fn() } },
         { provide: Wallet, useValue: { balance: { reload: vi.fn() } } },
       ],
     });

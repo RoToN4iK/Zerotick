@@ -9,6 +9,10 @@ section {
   background: var(--surface);
 }
 
+.car {
+  position: relative;
+}
+
 .tile {
   padding: 2rem 1.5rem;
   border-radius: calc(var(--radius) - 0.75rem);
@@ -18,11 +22,38 @@ section {
 app-damage-diagram {
   max-width: 24rem;
   margin: 0 auto;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.car:hover app-damage-diagram,
+.car:focus-within app-damage-diagram {
+  transform: translateX(0.5rem);
 }
 
 h2 {
   margin: 1rem 0.75rem 0.125rem;
   font-size: 1.5rem;
+}
+
+h2 a {
+  color: inherit;
+  text-decoration: none;
+
+  &::after {
+    position: absolute;
+    border-radius: calc(var(--radius) - 0.75rem);
+    content: '';
+    inset: 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+  }
 }
 
 p {
@@ -38,5 +69,11 @@ p {
   section {
     grid-template-columns: minmax(0, 1fr);
     padding: 0.75rem 0.75rem 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  app-damage-diagram {
+    transition: none;
   }
 }

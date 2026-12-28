@@ -101,7 +101,7 @@ describe('applyMessage', () => {
     expect(closed.status).toBe('RUNNING');
     expect(closed.currentLotId).toBe(16);
     expect(closed.nextBid).toBeNull();
-    expect(closed.leader).toBeNull();
+    expect(closed.leader).toBe('Bidder #BDA84F');
     expect(closed.closesAt).toBeNull();
     expect(closed.lots).toEqual([lot(16, 'SOLD', 1000), lot(7, 'PRE_BIDDING', 700)]);
   });

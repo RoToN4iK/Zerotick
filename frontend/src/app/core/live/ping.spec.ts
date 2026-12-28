@@ -29,10 +29,10 @@ describe('Ping', () => {
     Reflect.deleteProperty(navigator, 'userActivation');
   });
 
-  async function play(enabled: boolean) {
+  async function play(enabled: boolean, sound: 'play' | 'tick' = 'play') {
     const ping = TestBed.inject(Ping);
     ping.enabled = enabled;
-    await ping.play();
+    await ping[sound]();
   }
 
   it('plays a sound', async () => {
@@ -41,15 +41,37 @@ describe('Ping', () => {
     expect(start).toHaveBeenCalled();
   });
 
+  it('ticks', async () => {
+    page(true);
+    await play(true, 'tick');
+    expect(start).toHaveBeenCalledOnce();
+  });
+
+  it('has its own sounds for a lost lead, a sale and a win', async () => {
+    page(true);
+    const ping = TestBed.inject(Ping);
+    ping.enabled = true;
+    await ping.outbid();
+    expect(start).toHaveBeenCalledTimes(2);
+    start.mockClear();
+    await ping.closed(false);
+    expect(start).toHaveBeenCalledTimes(2);
+    start.mockClear();
+    await ping.closed(true);
+    expect(start).toHaveBeenCalledTimes(5);
+  });
+
   it('can be switched off', async () => {
     page(true);
     await play(false);
+    await play(false, 'tick');
     expect(start).not.toHaveBeenCalled();
   });
 
   it('stays silent until the user touches the page', async () => {
     page(false);
     await play(true);
+    await play(true, 'tick');
     expect(start).not.toHaveBeenCalled();
   });
 });

@@ -1,12 +1,13 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { LaneDetails } from '../../../core/api/lanes';
 import { Bidding, BidPanel } from '../../../shared/bid-panel/bid-panel';
 import { DamageDiagram } from '../../../shared/damage-diagram';
 import { DAMAGE_LABELS } from '../../../shared/labels';
 
 @Component({
-  imports: [BidPanel, DamageDiagram, DecimalPipe],
+  imports: [BidPanel, DamageDiagram, DecimalPipe, RouterLink],
   selector: 'app-current-lot',
   templateUrl: './current-lot.html',
   styleUrl: './current-lot.scss',
@@ -19,10 +20,12 @@ export class CurrentLot {
     this.lane().lots.find((lot) => lot.id === this.lane().currentLotId),
   );
   protected readonly bidding = computed<Bidding | undefined>(() => {
-    const { status, leader, nextBid, closesAt, serverTime } = this.lane();
+    const { id, status, leader, nextBid, closesAt, serverTime } = this.lane();
     const lot = this.lot();
     return (
       lot && {
+        id: lot.id,
+        laneId: id,
         status: lot.status,
         price: lot.price,
         leader,

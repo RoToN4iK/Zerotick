@@ -1,0 +1,12 @@
+<button
+  class="btn btn-primary"
+  type="button"
+  [disabled]="leading() || sending()"
+  (click)="place()"
+>
+  Bid {{ nextBid() | money }}
+</button>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}

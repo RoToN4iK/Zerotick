@@ -38,6 +38,10 @@ p {
   color: inherit;
 }
 
+.closed p {
+  font-size: 1.375rem;
+}
+
 .next {
   max-width: none;
   color: var(--muted);

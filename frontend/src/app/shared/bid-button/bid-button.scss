@@ -1,0 +1,15 @@
+:host {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.btn {
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.error {
+  margin: 0;
+  color: var(--error);
+  font-size: 0.9375rem;
+}

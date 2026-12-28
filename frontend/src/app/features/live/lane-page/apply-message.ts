@@ -25,7 +25,7 @@ export function applyMessage(lane: LaneDetails, message: LaneMessage): LaneDetai
       return {
         ...lane,
         nextBid: null,
-        leader: null,
+        leader: message.leader ?? null,
         closesAt: null,
         lots: updateLot(lane.lots, message),
       };

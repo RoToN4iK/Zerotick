@@ -1,10 +1,12 @@
 <app-time-ring
+  #ring
   [class.leading]="won() || (open() && leading())"
   [class.outbid]="outbid()"
+  [class.closed]="closed()"
   [closesAt]="lot().closesAt"
   [serverTime]="lot().serverTime"
 >
-  <strong>{{ lot().price | money }}</strong>
+  <strong #price>{{ lot().price | money }}</strong>
   <p>
     @if (won()) {
       You won
@@ -23,5 +25,14 @@
 </app-time-ring>
 
 @if (lot().nextBid; as nextBid) {
-  <p class="next">Next bid {{ nextBid | money }}</p>
+  @if (canBid() && lot().laneId; as laneId) {
+    <app-bid-button
+      [laneId]="laneId"
+      [lotId]="lot().id"
+      [nextBid]="nextBid"
+      [leading]="leading()"
+    />
+  } @else {
+    <p class="next">Next bid {{ nextBid | money }}</p>
+  }
 }

@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Auth } from '../../core/auth/auth';
+import { Role } from '../../core/api/users';
+import { Ping } from '../../core/live/ping';
 import { Wallet } from '../../core/wallet/wallet';
 import { Bidding, BidPanel } from './bid-panel';
 
@@ -7,6 +9,8 @@ const ANNA = 'Bidder #4E1CD6';
 const BORIS = 'Bidder #7242A0';
 
 const lot: Bidding = {
+  id: 7,
+  laneId: 5,
   status: 'LIVE',
   price: 1100,
   leader: null,
@@ -18,13 +22,24 @@ const lot: Bidding = {
 const bid = (bidder: string, amount: number) => ({ bidder, amount, createdAt: lot.serverTime });
 
 describe('BidPanel', () => {
-  async function render(changes: Partial<Bidding>, alias?: string) {
-    const user = { hasValue: () => alias !== undefined, value: () => ({ alias }) };
+  const move = vi.fn();
+  const outbid = vi.fn();
+  const closed = vi.fn();
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    HTMLElement.prototype.animate = move;
+  });
+  afterEach(() => Reflect.deleteProperty(HTMLElement.prototype, 'animate'));
+
+  async function render(changes: Partial<Bidding>, alias?: string, role: Role = 'BUYER') {
+    const user = { hasValue: () => alias !== undefined, value: () => ({ alias, role }) };
     const reload = vi.fn();
     TestBed.configureTestingModule({
       providers: [
         { provide: Auth, useValue: { user } },
         { provide: Wallet, useValue: { balance: { reload } } },
+        { provide: Ping, useValue: { tick: vi.fn(), outbid, closed } },
       ],
     });
     const fixture = TestBed.createComponent(BidPanel);
@@ -38,7 +53,9 @@ describe('BidPanel', () => {
       return reload.mock.calls.length;
     };
     return {
+      element,
       update,
+      button: element.querySelector<HTMLButtonElement>('app-bid-button button'),
       shown: element.textContent.replace(/\s+/g, ' '),
       ring: element.querySelector('app-time-ring')!.classList,
     };
@@ -95,6 +112,84 @@ describe('BidPanel', () => {
     expect(shown).toContain('Sold');
     expect(shown).not.toContain('Outbid');
     expect(shown).not.toContain('Next bid');
+  });
+
+  describe('drive', () => {
+    it('is calm when the page opens', async () => {
+      await render({ status: 'SOLD', leader: ANNA, nextBid: null }, ANNA);
+      expect(move).not.toHaveBeenCalled();
+      expect(closed).not.toHaveBeenCalled();
+    });
+
+    it('moves on every bid', async () => {
+      const { update } = await render({ leader: BORIS }, ANNA);
+      await update({ leader: 'Bidder #C2E114', price: 1150 });
+      expect(move).toHaveBeenCalledTimes(2);
+      expect(outbid).not.toHaveBeenCalled();
+    });
+
+    it('hits when the buyer loses the lead, even without the history of bids', async () => {
+      const { element, update } = await render({ leader: ANNA }, ANNA);
+      await update({ leader: BORIS, price: 1150 });
+      expect(outbid).toHaveBeenCalledOnce();
+      expect(element.textContent).toContain('Outbid');
+    });
+
+    it('forgets it with the next car', async () => {
+      const { element, update } = await render({ leader: ANNA }, ANNA);
+      await update({ id: 8, leader: BORIS });
+      expect(outbid).not.toHaveBeenCalled();
+      expect(element.textContent).not.toContain('Outbid');
+    });
+
+    it.each([
+      [ANNA, true],
+      [BORIS, false],
+    ])('ends with a hammer when %s wins', async (leader, won) => {
+      const { update } = await render({ leader }, ANNA);
+      await update({ leader, status: 'SOLD', nextBid: null, closesAt: null });
+      expect(closed).toHaveBeenCalledExactlyOnceWith(won);
+      expect(outbid).not.toHaveBeenCalled();
+    });
+
+    it('has no hammer when nobody wants the car', async () => {
+      const { update } = await render({}, ANNA);
+      await update({ status: 'NOT_SOLD', nextBid: null, closesAt: null });
+      expect(closed).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('bid button', () => {
+    it('is for a buyer while the lot is live', async () => {
+      const { button, shown } = await render({}, ANNA);
+      expect(button?.textContent).toContain('Bid €1,150');
+      expect(button?.disabled).toBe(false);
+      expect(shown).not.toContain('Next bid');
+    });
+
+    it('waits while the buyer leads', async () => {
+      const { button } = await render({ leader: ANNA }, ANNA);
+      expect(button?.textContent).toContain('Bid €1,150');
+      expect(button?.disabled).toBe(true);
+    });
+
+    it('is not for a guest', async () => {
+      const { button, shown } = await render({});
+      expect(button).toBeNull();
+      expect(shown).toContain('Next bid €1,150');
+    });
+
+    it.each<Role>(['SELLER', 'ADMIN'])('is not for the role %s', async (role) => {
+      const { button, shown } = await render({}, ANNA, role);
+      expect(button).toBeNull();
+      expect(shown).toContain('Next bid €1,150');
+    });
+
+    it('is not there before the auction', async () => {
+      const { button, shown } = await render({ status: 'PRE_BIDDING', closesAt: null }, ANNA);
+      expect(button).toBeNull();
+      expect(shown).toContain('Next bid €1,150');
+    });
   });
 
   describe('balance', () => {

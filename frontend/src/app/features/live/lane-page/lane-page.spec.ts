@@ -54,6 +54,9 @@ const bid: LaneMessage = {
 };
 
 describe('LanePage', () => {
+  beforeEach(() => (HTMLElement.prototype.animate = vi.fn()));
+  afterEach(() => Reflect.deleteProperty(HTMLElement.prototype, 'animate'));
+
   async function open() {
     const messages = new Subject<LaneMessage>();
     const watch = vi.fn(() => messages);
@@ -63,7 +66,7 @@ describe('LanePage', () => {
         provideRouter(routes, withComponentInputBinding()),
         provideHttpClientTesting(),
         { provide: LaneFeed, useValue: { watch } },
-        { provide: Ping, useValue: { play } },
+        { provide: Ping, useValue: { play, tick: vi.fn(), outbid: vi.fn(), closed: vi.fn() } },
       ],
     });
     const harness = await RouterTestingHarness.create('/live/5');
