@@ -20,6 +20,7 @@ export function applyMessage(lane: LaneDetails, message: LaneMessage): LaneDetai
         leader: message.leader ?? null,
         closesAt: message.closesAt,
         lastChance: message.type === 'LAST_CHANCE',
+        roundSeconds: message.roundSeconds,
         serverTime: message.serverTime,
         lots: updateLot(lane.lots, message),
         bids: updateBids(lane.bids, message),
@@ -31,6 +32,7 @@ export function applyMessage(lane: LaneDetails, message: LaneMessage): LaneDetai
         leader: message.leader ?? null,
         closesAt: null,
         lastChance: false,
+        roundSeconds: null,
         lots: updateLot(lane.lots, message),
       };
     case 'LANE_PAUSED':
@@ -44,6 +46,7 @@ export function applyMessage(lane: LaneDetails, message: LaneMessage): LaneDetai
         leader: null,
         closesAt: null,
         lastChance: false,
+        roundSeconds: null,
       };
     default:
       return lane;

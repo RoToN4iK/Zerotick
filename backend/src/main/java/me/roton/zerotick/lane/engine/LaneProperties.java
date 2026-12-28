@@ -12,4 +12,9 @@ public record LaneProperties(
     Duration breakBetweenLots,
     Duration retryDelay,
     Duration replyTimeout
-) { }
+) {
+    public Duration round(boolean hasBid, boolean lastChance) {
+        if (lastChance) return this.lastChance;
+        return hasBid ? bidExtension : openingWindow;
+    }
+}

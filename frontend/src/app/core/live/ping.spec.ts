@@ -25,13 +25,14 @@ describe('Ping', () => {
 
   beforeEach(() => start.mockClear());
   afterEach(() => {
+    localStorage.clear();
     vi.unstubAllGlobals();
     Reflect.deleteProperty(navigator, 'userActivation');
   });
 
   async function play(enabled: boolean, sound: 'play' | 'tick' = 'play') {
     const ping = TestBed.inject(Ping);
-    ping.enabled = enabled;
+    ping.enabled.set(enabled);
     await ping[sound]();
   }
 
@@ -50,7 +51,7 @@ describe('Ping', () => {
   it('has its own sounds for a lost lead, a sale and a win', async () => {
     page(true);
     const ping = TestBed.inject(Ping);
-    ping.enabled = true;
+    ping.enabled.set(true);
     await ping.outbid();
     expect(start).toHaveBeenCalledTimes(2);
     start.mockClear();
@@ -69,6 +70,19 @@ describe('Ping', () => {
     await play(false);
     await play(false, 'tick');
     expect(start).not.toHaveBeenCalled();
+  });
+
+  it('is on at first and remembers the choice', () => {
+    const ping = TestBed.inject(Ping);
+    expect(ping.enabled()).toBe(true);
+    ping.toggle();
+    expect(ping.enabled()).toBe(false);
+
+    TestBed.resetTestingModule();
+    expect(TestBed.inject(Ping).enabled()).toBe(false);
+    TestBed.inject(Ping).toggle();
+    TestBed.resetTestingModule();
+    expect(TestBed.inject(Ping).enabled()).toBe(true);
   });
 
   it('stays silent until the user touches the page', async () => {

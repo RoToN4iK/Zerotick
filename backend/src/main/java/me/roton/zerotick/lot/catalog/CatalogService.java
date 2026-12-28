@@ -4,6 +4,7 @@ import me.roton.zerotick.bidding.BidSteps;
 import me.roton.zerotick.bidding.BidderAlias;
 import me.roton.zerotick.common.error.ApiException;
 import me.roton.zerotick.common.error.ErrorCode;
+import me.roton.zerotick.lane.engine.LaneProperties;
 import me.roton.zerotick.lot.Lot;
 import me.roton.zerotick.lot.LotRepository;
 import me.roton.zerotick.lot.LotStatus;
@@ -25,13 +26,15 @@ public class CatalogService {
     private final BidderAlias alias;
     private final BidSteps steps;
     private final Clock clock;
+    private final LaneProperties props;
 
-    public CatalogService(LotRepository lots, BidHistory history, BidderAlias alias, BidSteps steps, Clock clock) {
+    public CatalogService(LotRepository lots, BidHistory history, BidderAlias alias, BidSteps steps, Clock clock, LaneProperties props) {
         this.lots = lots;
         this.history = history;
         this.alias = alias;
         this.steps = steps;
         this.clock = clock;
+        this.props = props;
     }
 
     @Transactional(readOnly = true)
@@ -53,7 +56,15 @@ public class CatalogService {
 
         String leader = lot.getLeaderId() == null ? null : alias.of(lot.getLeaderId());
 
-        return LotDetails.from(lot, history.of(id), nextBid(lot), leader, clock.instant());
+        return LotDetails.from(lot, history.of(id), nextBid(lot), leader, roundSeconds(lot), clock.instant());
+    }
+
+    private Long roundSeconds(Lot lot) {
+        if (lot.getStatus() != LotStatus.LIVE) {
+            return null;
+        }
+
+        return props.round(lot.getLeaderId() != null, lot.isLastChance()).toSeconds();
     }
 
     private BigDecimal nextBid(Lot lot) {

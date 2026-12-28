@@ -3,7 +3,18 @@
   <a routerLink="/catalog" routerLinkActive="active">Catalog</a>
   <a routerLink="/live" routerLinkActive="active">Live</a>
 
-  <button class="theme" type="button" (click)="toggleTheme()">
+  <button class="icon sound" type="button" (click)="ping.toggle()">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z"/>
+      @if (ping.enabled()) {
+        <path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>
+      } @else {
+        <path d="m16 9.5 5 5M21 9.5l-5 5"/>
+      }
+    </svg>
+    <span class="visually-hidden">{{ ping.enabled() ? 'Sound off' : 'Sound on' }}</span>
+  </button>
+  <button class="icon" type="button" (click)="toggleTheme()">
     <svg viewBox="0 0 24 24" aria-hidden="true">
       @if (theme() === 'dark') {
         <circle cx="12" cy="12" r="4"/>
@@ -24,7 +35,7 @@
   }
   @if (auth.user.hasValue()) {
     <span class="user">{{ auth.user.value().displayName }}</span>
-    <button type="button" (click)="auth.logout()">Log out</button>
+    <button class="logout" type="button" (click)="auth.logout()">Log out</button>
   } @else {
     <a class="login" routerLink="/login">Log in</a>
   }

@@ -147,12 +147,14 @@ class LiveLaneApiIT extends ApiIT {
         long lane = scheduleLane(lot);
         lane(lane)
             .andExpect(jsonPath("$.closesAt").value(nullValue()))
+            .andExpect(jsonPath("$.roundSeconds").value(nullValue()))
             .andExpect(jsonPath("$.nextBid").value(nullValue()));
         startNow(lane);
         waitForLot(lot, "LIVE");
 
         String body = lane(lane)
             .andExpect(jsonPath("$.nextBid").value(500.0))
+            .andExpect(jsonPath("$.roundSeconds").value(3))
             .andExpect(jsonPath("$.leader").value(nullValue()))
             .andExpect(jsonPath("$.leading").value(nullValue()))
             .andReturn().getResponse().getContentAsString();
@@ -164,6 +166,7 @@ class LiveLaneApiIT extends ApiIT {
 
         lane(lane)
             .andExpect(jsonPath("$.nextBid").value(525.0))
+            .andExpect(jsonPath("$.roundSeconds").value(1))
             .andExpect(jsonPath("$.leader").value(matchesPattern("Bidder #[0-9A-F]{6}")))
             .andExpect(jsonPath("$.leading").value(nullValue()));
         mockMvc.perform(as(anna, get("/api/lanes/{id}", lane))).andExpect(jsonPath("$.leading").value(true));
@@ -228,12 +231,14 @@ class LiveLaneApiIT extends ApiIT {
         lot(lot)
             .andExpect(jsonPath("$.nextBid").value(525.0))
             .andExpect(jsonPath("$.leader").value(leader))
+            .andExpect(jsonPath("$.roundSeconds").value(1))
             .andExpect(jsonPath("$.closesAt").isString());
 
         waitForLot(lot, "SOLD");
         lot(lot)
             .andExpect(jsonPath("$.nextBid").value(nullValue()))
             .andExpect(jsonPath("$.leader").value(leader))
+            .andExpect(jsonPath("$.roundSeconds").value(nullValue()))
             .andExpect(jsonPath("$.closesAt").value(nullValue()));
     }
 

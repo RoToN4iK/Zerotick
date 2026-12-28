@@ -18,6 +18,7 @@ describe('TimeRing', () => {
     const fixture = TestBed.createComponent(TimeRing);
     fixture.componentRef.setInput('closesAt', closesAt);
     fixture.componentRef.setInput('serverTime', serverTime);
+    fixture.componentRef.setInput('roundSeconds', 15);
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
     const percent = () => {
@@ -61,7 +62,7 @@ describe('TimeRing', () => {
   it('is full at the start of the last chance too', () => {
     const { fixture, percent } = render(at(7), at(0));
     expect(percent()).toBeLessThan(50);
-    fixture.componentRef.setInput('lastChance', true);
+    fixture.componentRef.setInput('roundSeconds', 7);
     expect(percent()).toBe(100);
     vi.advanceTimersByTime(3800);
     expect(percent()).toBeCloseTo(50, 0);

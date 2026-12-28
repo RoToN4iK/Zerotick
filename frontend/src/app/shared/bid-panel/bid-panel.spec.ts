@@ -19,6 +19,7 @@ const lot: Bidding = {
   nextBid: 1150,
   closesAt: '2026-12-28T17:06:00Z',
   lastChance: false,
+  roundSeconds: 15,
   serverTime: '2026-12-28T17:05:50Z',
 };
 

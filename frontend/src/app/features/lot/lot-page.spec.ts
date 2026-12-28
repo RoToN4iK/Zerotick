@@ -46,6 +46,7 @@ const golf: LotDetails = {
   leader: null,
   closesAt: null,
   lastChance: false,
+  roundSeconds: 15,
   serverTime: '2026-12-26T10:00:00Z',
 };
 
@@ -189,6 +190,7 @@ describe('LotPage', () => {
       nextBid: 1600,
       leader: 'Bidder #7242A0',
       closesAt: golf.serverTime,
+      roundSeconds: 15,
       lotStatus: 'LIVE',
     });
 

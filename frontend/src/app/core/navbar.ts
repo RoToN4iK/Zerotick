@@ -1,5 +1,6 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Ping } from './live/ping';
 import { Auth } from './auth/auth';
 import { Wallet } from './wallet/wallet';
 import { MoneyPipe } from '../shared/money';
@@ -14,6 +15,7 @@ import { MoneyPipe } from '../shared/money';
 export class Navbar {
   protected readonly auth = inject(Auth);
   protected readonly wallet = inject(Wallet);
+  protected readonly ping = inject(Ping);
 
   protected readonly theme = signal(localStorage.getItem('theme') ?? 'light');
 

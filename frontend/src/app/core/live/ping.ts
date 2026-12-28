@@ -1,12 +1,16 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 
 const VOLUME = 0.1;
-const SOUND_ON: boolean = true;
 
 @Injectable({ providedIn: 'root' })
 export class Ping {
-  enabled = SOUND_ON;
+  readonly enabled = signal(localStorage.getItem('sound') !== 'off');
   private context: AudioContext | null = null;
+
+  toggle() {
+    this.enabled.update((enabled) => !enabled);
+    localStorage.setItem('sound', this.enabled() ? 'on' : 'off');
+  }
 
   async play(): Promise<void> {
     const context = await this.wake();
@@ -53,7 +57,7 @@ export class Ping {
   }
 
   private async wake(): Promise<AudioContext | null> {
-    if (!this.enabled || !navigator.userActivation.hasBeenActive) {
+    if (!this.enabled() || !navigator.userActivation.hasBeenActive) {
       return null;
     }
 

@@ -55,6 +55,7 @@ const bid: LaneMessage = {
   nextBid: 1200,
   leader: 'Bidder #4E1C07',
   closesAt: '2026-12-28T17:06:00Z',
+  roundSeconds: 15,
   lotStatus: 'LIVE',
 };
 

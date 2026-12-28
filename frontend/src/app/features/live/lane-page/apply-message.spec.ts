@@ -30,6 +30,7 @@ const lane: LaneDetails = {
   leader: 'Bidder #BDA84F',
   leading: null,
   lastChance: false,
+  roundSeconds: 15,
   serverTime: '2026-12-28T17:05:00Z',
   lots: [lot(16, 'LIVE', 1000), lot(7, 'PRE_BIDDING', 700)],
   bids: [],
@@ -45,6 +46,7 @@ const bid: LaneMessage = {
   nextBid: 1100,
   leader: 'Bidder #7242A0',
   closesAt: '2026-12-28T17:05:25Z',
+  roundSeconds: 15,
   lotStatus: 'LIVE',
 };
 
@@ -112,6 +114,7 @@ describe('applyMessage', () => {
       lotId: 16,
       nextBid: 1000,
       closesAt: '2026-12-28T17:05:35Z',
+      roundSeconds: 15,
       lotStatus: 'LIVE',
     });
     expect(opened.status).toBe('RUNNING');

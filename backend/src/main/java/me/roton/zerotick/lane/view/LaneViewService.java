@@ -7,6 +7,7 @@ import me.roton.zerotick.common.error.ErrorCode;
 import me.roton.zerotick.lane.Lane;
 import me.roton.zerotick.lane.LaneRepository;
 import me.roton.zerotick.lane.LaneStatus;
+import me.roton.zerotick.lane.engine.LaneProperties;
 import me.roton.zerotick.lot.Lot;
 import me.roton.zerotick.lot.LotRepository;
 import me.roton.zerotick.lot.LotStatus;
@@ -32,14 +33,16 @@ public class LaneViewService {
     private final BidderAlias alias;
     private final BidHistory history;
     private final Clock clock;
+    private final LaneProperties props;
 
-    public LaneViewService(LaneRepository lanes, LotRepository lots, BidSteps steps, BidderAlias alias, BidHistory history, Clock clock) {
+    public LaneViewService(LaneRepository lanes, LotRepository lots, BidSteps steps, BidderAlias alias, BidHistory history, Clock clock, LaneProperties props) {
         this.lanes = lanes;
         this.lots = lots;
         this.steps = steps;
         this.alias = alias;
         this.history = history;
         this.clock = clock;
+        this.props = props;
     }
 
     @Transactional(readOnly = true)
@@ -61,6 +64,7 @@ public class LaneViewService {
     private LaneDetails details(Lane lane, List<Lot> queue, Long viewerId) {
         Instant closesAt = null;
         boolean lastChance = false;
+        Long roundSeconds = null;
         BigDecimal nextBid = null;
         String leader = null;
         Boolean leading = null;
@@ -73,6 +77,7 @@ public class LaneViewService {
 
             closesAt = lot.getClosesAt();
             lastChance = lot.isLastChance();
+            roundSeconds = props.round(lot.getLeaderId() != null, lastChance).toSeconds();
             nextBid = steps.minimumNext(lot.getStartingBid(), lot.getCurrentBid());
             leader = lot.getLeaderId() == null ? null : alias.of(lot.getLeaderId());
             leading = viewerId == null ? null : viewerId.equals(lot.getLeaderId());
@@ -81,7 +86,7 @@ public class LaneViewService {
 
         return new LaneDetails(
             lane.getId(), lane.getName(), lane.getStatus(), lane.getStartsAt(), YardResponse.from(lane.getYard()),
-            lane.getCurrentLotId(), closesAt, lastChance, nextBid, leader, leading,
+            lane.getCurrentLotId(), closesAt, lastChance, roundSeconds, nextBid, leader, leading,
             clock.instant(), queue.stream().map(LotCard::from).toList(), bids
         );
     }

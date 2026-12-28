@@ -1,8 +1,6 @@
 import { Component, computed, DestroyRef, effect, inject, input, signal } from '@angular/core';
 import { Ping } from '../../core/live/ping';
 
-const LOT_TIME = 15_000;
-const LAST_CHANCE_TIME = 7_000;
 const STAYS_FULL = 600;
 const LAST_SECONDS = 5;
 
@@ -17,7 +15,7 @@ export class TimeRing {
 
   readonly closesAt = input.required<string | null>();
   readonly serverTime = input.required<string>();
-  readonly lastChance = input(false);
+  readonly roundSeconds = input.required<number | null>();
 
   private readonly now = signal(Date.now());
   private readonly offset = computed(() => Date.parse(this.serverTime()) - Date.now());
@@ -27,8 +25,10 @@ export class TimeRing {
   });
   private readonly seconds = computed(() => Math.ceil(this.left() / 1000));
   protected readonly percent = computed(() => {
-    const whole = this.lastChance() ? LAST_CHANCE_TIME : LOT_TIME;
-    return Math.min(100, Math.max(0, (this.left() / (whole - STAYS_FULL)) * 100));
+    const round = this.roundSeconds();
+    if (!round) return 0;
+
+    return Math.min(100, Math.max(0, (this.left() / (round * 1000 - STAYS_FULL)) * 100));
   });
 
   constructor() {

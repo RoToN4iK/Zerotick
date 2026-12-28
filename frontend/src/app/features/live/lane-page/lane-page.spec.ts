@@ -38,6 +38,7 @@ const scheduled: LaneDetails = {
   leader: null,
   leading: null,
   lastChance: false,
+  roundSeconds: 15,
   serverTime: new Date(2026, 11, 28, 12, 0).toISOString(),
   lots: [lot(16, 'Kuga'), lot(7, 'Focus')],
   bids: [],
@@ -53,6 +54,7 @@ const bid: LaneMessage = {
   nextBid: 1150,
   leader: 'Bidder #BDA84F',
   closesAt: scheduled.serverTime,
+  roundSeconds: 15,
   lotStatus: 'LIVE',
 };
 

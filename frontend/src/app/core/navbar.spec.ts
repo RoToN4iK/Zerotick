@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Role } from './api/users';
 import { Auth } from './auth/auth';
+import { Ping } from './live/ping';
 import { Navbar } from './navbar';
 
 const wallet = {
@@ -61,6 +62,19 @@ describe('Navbar', () => {
 
     await open();
     expect(theme()).toBe('dark');
+  });
+
+  it('switches the sound off and on', async () => {
+    const { fixture } = await open();
+    const sound = () => {
+      const buttons = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')];
+      return buttons.find((button) => button.textContent.includes('Sound'))!;
+    };
+    expect(sound().textContent).toContain('Sound off');
+    sound().click();
+    await fixture.whenStable();
+    expect(TestBed.inject(Ping).enabled()).toBe(false);
+    expect(sound().textContent).toContain('Sound on');
   });
 
   it('links to the login page', async () => {

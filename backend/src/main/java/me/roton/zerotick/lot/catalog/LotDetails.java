@@ -11,9 +11,10 @@ import java.util.List;
 public record LotDetails(
     Long id, LotStatus status, BigDecimal price, BigDecimal startingBid, BigDecimal currentBid,
     Boolean reserveMet, VehicleResponse vehicle, List<BidView> bids,
-    Long laneId, BigDecimal nextBid, String leader, Instant closesAt, boolean lastChance, Instant serverTime
+    Long laneId, BigDecimal nextBid, String leader, Instant closesAt, boolean lastChance, Long roundSeconds,
+    Instant serverTime
 ) {
-    public static LotDetails from(Lot lot, List<BidView> bids, BigDecimal nextBid, String leader, Instant serverTime) {
+    public static LotDetails from(Lot lot, List<BidView> bids, BigDecimal nextBid, String leader, Long roundSeconds, Instant serverTime) {
         return new LotDetails(
             lot.getId(),
             lot.getStatus(),
@@ -28,6 +29,7 @@ public record LotDetails(
             leader,
             lot.getStatus() == LotStatus.LIVE ? lot.getClosesAt() : null,
             lot.isLastChance(),
+            roundSeconds,
             serverTime
         );
     }

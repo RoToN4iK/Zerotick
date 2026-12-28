@@ -29,6 +29,7 @@ export interface Bidding {
   nextBid: number | null;
   closesAt: string | null;
   lastChance: boolean;
+  roundSeconds: number | null;
   serverTime: string;
   bids?: Bid[];
 }

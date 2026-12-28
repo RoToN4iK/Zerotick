@@ -3,6 +3,7 @@ package me.roton.zerotick.lane.socket;
 import me.roton.zerotick.bidding.BidSteps;
 import me.roton.zerotick.bidding.BidderAlias;
 import me.roton.zerotick.lane.engine.LaneEvent;
+import me.roton.zerotick.lane.engine.LaneProperties;
 import me.roton.zerotick.lane.engine.store.LiveLot;
 import me.roton.zerotick.lot.LotStatus;
 import org.springframework.context.event.EventListener;
@@ -14,11 +15,13 @@ public class LaneBroadcaster {
     private final SimpMessagingTemplate messaging;
     private final BidSteps steps;
     private final BidderAlias alias;
+    private final LaneProperties props;
 
-    public LaneBroadcaster(SimpMessagingTemplate messaging, BidSteps steps, BidderAlias alias) {
+    public LaneBroadcaster(SimpMessagingTemplate messaging, BidSteps steps, BidderAlias alias, LaneProperties props) {
         this.messaging = messaging;
         this.steps = steps;
         this.alias = alias;
+        this.props = props;
     }
 
     @EventListener
@@ -47,6 +50,7 @@ public class LaneBroadcaster {
             steps.minimumNext(lot.startingBid(), lot.currentBid()),
             leader(lot),
             lot.closesAt(),
+            props.round(lot.leaderId() != null, lot.lastChance()).toSeconds(),
             LotStatus.LIVE
         );
     }
@@ -56,14 +60,14 @@ public class LaneBroadcaster {
 
         return new LaneMessage(
             LaneMessage.Type.LOT_CLOSED, event.seq(), event.laneId(), event.serverTime(),
-            lot.id(), lot.currentBid(), null, leader(lot), null, event.status()
+            lot.id(), lot.currentBid(), null, leader(lot), null, null, event.status()
         );
     }
 
     private LaneMessage plain(LaneMessage.Type type, LaneEvent event) {
         return new LaneMessage(
             type, event.seq(), event.laneId(), event.serverTime(),
-            null, null, null, null, null, null
+            null, null, null, null, null, null, null
         );
     }
 

@@ -9,7 +9,7 @@
   [class.last-chance]="lot().lastChance"
   [closesAt]="lot().closesAt"
   [serverTime]="lot().serverTime"
-  [lastChance]="lot().lastChance"
+  [roundSeconds]="lot().roundSeconds"
 >
   <strong #price>{{ lot().price | money }}</strong>
   @if (lot().lastChance) {

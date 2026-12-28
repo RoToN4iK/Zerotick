@@ -77,6 +77,7 @@ class LaneSocketIT extends ApiIT {
         assertThat(number(opened, "$.laneId")).isEqualTo(lane);
         assertThat(number(opened, "$.lotId")).isEqualTo(lot);
         assertThat(number(opened, "$.nextBid")).isEqualTo(500);
+        assertThat(number(opened, "$.roundSeconds")).isEqualTo(3);
         assertThat(opened).doesNotContain("leader").doesNotContain("amount");
         Instant serverTime = Instant.parse(JsonPath.read(opened, "$.serverTime"));
         Instant closesAt = Instant.parse(JsonPath.read(opened, "$.closesAt"));
@@ -90,12 +91,14 @@ class LaneSocketIT extends ApiIT {
         assertThat(number(first, "$.amount")).isEqualTo(500);
         assertThat(number(first, "$.nextBid")).isEqualTo(525);
         assertThat(JsonPath.<String>read(first, "$.leader")).matches("Bidder #[0-9A-F]{6}");
+        assertThat(number(first, "$.roundSeconds")).isEqualTo(1);
         assertThat(number(second, "$.amount")).isEqualTo(525);
 
         String lastChance = next();
         assertThat(JsonPath.<String>read(lastChance, "$.type")).isEqualTo("LAST_CHANCE");
         assertThat(number(lastChance, "$.lotId")).isEqualTo(lot);
         assertThat(number(lastChance, "$.amount")).isEqualTo(525);
+        assertThat(number(lastChance, "$.roundSeconds")).isEqualTo(1);
         assertThat(JsonPath.<String>read(lastChance, "$.leader")).isEqualTo(JsonPath.<String>read(second, "$.leader"));
         mockMvc.perform(get("/api/lanes/{id}", lane)).andExpect(jsonPath("$.lastChance").value(true));
         mockMvc.perform(get("/api/lots/{id}", lot)).andExpect(jsonPath("$.lastChance").value(true));
@@ -104,6 +107,7 @@ class LaneSocketIT extends ApiIT {
         assertThat(JsonPath.<String>read(closed, "$.type")).isEqualTo("LOT_CLOSED");
         assertThat(JsonPath.<String>read(closed, "$.lotStatus")).isEqualTo("SOLD");
         assertThat(number(closed, "$.amount")).isEqualTo(525);
+        assertThat(closed).doesNotContain("roundSeconds");
         assertThat(JsonPath.<String>read(closed, "$.leader")).isEqualTo(JsonPath.<String>read(second, "$.leader"));
 
         String finished = next();

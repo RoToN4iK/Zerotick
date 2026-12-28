@@ -14,6 +14,7 @@ export interface LaneDetails extends LaneSummary {
   currentLotId: number | null;
   closesAt: string | null;
   lastChance: boolean;
+  roundSeconds: number | null;
   nextBid: number | null;
   leader: string | null;
   leading: boolean | null;
@@ -35,6 +36,7 @@ export interface LotLiveMessage extends MessageBase {
   nextBid: number;
   leader?: string;
   closesAt: string;
+  roundSeconds: number;
   lotStatus: LotStatus;
 }
 

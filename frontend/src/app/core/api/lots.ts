@@ -85,6 +85,7 @@ export interface LotDetails {
   leader: string | null;
   closesAt: string | null;
   lastChance: boolean;
+  roundSeconds: number | null;
   serverTime: string;
 }
 
