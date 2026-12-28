@@ -44,6 +44,7 @@ const golf: LotDetails = {
   nextBid: 1500,
   leader: null,
   closesAt: null,
+  lastChance: false,
   serverTime: '2026-12-26T10:00:00Z',
 };
 

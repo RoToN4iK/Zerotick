@@ -35,7 +35,9 @@ import java.util.stream.LongStream;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @Timeout(40)
@@ -90,6 +92,14 @@ class LaneSocketIT extends ApiIT {
         assertThat(JsonPath.<String>read(first, "$.leader")).matches("Bidder #[0-9A-F]{6}");
         assertThat(number(second, "$.amount")).isEqualTo(525);
 
+        String lastChance = next();
+        assertThat(JsonPath.<String>read(lastChance, "$.type")).isEqualTo("LAST_CHANCE");
+        assertThat(number(lastChance, "$.lotId")).isEqualTo(lot);
+        assertThat(number(lastChance, "$.amount")).isEqualTo(525);
+        assertThat(JsonPath.<String>read(lastChance, "$.leader")).isEqualTo(JsonPath.<String>read(second, "$.leader"));
+        mockMvc.perform(get("/api/lanes/{id}", lane)).andExpect(jsonPath("$.lastChance").value(true));
+        mockMvc.perform(get("/api/lots/{id}", lot)).andExpect(jsonPath("$.lastChance").value(true));
+
         String closed = next();
         assertThat(JsonPath.<String>read(closed, "$.type")).isEqualTo("LOT_CLOSED");
         assertThat(JsonPath.<String>read(closed, "$.lotStatus")).isEqualTo("SOLD");
@@ -99,8 +109,8 @@ class LaneSocketIT extends ApiIT {
         String finished = next();
         assertThat(JsonPath.<String>read(finished, "$.type")).isEqualTo("LANE_FINISHED");
 
-        List<String> all = List.of(opened, first, second, closed, finished);
-        assertThat(all).extracting(m -> number(m, "$.seq")).containsExactly(1L, 2L, 3L, 4L, 5L);
+        List<String> all = List.of(opened, first, second, lastChance, closed, finished);
+        assertThat(all).extracting(m -> number(m, "$.seq")).containsExactly(1L, 2L, 3L, 4L, 5L, 6L);
         assertThat(all).allSatisfy(m -> assertThat(m)
             .doesNotContain("reserve").doesNotContain("leaderId").doesNotContain("sellerId"));
     }

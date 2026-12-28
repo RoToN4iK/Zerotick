@@ -146,6 +146,34 @@ class LiveLotStoreIT extends ApiIT {
     }
 
     @Test
+    void lastChanceLastsUntilNextBid() throws Exception {
+        LiveLot led = store.placeBid(openLot("500", "null"), anna, new BigDecimal("500"), CLOSES_AT);
+        Instant later = CLOSES_AT.plusSeconds(7);
+
+        LiveLot lastChance = store.startLastChance(led, later);
+
+        assertThat(lastChance.lastChance()).isTrue();
+        assertThat(lastChance.closesAt()).isEqualTo(later);
+        assertThat(lastChance.leaderId()).isEqualTo(anna);
+        assertThat(lot(led.id())).containsEntry("last_chance", true).containsEntry("status", "LIVE");
+        assertThatThrownBy(() -> store.startLastChance(led, later))
+            .isInstanceOf(ObjectOptimisticLockingFailureException.class);
+
+        LiveLot next = store.placeBid(lastChance, boris, new BigDecimal("525"), later.plusSeconds(10));
+        assertThat(next.lastChance()).isFalse();
+        assertThat(lot(led.id())).containsEntry("last_chance", false);
+    }
+
+    @Test
+    void closedLotHasNoLastChance() throws Exception {
+        LiveLot led = store.placeBid(openLot("500", "null"), anna, new BigDecimal("500"), CLOSES_AT);
+
+        assertThat(store.close(store.startLastChance(led, CLOSES_AT), NOW)).isEqualTo(LotStatus.SOLD);
+
+        assertThat(lot(led.id())).containsEntry("last_chance", false);
+    }
+
+    @Test
     void staleLotIsRejected() throws Exception {
         LiveLot opened = openLot("500", "null");
         LiveLot led = store.placeBid(opened, anna, new BigDecimal("500"), CLOSES_AT);

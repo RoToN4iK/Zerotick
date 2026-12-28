@@ -84,6 +84,7 @@ export interface LotDetails {
   nextBid: number | null;
   leader: string | null;
   closesAt: string | null;
+  lastChance: boolean;
   serverTime: string;
 }
 

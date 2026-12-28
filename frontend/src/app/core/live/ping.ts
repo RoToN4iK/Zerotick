@@ -31,6 +31,14 @@ export class Ping {
     }
   }
 
+  async lastChance(): Promise<void> {
+    const context = await this.wake();
+    if (context) {
+      this.note(context, 523, 0, 0.18);
+      this.note(context, 523, 0.2, 0.25);
+    }
+  }
+
   async closed(won: boolean): Promise<void> {
     const context = await this.wake();
     if (!context) return;

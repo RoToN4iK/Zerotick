@@ -146,6 +146,11 @@ public class LaneEngine implements Runnable {
             return;
         }
 
+        if (current.leaderId() != null && !current.lastChance()) {
+            startLastChance();
+            return;
+        }
+
         closeLot();
     }
 
@@ -156,6 +161,16 @@ public class LaneEngine implements Runnable {
 
         schedule(props.breakBetweenLots());
         publish(new LaneEvent.LotClosed(laneId, ++seq, clock.instant(), closed, status));
+    }
+
+    private void startLastChance() {
+        Instant now = clock.instant();
+        Instant closesAt = now.plus(props.lastChance());
+
+        this.current = store.startLastChance(current, closesAt);
+        schedule(props.lastChance());
+
+        publish(new LaneEvent.LastChance(laneId, ++seq, now, current));
     }
 
     private void onBid(LaneCommand.PlaceBid bid) {

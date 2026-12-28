@@ -10,6 +10,7 @@ export function applyMessage(lane: LaneDetails, message: LaneMessage): LaneDetai
   switch (message.type) {
     case 'LOT_OPENED':
     case 'BID_PLACED':
+    case 'LAST_CHANCE':
     case 'LOT_RESUMED':
       return {
         ...lane,
@@ -18,6 +19,7 @@ export function applyMessage(lane: LaneDetails, message: LaneMessage): LaneDetai
         nextBid: message.nextBid,
         leader: message.leader ?? null,
         closesAt: message.closesAt,
+        lastChance: message.type === 'LAST_CHANCE',
         serverTime: message.serverTime,
         lots: updateLot(lane.lots, message),
       };
@@ -27,6 +29,7 @@ export function applyMessage(lane: LaneDetails, message: LaneMessage): LaneDetai
         nextBid: null,
         leader: message.leader ?? null,
         closesAt: null,
+        lastChance: false,
         lots: updateLot(lane.lots, message),
       };
     case 'LANE_PAUSED':
@@ -39,6 +42,7 @@ export function applyMessage(lane: LaneDetails, message: LaneMessage): LaneDetai
         nextBid: null,
         leader: null,
         closesAt: null,
+        lastChance: false,
       };
     default:
       return lane;

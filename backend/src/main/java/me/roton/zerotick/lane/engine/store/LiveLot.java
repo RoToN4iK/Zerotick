@@ -8,7 +8,7 @@ import java.util.Objects;
 
 public record LiveLot(
     long id, long sellerId, BigDecimal startingBid, BigDecimal reservePrice,
-    BigDecimal currentBid, Long leaderId, Instant closesAt, long version
+    BigDecimal currentBid, Long leaderId, Instant closesAt, boolean lastChance, long version
 ) {
     public static LiveLot from(Lot lot) {
         return new LiveLot(
@@ -19,6 +19,7 @@ public record LiveLot(
             lot.getCurrentBid(),
             lot.getLeaderId(),
             lot.getClosesAt(),
+            lot.isLastChance(),
             lot.getVersion()
         );
     }

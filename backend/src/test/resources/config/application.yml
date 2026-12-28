@@ -8,6 +8,7 @@ zerotick:
   lane:
     opening-window: 3s
     bid-extension: 1s
+    last-chance: 1s
     break-between-lots: 300ms
     retry-delay: 200ms
     start-check: 100ms

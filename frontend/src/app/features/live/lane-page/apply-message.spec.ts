@@ -29,6 +29,7 @@ const lane: LaneDetails = {
   nextBid: 1050,
   leader: 'Bidder #BDA84F',
   leading: null,
+  lastChance: false,
   serverTime: '2026-12-28T17:05:00Z',
   lots: [lot(16, 'LIVE', 1000), lot(7, 'PRE_BIDDING', 700)],
 };
@@ -87,6 +88,16 @@ describe('applyMessage', () => {
     expect(opened.nextBid).toBe(1000);
     expect(opened.leader).toBeNull();
     expect(opened.lots).toEqual([lot(16, 'LIVE', 1000), lot(7, 'PRE_BIDDING', 700)]);
+  });
+
+  it('starts the last chance and ends it with a new bid', () => {
+    const last = applyMessage(lane, { ...bid, type: 'LAST_CHANCE' });
+    expect(last.lastChance).toBe(true);
+    expect(last.closesAt).toBe('2026-12-28T17:05:25Z');
+    expect(applyMessage(last, bid).lastChance).toBe(false);
+    expect(
+      applyMessage(last, { ...base, type: 'LOT_CLOSED', lotId: 16, lotStatus: 'SOLD' }).lastChance,
+    ).toBe(false);
   });
 
   it('shows the result when a lot is closed', () => {

@@ -16,6 +16,9 @@ public sealed interface LaneEvent {
 
     record BidPlaced(long laneId, long seq, Instant serverTime, LiveLot lot) implements LaneEvent { }
 
+    record LastChance(long laneId, long seq, Instant serverTime, LiveLot lot) implements LaneEvent {
+    }
+
     record LotClosed(long laneId, long seq, Instant serverTime, LiveLot lot, LotStatus status) implements LaneEvent { }
 
     record LotResumed(long laneId, long seq, Instant serverTime, LiveLot lot) implements LaneEvent { }

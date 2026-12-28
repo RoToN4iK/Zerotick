@@ -35,6 +35,7 @@ public class Lot {
     private Long laneId;
     private Integer sequence;
     private Instant closesAt;
+    private boolean lastChance;
     private Instant soldAt;
     private Instant approvalDeadline;
 
@@ -94,6 +95,7 @@ public class Lot {
         this.currentBid = null;
         this.leaderId = null;
         this.closesAt = null;
+        this.lastChance = false;
         this.approvalDeadline = null;
     }
 
@@ -110,6 +112,8 @@ public class Lot {
     }
 
     public void close(Instant now, Instant approvalDeadline) {
+        this.lastChance = false;
+
         if (leaderId == null) {
             this.moveTo(LotStatus.NOT_SOLD);
             return;
@@ -128,6 +132,12 @@ public class Lot {
 
     public void extend(Instant closesAt) {
         this.closesAt = closesAt;
+        this.lastChance = false;
+    }
+
+    public void startLastChance(Instant closesAt) {
+        this.closesAt = closesAt;
+        this.lastChance = true;
     }
 
     public void approve(Instant now) {
@@ -161,6 +171,10 @@ public class Lot {
 
     public Instant getClosesAt() {
         return closesAt;
+    }
+
+    public boolean isLastChance() {
+        return lastChance;
     }
 
     public Instant getApprovalDeadline() {

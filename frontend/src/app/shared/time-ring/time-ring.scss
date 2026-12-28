@@ -21,6 +21,10 @@ circle {
   stroke: var(--tint);
 }
 
+:host(.last-chance) circle {
+  stroke-width: 14;
+}
+
 :host(.closed) .track {
   stroke: var(--muted);
 }

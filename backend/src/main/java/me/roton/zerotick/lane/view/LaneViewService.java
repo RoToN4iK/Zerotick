@@ -56,6 +56,7 @@ public class LaneViewService {
 
     private LaneDetails details(Lane lane, List<Lot> queue, Long viewerId) {
         Instant closesAt = null;
+        boolean lastChance = false;
         BigDecimal nextBid = null;
         String leader = null;
         Boolean leading = null;
@@ -66,6 +67,7 @@ public class LaneViewService {
             }
 
             closesAt = lot.getClosesAt();
+            lastChance = lot.isLastChance();
             nextBid = steps.minimumNext(lot.getStartingBid(), lot.getCurrentBid());
             leader = lot.getLeaderId() == null ? null : alias.of(lot.getLeaderId());
             leading = viewerId == null ? null : viewerId.equals(lot.getLeaderId());
@@ -73,7 +75,7 @@ public class LaneViewService {
 
         return new LaneDetails(
             lane.getId(), lane.getName(), lane.getStatus(), lane.getStartsAt(), YardResponse.from(lane.getYard()),
-            lane.getCurrentLotId(), closesAt, nextBid, leader, leading,
+            lane.getCurrentLotId(), closesAt, lastChance, nextBid, leader, leading,
             clock.instant(), queue.stream().map(LotCard::from).toList()
         );
     }

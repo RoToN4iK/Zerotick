@@ -20,7 +20,7 @@ export class CurrentLot {
     this.lane().lots.find((lot) => lot.id === this.lane().currentLotId),
   );
   protected readonly bidding = computed<Bidding | undefined>(() => {
-    const { id, status, leader, nextBid, closesAt, serverTime } = this.lane();
+    const { id, status, leader, nextBid, closesAt, lastChance, serverTime } = this.lane();
     const lot = this.lot();
     return (
       lot && {
@@ -31,6 +31,7 @@ export class CurrentLot {
         leader,
         nextBid,
         closesAt: status === 'RUNNING' ? closesAt : null,
+        lastChance,
         serverTime,
       }
     );

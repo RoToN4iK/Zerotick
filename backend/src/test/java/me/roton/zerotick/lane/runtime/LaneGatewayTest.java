@@ -24,7 +24,7 @@ class LaneGatewayTest {
     private static final long LANE = 7;
 
     private final LaneProperties props = new LaneProperties(
-        Duration.ofSeconds(20), Duration.ofSeconds(10), Duration.ofSeconds(3), Duration.ofSeconds(1), Duration.ofMillis(100));
+        Duration.ofSeconds(20), Duration.ofSeconds(10), Duration.ofSeconds(7), Duration.ofSeconds(3), Duration.ofSeconds(1), Duration.ofMillis(100));
     private final LaneEngine engine = mock(LaneEngine.class);
     private final LaneRegistry registry = mock(LaneRegistry.class);
     private final LaneGateway gateway = new LaneGateway(registry, mock(LaneRepository.class), props);

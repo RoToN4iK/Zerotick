@@ -27,6 +27,7 @@ export interface Bidding {
   leader: string | null;
   nextBid: number | null;
   closesAt: string | null;
+  lastChance: boolean;
   serverTime: string;
   bids?: Bid[];
 }
@@ -107,6 +108,9 @@ export class BidPanel {
     if (lot.status !== 'LIVE') {
       animate(ring, KNOCK, 420);
       void this.ping.closed(this.won());
+    } else if (lot.lastChance && !before.lot.lastChance) {
+      animate(ring, KNOCK, 420);
+      void this.ping.lastChance();
     } else if (before.leading && !leading) {
       animate(ring, SHAKE, 380);
       void this.ping.outbid();

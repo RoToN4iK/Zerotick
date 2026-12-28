@@ -36,6 +36,7 @@ const scheduled: LaneDetails = {
   nextBid: null,
   leader: null,
   leading: null,
+  lastChance: false,
   serverTime: new Date(2026, 11, 28, 12, 0).toISOString(),
   lots: [lot(16, 'Kuga'), lot(7, 'Focus')],
 };

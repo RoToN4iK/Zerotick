@@ -77,6 +77,16 @@ public class JpaLiveLotStore implements LiveLotStore {
 
     @Override
     @Transactional
+    public LiveLot startLastChance(LiveLot live, Instant closesAt) {
+        Lot lot = find(live);
+        lot.startLastChance(closesAt);
+
+        lots.flush();
+        return LiveLot.from(lot);
+    }
+
+    @Override
+    @Transactional
     public LotStatus close(LiveLot live, Instant now) {
         Lot lot = find(live);
 

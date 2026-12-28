@@ -32,6 +32,7 @@ const running: LaneDetails = {
   nextBid: 1150,
   leader: null,
   leading: null,
+  lastChance: false,
   serverTime: '2026-12-28T17:05:50Z',
   lots: [lot(16, 'Kuga', 'NOT_SOLD'), lot(7, 'Focus', 'LIVE'), lot(9, 'Fiesta')],
 };

@@ -1,7 +1,15 @@
 <form (submit)="$event.preventDefault(); place(amount.value)">
   <label>
     Bid for me up to, €
-    <input class="form-control" type="number" min="1" step="1" required #amount/>
+    <input
+      class="form-control"
+      type="number"
+      min="1"
+      step="1"
+      required
+      #amount
+      (wheel)="amount.blur()"
+    />
   </label>
 
   @if (mine(); as bid) {

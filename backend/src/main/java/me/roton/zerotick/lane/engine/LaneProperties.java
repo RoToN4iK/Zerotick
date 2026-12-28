@@ -8,6 +8,7 @@ import java.time.Duration;
 public record LaneProperties(
     Duration openingWindow,
     Duration bidExtension,
+    Duration lastChance,
     Duration breakBetweenLots,
     Duration retryDelay,
     Duration replyTimeout

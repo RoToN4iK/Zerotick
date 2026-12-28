@@ -58,6 +58,15 @@ describe('TimeRing', () => {
     expect(percent()).toBeCloseTo(21, 0);
   });
 
+  it('is full at the start of the last chance too', () => {
+    const { fixture, percent } = render(at(7), at(0));
+    expect(percent()).toBeLessThan(50);
+    fixture.componentRef.setInput('lastChance', true);
+    expect(percent()).toBe(100);
+    vi.advanceTimersByTime(3800);
+    expect(percent()).toBeCloseTo(50, 0);
+  });
+
   it('stops at zero', () => {
     const { percent } = render(at(15), at(0));
     vi.advanceTimersByTime(60_000);

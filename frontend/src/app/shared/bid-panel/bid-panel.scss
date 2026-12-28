@@ -14,6 +14,10 @@ app-time-ring {
   &.outbid {
     color: var(--error);
   }
+
+  &.last-chance {
+    color: var(--last-chance);
+  }
 }
 
 strong {
@@ -36,6 +40,19 @@ p {
 .leading p,
 .outbid p {
   color: inherit;
+}
+
+.alarm {
+  color: inherit;
+  font-size: 1.125rem;
+}
+
+.leading.last-chance p:not(.alarm) {
+  color: var(--good);
+}
+
+.outbid.last-chance p:not(.alarm) {
+  color: var(--error);
 }
 
 .closed p {

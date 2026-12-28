@@ -43,6 +43,17 @@ describe('MaxBid', () => {
     return { element, button, placed, send, settle, refuse, accept };
   }
 
+  it('does not change the amount when the page is scrolled', async () => {
+    const { element } = await open();
+    const input = element.querySelector('input')!;
+    document.body.append(element);
+    input.focus();
+    expect(document.activeElement).toBe(input);
+    input.dispatchEvent(new WheelEvent('wheel', { bubbles: true }));
+    expect(document.activeElement).not.toBe(input);
+    element.remove();
+  });
+
   it('sends the maximum as a number', async () => {
     const { send } = await open();
     const { request } = send('2000');

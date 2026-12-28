@@ -175,6 +175,7 @@ class LaneEngineTest {
 
             accepted(bid(BORIS, "525"));
             fireTimer();
+            fireTimer();
             assertThat(last()).isInstanceOfSatisfying(LotClosed.class, e -> {
                 assertThat(e.status()).isEqualTo(LotStatus.SOLD);
                 assertThat(e.lot().leaderId()).isEqualTo(BORIS);
@@ -257,6 +258,110 @@ class LaneEngineTest {
 
             assertThat(store.live.leaderId()).isNull();
             assertThat(events).hasSize(1);
+        }
+    }
+
+    @Nested
+    class LastChances {
+        @Test
+        void soldLotGetsLastChanceFirst() {
+            open();
+            accepted(bid(ANNA, "500"));
+
+            fireTimer();
+
+            assertThat(store.closed).isEmpty();
+            assertThat(last()).isInstanceOfSatisfying(LastChance.class, e -> {
+                assertThat(e.seq()).isEqualTo(3);
+                assertThat(e.serverTime()).isEqualTo(START.plusSeconds(20));
+                assertThat(e.lot().leaderId()).isEqualTo(ANNA);
+                assertThat(e.lot().closesAt()).isEqualTo(START.plusSeconds(27));
+                assertThat(e.lot().lastChance()).isTrue();
+            });
+            assertThat(timer.delay()).isEqualTo(Duration.ofSeconds(7));
+        }
+
+        @Test
+        void silenceInLastChanceSellsLot() {
+            open();
+            accepted(bid(ANNA, "500"));
+
+            fireTimer();
+            fireTimer();
+
+            assertThat(last()).isInstanceOfSatisfying(LotClosed.class, e -> {
+                assertThat(e.serverTime()).isEqualTo(START.plusSeconds(27));
+                assertThat(e.status()).isEqualTo(LotStatus.SOLD);
+                assertThat(e.lot().leaderId()).isEqualTo(ANNA);
+            });
+            assertThat(timer.delay()).isEqualTo(Duration.ofSeconds(3));
+        }
+
+        @Test
+        void lotWithoutBidsClosesAtOnce() {
+            open();
+
+            fireTimer();
+
+            assertThat(last()).isInstanceOf(LotClosed.class);
+            assertThat(events).noneMatch(LastChance.class::isInstance);
+        }
+
+        @Test
+        void bidInLastChanceStartsNormalRound() {
+            open();
+            accepted(bid(ANNA, "500"));
+            fireTimer();
+            clock.advance(6);
+
+            assertThat(accepted(bid(BORIS, "525")).closesAt()).isEqualTo(START.plusSeconds(36));
+
+            assertThat(timer.delay()).isEqualTo(Duration.ofSeconds(10));
+            assertThat(store.live.lastChance()).isFalse();
+            fireTimer();
+            assertThat(last()).isInstanceOfSatisfying(LastChance.class, e -> assertThat(e.lot().leaderId()).isEqualTo(BORIS));
+            fireTimer();
+            assertThat(last()).isInstanceOfSatisfying(LotClosed.class, e -> assertThat(e.lot().leaderId()).isEqualTo(BORIS));
+        }
+
+        @Test
+        void leaderWhoRaisesTheirMaximumDoesNotProlongLastChance() {
+            open();
+            accepted(bid(ANNA, "500"));
+            fireTimer();
+
+            assertThat(setMax(ANNA, "3000")).isCompleted();
+
+            fireTimer();
+            assertThat(last()).isInstanceOf(LotClosed.class);
+        }
+
+        @Test
+        void pauseGivesWholeRoundBack() {
+            open();
+            accepted(bid(ANNA, "500"));
+            fireTimer();
+            pause();
+            resume();
+
+            assertThat(timer.delay()).isEqualTo(Duration.ofSeconds(20));
+            fireTimer();
+            assertThat(last()).isInstanceOf(LastChance.class);
+        }
+
+        @Test
+        void failedLastChanceIsRepairedFromStore() {
+            open();
+            accepted(bid(ANNA, "500"));
+            store.failure = new IllegalStateException("database is down");
+
+            fireTimer();
+            assertThat(timer.delay()).isEqualTo(Duration.ofSeconds(1));
+
+            fireTimer();
+            assertThat(last()).isInstanceOf(LotResumed.class);
+            fireTimer();
+            assertThat(last()).isInstanceOf(LastChance.class);
         }
     }
 
@@ -353,6 +458,7 @@ class LaneEngineTest {
         void failedCloseIsRepairedFromStore() {
             open();
             accepted(bid(ANNA, "500"));
+            fireTimer();
             store.failure = new IllegalStateException("database is down");
 
             fireTimer();
@@ -363,6 +469,7 @@ class LaneEngineTest {
             assertThat(last()).isInstanceOfSatisfying(LotResumed.class, e -> assertThat(e.lot().leaderId()).isEqualTo(ANNA));
             assertThat(timer.delay()).isEqualTo(Duration.ofSeconds(20));
 
+            fireTimer();
             fireTimer();
             assertThat(last()).isInstanceOfSatisfying(LotClosed.class, e -> assertThat(e.status()).isEqualTo(LotStatus.SOLD));
         }
@@ -560,7 +667,7 @@ class LaneEngineTest {
         BidSteps steps = new BidSteps(new BiddingProperties(
             List.of(step("0", "25"), step("1000", "50"), step("5000", "100"), step("15000", "250")), Duration.ofHours(24)));
         LaneProperties props = new LaneProperties(
-            Duration.ofSeconds(20), Duration.ofSeconds(10), Duration.ofSeconds(3), Duration.ofSeconds(1), Duration.ofSeconds(3));
+            Duration.ofSeconds(20), Duration.ofSeconds(10), Duration.ofSeconds(7), Duration.ofSeconds(3), Duration.ofSeconds(1), Duration.ofSeconds(3));
         return new LaneEngine(LANE, store, steps, props, timer, clock, listener);
     }
 
@@ -638,7 +745,7 @@ class LaneEngineTest {
 
     private static LiveLot lot(long id, String currentBid, Long leader, Instant closesAt) {
         return new LiveLot(id, SELLER, new BigDecimal("500"), null,
-            currentBid == null ? null : new BigDecimal(currentBid), leader, closesAt, 0);
+            currentBid == null ? null : new BigDecimal(currentBid), leader, closesAt, false, 0);
     }
 
     private static class FakeClock extends Clock {
@@ -733,7 +840,7 @@ class LaneEngineTest {
             assertThat(lot).isEqualTo(live);
             amounts.add(amount);
             live = new LiveLot(lot.id(), lot.sellerId(), lot.startingBid(), lot.reservePrice(),
-                proxyLeader == null ? amount : autoPrice, proxyLeader == null ? bidderId : proxyLeader, closesAt, lot.version() + 1);
+                proxyLeader == null ? amount : autoPrice, proxyLeader == null ? bidderId : proxyLeader, closesAt, false, lot.version() + 1);
             return live;
         }
 
@@ -743,7 +850,7 @@ class LaneEngineTest {
             assertThat(lot).isEqualTo(live);
             if (autoPrice != null) {
                 live = new LiveLot(lot.id(), lot.sellerId(), lot.startingBid(), lot.reservePrice(),
-                    autoPrice, bidderId, closesAt, lot.version() + 1);
+                    autoPrice, bidderId, closesAt, false, lot.version() + 1);
             }
             return live;
         }
@@ -751,6 +858,15 @@ class LaneEngineTest {
         @Override
         public void cancelMaxBid(LiveLot lot, long bidderId) {
             call();
+        }
+
+        @Override
+        public LiveLot startLastChance(LiveLot lot, Instant closesAt) {
+            call();
+            assertThat(lot).isEqualTo(live);
+            live = new LiveLot(lot.id(), lot.sellerId(), lot.startingBid(), lot.reservePrice(),
+                lot.currentBid(), lot.leaderId(), closesAt, true, lot.version() + 1);
+            return live;
         }
 
         @Override
@@ -782,7 +898,7 @@ class LaneEngineTest {
                 return Optional.empty();
             }
             live = new LiveLot(live.id(), live.sellerId(), live.startingBid(), live.reservePrice(),
-                live.currentBid(), live.leaderId(), closesAt, live.version() + 1);
+                live.currentBid(), live.leaderId(), closesAt, false, live.version() + 1);
             return Optional.of(live);
         }
     }

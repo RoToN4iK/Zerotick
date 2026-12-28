@@ -15,6 +15,8 @@ public interface LiveLotStore {
 
     void cancelMaxBid(LiveLot lot, long bidderId);
 
+    LiveLot startLastChance(LiveLot live, Instant closesAt);
+
     LotStatus close(LiveLot live, Instant now);
 
     void finishLane(long laneId);

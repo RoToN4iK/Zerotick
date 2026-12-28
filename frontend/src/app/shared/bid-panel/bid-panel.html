@@ -3,10 +3,15 @@
   [class.leading]="won() || (open() && leading())"
   [class.outbid]="outbid()"
   [class.closed]="closed()"
+  [class.last-chance]="lot().lastChance"
   [closesAt]="lot().closesAt"
   [serverTime]="lot().serverTime"
+  [lastChance]="lot().lastChance"
 >
   <strong #price>{{ lot().price | money }}</strong>
+  @if (lot().lastChance) {
+    <p class="alarm">Last chance</p>
+  }
   <p>
     @if (won()) {
       You won

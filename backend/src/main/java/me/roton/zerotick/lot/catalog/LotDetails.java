@@ -11,7 +11,7 @@ import java.util.List;
 public record LotDetails(
     Long id, LotStatus status, BigDecimal price, BigDecimal startingBid, BigDecimal currentBid,
     Boolean reserveMet, VehicleResponse vehicle, List<BidView> bids,
-    Long laneId, BigDecimal nextBid, String leader, Instant closesAt, Instant serverTime
+    Long laneId, BigDecimal nextBid, String leader, Instant closesAt, boolean lastChance, Instant serverTime
 ) {
     public static LotDetails from(Lot lot, List<BidView> bids, BigDecimal nextBid, String leader, Instant serverTime) {
         return new LotDetails(
@@ -27,6 +27,7 @@ public record LotDetails(
             nextBid,
             leader,
             lot.getStatus() == LotStatus.LIVE ? lot.getClosesAt() : null,
+            lot.isLastChance(),
             serverTime
         );
     }

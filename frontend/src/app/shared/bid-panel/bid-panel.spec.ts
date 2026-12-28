@@ -16,6 +16,7 @@ const lot: Bidding = {
   leader: null,
   nextBid: 1150,
   closesAt: '2026-12-28T17:06:00Z',
+  lastChance: false,
   serverTime: '2026-12-28T17:05:50Z',
 };
 
@@ -25,6 +26,7 @@ describe('BidPanel', () => {
   const move = vi.fn();
   const outbid = vi.fn();
   const closed = vi.fn();
+  const lastChance = vi.fn();
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -39,7 +41,7 @@ describe('BidPanel', () => {
       providers: [
         { provide: Auth, useValue: { user } },
         { provide: Wallet, useValue: { balance: { reload } } },
-        { provide: Ping, useValue: { tick: vi.fn(), outbid, closed } },
+        { provide: Ping, useValue: { tick: vi.fn(), outbid, closed, lastChance } },
       ],
     });
     const fixture = TestBed.createComponent(BidPanel);
@@ -150,6 +152,18 @@ describe('BidPanel', () => {
       await update({ leader, status: 'SOLD', nextBid: null, closesAt: null });
       expect(closed).toHaveBeenCalledExactlyOnceWith(won);
       expect(outbid).not.toHaveBeenCalled();
+    });
+
+    it('warns once that it is the last chance', async () => {
+      const { element, update } = await render({ leader: ANNA }, ANNA);
+      await update({ leader: ANNA, lastChance: true });
+      expect(lastChance).toHaveBeenCalledOnce();
+      expect(element.textContent).toContain('Last chance');
+      expect(element.textContent).toContain('You are leading');
+      await update({ leader: BORIS, price: 1150, lastChance: false });
+      expect(element.textContent).not.toContain('Last chance');
+      expect(lastChance).toHaveBeenCalledOnce();
+      expect(outbid).toHaveBeenCalledOnce();
     });
 
     it('has no hammer when nobody wants the car', async () => {

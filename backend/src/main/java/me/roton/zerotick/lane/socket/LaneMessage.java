@@ -12,6 +12,6 @@ public record LaneMessage(
     Long lotId, BigDecimal amount, BigDecimal nextBid, String leader, Instant closesAt, LotStatus lotStatus
 ) {
     public enum Type {
-        LOT_OPENED, BID_PLACED, LOT_CLOSED, LOT_RESUMED, LANE_PAUSED, LANE_FINISHED
+        LOT_OPENED, BID_PLACED, LAST_CHANCE, LOT_CLOSED, LOT_RESUMED, LANE_PAUSED, LANE_FINISHED
     }
 }

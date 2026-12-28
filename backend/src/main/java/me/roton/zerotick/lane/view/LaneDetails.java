@@ -10,7 +10,7 @@ import java.util.List;
 
 public record LaneDetails(
     Long id, String name, LaneStatus status, Instant startsAt, YardResponse yard,
-    Long currentLotId, Instant closesAt, BigDecimal nextBid, String leader, Boolean leading,
+    Long currentLotId, Instant closesAt, boolean lastChance, BigDecimal nextBid, String leader, Boolean leading,
     Instant serverTime, List<LotCard> lots
 ) {
 }

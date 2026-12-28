@@ -26,6 +26,7 @@ public class LaneBroadcaster {
         LaneMessage message = switch (event) {
             case LaneEvent.LotOpened e -> live(LaneMessage.Type.LOT_OPENED, e, e.lot());
             case LaneEvent.BidPlaced e -> live(LaneMessage.Type.BID_PLACED, e, e.lot());
+            case LaneEvent.LastChance e -> live(LaneMessage.Type.LAST_CHANCE, e, e.lot());
             case LaneEvent.LotResumed e -> live(LaneMessage.Type.LOT_RESUMED, e, e.lot());
             case LaneEvent.LotClosed e -> closed(e);
             case LaneEvent.LanePaused e -> plain(LaneMessage.Type.LANE_PAUSED, e);

@@ -54,6 +54,9 @@ describe('Ping', () => {
     await ping.outbid();
     expect(start).toHaveBeenCalledTimes(2);
     start.mockClear();
+    await ping.lastChance();
+    expect(start).toHaveBeenCalledTimes(2);
+    start.mockClear();
     await ping.closed(false);
     expect(start).toHaveBeenCalledTimes(2);
     start.mockClear();
