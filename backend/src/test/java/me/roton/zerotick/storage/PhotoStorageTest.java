@@ -2,6 +2,7 @@ package me.roton.zerotick.storage;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 
 import java.net.URI;
@@ -14,11 +15,13 @@ class PhotoStorageTest {
         URI.create("https://account.r2.test"), "test-key", "test-secret", "photos", Duration.ofMinutes(5)
     );
     private final S3Presigner presigner = new StorageConfig().presigner(props);
-    private final PhotoStorage storage = new PhotoStorage(presigner, props);
+    private final S3Client client = new StorageConfig().client(props);
+    private final PhotoStorage storage = new PhotoStorage(presigner, client, props);
 
     @AfterEach
     void close() {
         presigner.close();
+        client.close();
     }
 
     @Test

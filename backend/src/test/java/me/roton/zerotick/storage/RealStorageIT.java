@@ -4,6 +4,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.core.io.ClassPathResource;
+import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 
 import java.io.IOException;
@@ -27,12 +28,14 @@ class RealStorageIT {
         Duration.ofMinutes(1)
     );
     private final S3Presigner presigner = new StorageConfig().presigner(props);
-    private final PhotoStorage storage = new PhotoStorage(presigner, props);
+    private final S3Client client = new StorageConfig().client(props);
+    private final PhotoStorage storage = new PhotoStorage(presigner, client, props);
     private final HttpClient http = HttpClient.newHttpClient();
 
     @AfterEach
     void close() {
         presigner.close();
+        client.close();
         http.close();
     }
 
@@ -44,6 +47,12 @@ class RealStorageIT {
         HttpResponse<String> response = put(url, "image/jpeg", photo);
 
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+        assertThat(storage.exists(KEY)).isTrue();
+    }
+
+    @Test
+    void knowsThatPhotoIsMissing() {
+        assertThat(storage.exists("checks/missing.jpg")).isFalse();
     }
 
     @Test
