@@ -24,7 +24,7 @@ public class AdminBootstrap implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-        if (!StringUtils.hasText(props.email())) {
+        if (!StringUtils.hasText(props.email()) || !StringUtils.hasText(props.password())) {
             return;
         }
 

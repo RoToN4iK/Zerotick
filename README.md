@@ -25,7 +25,8 @@ not have, or lose a bid because the server restarted.
   you are outbid or you pay.
 - **Reserve price.** If the bidding stops below it, the seller has 24 hours to accept the offer. No answer means no
   sale, and the money is released.
-- **Live updates.** Every bid is pushed over WebSocket. Bidders are shown to each other as `Bidder #A7F21C`.
+- **Live updates.** Every bid is pushed over WebSocket. A page that lost its connection notices it, reconnects and
+  catches up. Bidders are shown to each other as `Bidder #A7F21C`.
 - **VIN decoding.** A car's details can be filled in from its VIN using the public NHTSA database.
 - **Three roles.** Buyers bid, sellers list cars, admins run yards and lanes.
 
@@ -86,7 +87,6 @@ within a lane they are handled strictly one by one and "who was first" always ha
 
 - **Run on several servers.** Lane engines live in the memory of one process, so the backend is a single instance.
 - **Take real money.** Deposits and payments are entries in a ledger, there is no payment provider behind them.
-- **Survive a lost connection gracefully yet.** The page reconnects by itself, but does not reload what it missed.
 
 ## Tech stack
 
@@ -96,16 +96,28 @@ within a lane they are handled strictly one by one and "who was first" always ha
 | Front end | Angular 22 with signals, TypeScript, Bootstrap 5                                 |
 | Data      | PostgreSQL 18; Redis 8 is connected and will be used for caching and rate limits |
 | Tests     | JUnit, Testcontainers, Mockito, Vitest                                           |
-| CI        | GitHub Actions                                                                   |
+| Delivery  | GitHub Actions, multi-platform Docker images on GHCR, nginx                      |
 
-## Run it locally
+## Run it
+
+You only need Docker. The images are built by CI for amd64 and arm64 after every green run on `main`.
+
+```bash
+git clone https://github.com/RoToN4iK/Zerotick.git && cd Zerotick/deploy
+cp .env.example .env
+echo "JWT_SECRET=$(openssl rand -hex 32)" >> .env
+docker compose up -d
+```
+
+Open <http://localhost:8088>. For an admin account, set `ADMIN_PASSWORD` in `.env` and run the last command again. A
+fresh database has no cars yet; ready-made demo data is on the roadmap.
+
+## Develop
 
 You need Java 25, Node.js 26 and Docker.
 
 ```bash
-git clone https://github.com/RoToN4iK/Zerotick.git && cd Zerotick
-
-# PostgreSQL and Redis
+# PostgreSQL and Redis, from the root of the repository
 cp deploy/.env.example deploy/.env
 docker compose -f deploy/compose.dev.yml up -d
 
@@ -121,9 +133,8 @@ npm ci
 npm start
 ```
 
-A fresh database has no cars yet; ready-made demo data is on the roadmap. With the `dev` profile the API can be explored
-at <http://localhost:8080/swagger-ui.html>. The admin account for local use is in
-[`application-dev.yml`](backend/src/main/resources/application-dev.yml).
+With the `dev` profile the API can be explored at <http://localhost:8080/swagger-ui.html>. The admin account for local
+use is in [`application-dev.yml`](backend/src/main/resources/application-dev.yml).
 
 ## Tests
 
@@ -154,7 +165,7 @@ backend/src/main/java/me/roton/zerotick
 ├── wallet     deposits, buying power, ledger
 └── yard       the places where cars are stored
 frontend       Angular app
-deploy         Docker Compose for local development
+deploy         Docker Compose: the whole project, or only the databases for development
 docs           images for this page
 ```
 

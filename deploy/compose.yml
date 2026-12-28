@@ -20,7 +20,7 @@ services:
     command: [ "redis-server", "--save", "", "--appendonly", "no" ]
 
   backend:
-    image: zerotick-backend
+    image: ghcr.io/roton4ik/zerotick-backend:${TAG:-latest}
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
@@ -39,7 +39,7 @@ services:
       retries: 20
 
   frontend:
-    image: zerotick-frontend
+    image: ghcr.io/roton4ik/zerotick-frontend:${TAG:-latest}
     ports:
       - "8088:80"
     depends_on:
