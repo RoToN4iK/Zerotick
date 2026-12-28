@@ -16,4 +16,6 @@ public interface VehicleRepository extends JpaRepository<Vehicle, Long> {
 
     @EntityGraph(attributePaths = "yard")
     Optional<Vehicle> findByIdAndSellerId(Long id, Long sellerId);
+
+    boolean existsByIdAndSellerId(Long id, Long sellerId);
 }
