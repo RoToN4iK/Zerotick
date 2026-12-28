@@ -57,7 +57,7 @@ describe('BidPanel', () => {
     return {
       element,
       update,
-      button: element.querySelector<HTMLButtonElement>('app-bid-button button'),
+      button: element.querySelector<HTMLButtonElement>('app-bid-button .btn-primary'),
       shown: element.textContent.replace(/\s+/g, ' '),
       ring: element.querySelector('app-time-ring')!.classList,
     };

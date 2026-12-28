@@ -1,11 +1,31 @@
-<button
-  class="btn btn-primary"
-  type="button"
-  [disabled]="leading() || sending()"
-  (click)="place()"
->
-  Bid {{ nextBid() | money }}
-</button>
+<div class="bid">
+  <button
+    class="step"
+    type="button"
+    aria-label="Lower the bid"
+    [disabled]="leading() || sending() || amount() === nextBid()"
+    (click)="lower()"
+  >
+    −
+  </button>
+  <button
+    class="btn btn-primary"
+    type="button"
+    [disabled]="leading() || sending()"
+    (click)="place()"
+  >
+    Bid {{ amount() | money }}
+  </button>
+  <button
+    class="step"
+    type="button"
+    aria-label="Raise the bid"
+    [disabled]="leading() || sending()"
+    (click)="raise()"
+  >
+    +
+  </button>
+</div>
 
 @if (error()) {
   <p class="error" role="alert">{{ error() }}</p>
