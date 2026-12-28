@@ -62,6 +62,12 @@ zerotick:
       - { from: 1000, step: 50 }
       - { from: 5000, step: 100 }
       - { from: 15000, step: 250 }
+  storage:
+    endpoint: ${R2_ENDPOINT:https://storage.invalid}
+    access-key: ${R2_ACCESS_KEY:none}
+    secret-key: ${R2_SECRET_KEY:none}
+    bucket: zerotick-dev
+    upload-ttl: 5m
   vin:
     base-url: https://vpic.nhtsa.dot.gov
 
