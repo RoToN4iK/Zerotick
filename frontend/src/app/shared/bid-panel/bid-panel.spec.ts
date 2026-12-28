@@ -1,6 +1,8 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Auth } from '../../core/auth/auth';
 import { Role } from '../../core/api/users';
+import { LaneFeed } from '../../core/live/lane-feed';
 import { Ping } from '../../core/live/ping';
 import { Wallet } from '../../core/wallet/wallet';
 import { Bidding, BidPanel } from './bid-panel';
@@ -27,9 +29,11 @@ describe('BidPanel', () => {
   const outbid = vi.fn();
   const closed = vi.fn();
   const lastChance = vi.fn();
+  const lost = signal(false);
 
   beforeEach(() => {
     vi.clearAllMocks();
+    lost.set(false);
     HTMLElement.prototype.animate = move;
   });
   afterEach(() => Reflect.deleteProperty(HTMLElement.prototype, 'animate'));
@@ -41,6 +45,7 @@ describe('BidPanel', () => {
       providers: [
         { provide: Auth, useValue: { user } },
         { provide: Wallet, useValue: { balance: { reload } } },
+        { provide: LaneFeed, useValue: { lost } },
         { provide: Ping, useValue: { tick: vi.fn(), outbid, closed, lastChance } },
       ],
     });
@@ -114,6 +119,24 @@ describe('BidPanel', () => {
     expect(shown).toContain('Sold');
     expect(shown).not.toContain('Outbid');
     expect(shown).not.toContain('Next bid');
+  });
+
+  describe('connection', () => {
+    it('says when it is lost', async () => {
+      const { element, update } = await render({}, ANNA);
+      expect(element.textContent).not.toContain('Connection lost');
+      lost.set(true);
+      await update({});
+      expect(element.querySelector('[role=status]')?.textContent).toContain(
+        'Connection lost. Reconnecting…',
+      );
+    });
+
+    it('does not matter after the sale', async () => {
+      lost.set(true);
+      const { shown } = await render({ status: 'SOLD', nextBid: null, closesAt: null }, ANNA);
+      expect(shown).not.toContain('Connection lost');
+    });
   });
 
   describe('drive', () => {

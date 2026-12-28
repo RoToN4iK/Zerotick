@@ -42,6 +42,11 @@ p {
   color: inherit;
 }
 
+.lost {
+  max-width: none;
+  color: var(--error);
+}
+
 .alarm {
   color: inherit;
   font-size: 1.125rem;

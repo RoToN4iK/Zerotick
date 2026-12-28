@@ -34,7 +34,12 @@ export class LanePage {
           void this.ping.play();
         }
       });
-      onCleanup(() => subscription.unsubscribe());
+      const connection = this.feed.connected$.subscribe(() => this.lane.reload());
+
+      onCleanup(() => {
+        subscription.unsubscribe();
+        connection.unsubscribe();
+      });
     });
   }
 }

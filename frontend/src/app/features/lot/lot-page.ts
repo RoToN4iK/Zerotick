@@ -62,7 +62,12 @@ export class LotPage {
           }
         }
       });
-      onCleanup(() => subscription.unsubscribe());
+      const connection = this.feed.connected$.subscribe(() => this.lot.reload());
+
+      onCleanup(() => {
+        subscription.unsubscribe();
+        connection.unsubscribe();
+      });
     });
   }
 }

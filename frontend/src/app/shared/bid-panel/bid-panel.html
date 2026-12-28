@@ -1,3 +1,6 @@
+@if (open() && feed.lost()) {
+  <p class="lost" role="status">Connection lost. Reconnecting…</p>
+}
 <app-time-ring
   #ring
   [class.leading]="won() || (open() && leading())"

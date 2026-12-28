@@ -21,15 +21,15 @@ import org.springframework.web.socket.client.standard.StandardWebSocketClient;
 import org.springframework.web.socket.messaging.WebSocketStompClient;
 
 import java.lang.reflect.Type;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.WebSocket;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
 import java.util.stream.LongStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -113,6 +113,30 @@ class LaneSocketIT extends ApiIT {
         assertThat(all).extracting(m -> number(m, "$.seq")).containsExactly(1L, 2L, 3L, 4L, 5L, 6L);
         assertThat(all).allSatisfy(m -> assertThat(m)
             .doesNotContain("reserve").doesNotContain("leaderId").doesNotContain("sellerId"));
+    }
+
+    @Test
+    void serverSaysThatItIsAlive() throws Exception {
+        BlockingQueue<String> frames = new LinkedBlockingQueue<>();
+        WebSocket socket = HttpClient.newHttpClient().newWebSocketBuilder()
+            .buildAsync(URI.create("ws://localhost:" + port + "/ws"), new WebSocket.Listener() {
+                @Override
+                public CompletionStage<?> onText(WebSocket webSocket, CharSequence data, boolean last) {
+                    frames.add(data.toString());
+                    webSocket.request(1);
+                    return null;
+                }
+            }).get(5, TimeUnit.SECONDS);
+
+        try {
+            socket.sendText("CONNECT\naccept-version:1.2\nhost:localhost\nheart-beat:10000,3000\n\n\0", true);
+
+            assertThat(frames.poll(5, TimeUnit.SECONDS)).startsWith("CONNECTED").contains("heart-beat:2000,10000");
+            assertThat(frames.poll(8, TimeUnit.SECONDS)).isEqualTo("\n");
+            assertThat(frames.poll(8, TimeUnit.SECONDS)).isEqualTo("\n");
+        } finally {
+            socket.abort();
+        }
     }
 
     @Test

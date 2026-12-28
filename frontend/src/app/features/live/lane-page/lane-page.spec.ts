@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
@@ -62,12 +63,13 @@ describe('LanePage', () => {
   async function open() {
     const messages = new Subject<LaneMessage>();
     const watch = vi.fn(() => messages);
+    const connected$ = new Subject<void>();
     const play = vi.fn(() => Promise.resolve());
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes, withComponentInputBinding()),
         provideHttpClientTesting(),
-        { provide: LaneFeed, useValue: { watch } },
+        { provide: LaneFeed, useValue: { watch, connected$, lost: signal(false) } },
         { provide: Ping, useValue: { play, tick: vi.fn(), outbid: vi.fn(), closed: vi.fn() } },
       ],
     });
@@ -80,7 +82,7 @@ describe('LanePage', () => {
       await harness.fixture.whenStable();
       return page.textContent!.replace(/\s+/g, ' ');
     };
-    return { harness, page, answer, messages, watch, play };
+    return { harness, page, answer, messages, watch, play, connected$ };
   }
 
   it('says that the lane is loading', async () => {
@@ -178,5 +180,27 @@ describe('LanePage', () => {
     expect(messages.observed).toBe(true);
     await harness.navigateByUrl('/does-not-exist');
     expect(messages.observed).toBe(false);
+  });
+
+  it('reads the lane again when the connection is back', async () => {
+    const { harness, page, answer, connected$ } = await open();
+    await answer(scheduled);
+    connected$.next();
+    await vi.waitFor(() => {
+      TestBed.tick();
+      TestBed.inject(HttpTestingController)
+        .expectOne('/api/lanes/5')
+        .flush({ ...scheduled, status: 'PAUSED' });
+    });
+    await harness.fixture.whenStable();
+    expect(page.querySelector('.status')?.textContent).toContain('Paused');
+  });
+
+  it('forgets the connection when the page is closed', async () => {
+    const { harness, answer, connected$ } = await open();
+    await answer(scheduled);
+    expect(connected$.observed).toBe(true);
+    harness.fixture.destroy();
+    expect(connected$.observed).toBe(false);
   });
 });

@@ -1,8 +1,10 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { LaneDetails } from '../../../core/api/lanes';
 import { LotCard, LotStatus } from '../../../core/api/lots';
 import { Auth } from '../../../core/auth/auth';
+import { LaneFeed } from '../../../core/live/lane-feed';
 import { CurrentLot } from './current-lot';
 
 const port = { id: 1, name: 'Bratislava Port', city: 'Bratislava', country: 'SK' };
@@ -42,7 +44,11 @@ describe('CurrentLot', () => {
   async function render(lane: LaneDetails, alias?: string) {
     const user = { hasValue: () => alias !== undefined, value: () => ({ alias }) };
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: Auth, useValue: { user } }],
+      providers: [
+        provideRouter([]),
+        { provide: Auth, useValue: { user } },
+        { provide: LaneFeed, useValue: { lost: signal(false) } },
+      ],
     });
     const fixture = TestBed.createComponent(CurrentLot);
     fixture.componentRef.setInput('lane', lane);

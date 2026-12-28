@@ -94,6 +94,29 @@ describe('LaneFeed', () => {
     await vi.waitFor(() => expect(messages).toEqual([bid]));
   });
 
+  it('says when the connection is lost and comes back by itself', async () => {
+    const { socket } = await watch();
+    const feed = TestBed.inject(LaneFeed);
+    const connected = vi.fn();
+    feed.connected$.subscribe(connected);
+    expect(feed.lost()).toBe(false);
+    connected.mockClear();
+
+    socket.close();
+    await vi.waitFor(() => expect(feed.lost()).toBe(true));
+    expect(connected).not.toHaveBeenCalled();
+
+    await vi.waitFor(() => expect(connected).toHaveBeenCalledOnce(), 4000);
+    expect(feed.lost()).toBe(false);
+    expect(FakeSocket.opened).toHaveLength(2);
+    expect(FakeSocket.opened[1].sent('SUBSCRIBE')).toHaveLength(1);
+  });
+
+  it('asks the server to say that it is alive', async () => {
+    const { socket } = await watch();
+    expect(socket.sent('CONNECT')[0]).toMatch(/heart-beat:\d+,3000/);
+  });
+
   it('stops listening when nobody watches', async () => {
     const { socket, subscription } = await watch();
     subscription.unsubscribe();

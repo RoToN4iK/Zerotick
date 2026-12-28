@@ -18,6 +18,7 @@ import { MoneyPipe } from '../money';
 import { TimeRing } from '../time-ring/time-ring';
 import { Wallet } from '../../core/wallet/wallet';
 import { BidButton } from '../bid-button/bid-button';
+import { LaneFeed } from '../../core/live/lane-feed';
 
 export interface Bidding {
   id: number;
@@ -42,6 +43,7 @@ export class BidPanel {
   private readonly auth = inject(Auth);
   private readonly wallet = inject(Wallet);
   private readonly ping = inject(Ping);
+  protected readonly feed = inject(LaneFeed);
 
   readonly lot = input.required<Bidding>();
 

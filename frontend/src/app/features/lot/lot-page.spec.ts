@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
@@ -55,12 +56,13 @@ describe('LotPage', () => {
   async function open() {
     const messages = new Subject<LaneMessage>();
     const watch = vi.fn((_: number | string) => messages);
+    const connected$ = new Subject<void>();
     const play = vi.fn(() => Promise.resolve());
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes, withComponentInputBinding()),
         provideHttpClientTesting(),
-        { provide: LaneFeed, useValue: { watch } },
+        { provide: LaneFeed, useValue: { watch, connected$, lost: signal(false) } },
         { provide: Ping, useValue: { play, tick: vi.fn(), outbid: vi.fn(), closed: vi.fn() } },
         { provide: Wallet, useValue: { balance: { reload: vi.fn() } } },
       ],
@@ -74,7 +76,7 @@ describe('LotPage', () => {
       await harness.fixture.whenStable();
       return page.textContent!.replace(/\s+/g, ' ');
     };
-    return { harness, page, answer, messages, watch, play };
+    return { harness, page, answer, messages, watch, play, connected$ };
   }
 
   describe('price', () => {
@@ -314,6 +316,30 @@ describe('LotPage', () => {
         TestBed.tick();
         expect(page.querySelector('.deal')?.textContent).toContain('You are leading');
       });
+    });
+  });
+
+  describe('connection', () => {
+    it('reads the lot again when the connection is back', async () => {
+      const { harness, page, answer, connected$ } = await open();
+      await answer({ ...golf, laneId: 5 });
+      connected$.next();
+      await vi.waitFor(() => {
+        TestBed.tick();
+        TestBed.inject(HttpTestingController)
+          .expectOne('/api/lots/7')
+          .flush({ ...golf, laneId: 5, price: 2300 });
+      });
+      await harness.fixture.whenStable();
+      expect(page.querySelector('.deal strong')?.textContent).toContain('€2,300');
+    });
+
+    it('forgets the connection when the page is closed', async () => {
+      const { harness, answer, connected$ } = await open();
+      await answer({ ...golf, laneId: 5 });
+      expect(connected$.observed).toBe(true);
+      harness.fixture.destroy();
+      expect(connected$.observed).toBe(false);
     });
   });
 
