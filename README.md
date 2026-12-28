@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/RoToN4iK/Zerotick/actions/workflows/ci.yml/badge.svg)](https://github.com/RoToN4iK/Zerotick/actions/workflows/ci.yml)
 
-![A buyer is outbid three times, bids back, survives the last chance and wins a car](docs/bidding.gif)
+![A buyer is outbid three times, bids back, survives the last chance and wins a car](docs/bidding.webp)
 
 Cars go under the hammer one after another in *lanes*. Every bid restarts a 15-second countdown. When it runs out, there
 are 7 more seconds of *last chance*, and only then is the car sold.
