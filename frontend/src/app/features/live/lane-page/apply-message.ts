@@ -4,7 +4,7 @@ import {
   LotClosedMessage,
   LotLiveMessage,
 } from '../../../core/api/lanes';
-import { LotCard } from '../../../core/api/lots';
+import { Bid, LotCard } from '../../../core/api/lots';
 
 export function applyMessage(lane: LaneDetails, message: LaneMessage): LaneDetails {
   switch (message.type) {
@@ -22,6 +22,7 @@ export function applyMessage(lane: LaneDetails, message: LaneMessage): LaneDetai
         lastChance: message.type === 'LAST_CHANCE',
         serverTime: message.serverTime,
         lots: updateLot(lane.lots, message),
+        bids: updateBids(lane.bids, message),
       };
     case 'LOT_CLOSED':
       return {
@@ -55,4 +56,22 @@ function updateLot(lots: LotCard[], message: LotLiveMessage | LotClosedMessage):
       ? { ...lot, status: message.lotStatus, price: message.amount ?? lot.price }
       : lot,
   );
+}
+
+function updateBids(bids: Bid[], message: LotLiveMessage): Bid[] {
+  if (message.type === 'LOT_OPENED') {
+    return [];
+  }
+
+  if (message.type === 'BID_PLACED' && message.amount && message.leader) {
+    const bid = {
+      amount: message.amount,
+      bidder: message.leader,
+      createdAt: message.serverTime,
+    };
+
+    return [bid, ...bids];
+  }
+
+  return bids;
 }

@@ -35,6 +35,7 @@ const running: LaneDetails = {
   lastChance: false,
   serverTime: '2026-12-28T17:05:50Z',
   lots: [lot(16, 'Kuga', 'NOT_SOLD'), lot(7, 'Focus', 'LIVE'), lot(9, 'Fiesta')],
+  bids: [],
 };
 
 describe('CurrentLot', () => {
@@ -95,6 +96,20 @@ describe('CurrentLot', () => {
     );
     expect(element.querySelector('.leading')?.textContent).toContain('You are leading');
     expect(shown).not.toContain('Bidder #BDA84F');
+  });
+
+  it('remembers that the buyer was outbid after a refresh', async () => {
+    const bids = ['Bidder #BDA84F', 'Bidder #7242A0'].map((bidder, i) => ({
+      bidder,
+      amount: 1100 - i * 50,
+      createdAt: running.serverTime,
+    }));
+    const { shown } = await render(
+      { ...running, leader: 'Bidder #BDA84F', bids },
+      'Bidder #7242A0',
+    );
+    expect(shown).toContain('Outbid');
+    expect(shown).toMatch(/You\s*€1,050/);
   });
 
   it('shows the result between two cars', async () => {

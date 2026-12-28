@@ -4,10 +4,11 @@ import { RouterLink } from '@angular/router';
 import { LaneDetails } from '../../../core/api/lanes';
 import { Bidding, BidPanel } from '../../../shared/bid-panel/bid-panel';
 import { DamageDiagram } from '../../../shared/damage-diagram';
+import { LastBids } from '../last-bids/last-bids';
 import { DAMAGE_LABELS } from '../../../shared/labels';
 
 @Component({
-  imports: [BidPanel, DamageDiagram, DecimalPipe, RouterLink],
+  imports: [BidPanel, DamageDiagram, DecimalPipe, LastBids, RouterLink],
   selector: 'app-current-lot',
   templateUrl: './current-lot.html',
   styleUrl: './current-lot.scss',
@@ -20,7 +21,7 @@ export class CurrentLot {
     this.lane().lots.find((lot) => lot.id === this.lane().currentLotId),
   );
   protected readonly bidding = computed<Bidding | undefined>(() => {
-    const { id, status, leader, nextBid, closesAt, lastChance, serverTime } = this.lane();
+    const { id, status, leader, nextBid, closesAt, lastChance, serverTime, bids } = this.lane();
     const lot = this.lot();
     return (
       lot && {
@@ -33,6 +34,7 @@ export class CurrentLot {
         closesAt: status === 'RUNNING' ? closesAt : null,
         lastChance,
         serverTime,
+        bids,
       }
     );
   });

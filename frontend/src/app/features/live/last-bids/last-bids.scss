@@ -1,0 +1,49 @@
+ol {
+  min-height: 5.25rem;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  justify-content: space-between;
+  height: 1.75rem;
+  padding: 0 0.5rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.75rem;
+  animation: arrive 0.25s ease-out;
+}
+
+li:not(:first-child) {
+  animation: none;
+}
+
+strong {
+  font-weight: 600;
+}
+
+li:first-child strong {
+  color: var(--ink);
+}
+
+.mine,
+.mine:first-child strong {
+  color: var(--good);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-1.75rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  li {
+    animation: none;
+  }
+}

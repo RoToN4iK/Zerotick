@@ -10,6 +10,8 @@ import me.roton.zerotick.lane.LaneStatus;
 import me.roton.zerotick.lot.Lot;
 import me.roton.zerotick.lot.LotRepository;
 import me.roton.zerotick.lot.LotStatus;
+import me.roton.zerotick.lot.catalog.BidHistory;
+import me.roton.zerotick.lot.catalog.BidView;
 import me.roton.zerotick.lot.catalog.LotCard;
 import me.roton.zerotick.yard.view.YardResponse;
 import org.springframework.http.HttpStatus;
@@ -28,13 +30,15 @@ public class LaneViewService {
     private final LotRepository lots;
     private final BidSteps steps;
     private final BidderAlias alias;
+    private final BidHistory history;
     private final Clock clock;
 
-    public LaneViewService(LaneRepository lanes, LotRepository lots, BidSteps steps, BidderAlias alias, Clock clock) {
+    public LaneViewService(LaneRepository lanes, LotRepository lots, BidSteps steps, BidderAlias alias, BidHistory history, Clock clock) {
         this.lanes = lanes;
         this.lots = lots;
         this.steps = steps;
         this.alias = alias;
+        this.history = history;
         this.clock = clock;
     }
 
@@ -60,6 +64,7 @@ public class LaneViewService {
         BigDecimal nextBid = null;
         String leader = null;
         Boolean leading = null;
+        List<BidView> bids = List.of();
 
         for (Lot lot : queue) {
             if (lot.getStatus() != LotStatus.LIVE) {
@@ -71,12 +76,13 @@ public class LaneViewService {
             nextBid = steps.minimumNext(lot.getStartingBid(), lot.getCurrentBid());
             leader = lot.getLeaderId() == null ? null : alias.of(lot.getLeaderId());
             leading = viewerId == null ? null : viewerId.equals(lot.getLeaderId());
+            bids = history.of(lot.getId());
         }
 
         return new LaneDetails(
             lane.getId(), lane.getName(), lane.getStatus(), lane.getStartsAt(), YardResponse.from(lane.getYard()),
             lane.getCurrentLotId(), closesAt, lastChance, nextBid, leader, leading,
-            clock.instant(), queue.stream().map(LotCard::from).toList()
+            clock.instant(), queue.stream().map(LotCard::from).toList(), bids
         );
     }
 }

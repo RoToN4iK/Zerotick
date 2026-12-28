@@ -9,7 +9,10 @@
     </div>
 
     @if (bidding(); as state) {
-      <app-bid-panel [lot]="state"/>
+      <div class="deal">
+        <app-bid-panel [lot]="state"/>
+        <app-last-bids [bids]="lane().bids"/>
+      </div>
     }
   </section>
 }

@@ -1,4 +1,4 @@
-import { LotCard, LotStatus, Yard } from './lots';
+import { Bid, LotCard, LotStatus, Yard } from './lots';
 
 export type LaneStatus = 'SCHEDULED' | 'RUNNING' | 'PAUSED' | 'FINISHED';
 
@@ -19,6 +19,7 @@ export interface LaneDetails extends LaneSummary {
   leading: boolean | null;
   serverTime: string;
   lots: LotCard[];
+  bids: Bid[];
 }
 
 interface MessageBase {

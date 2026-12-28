@@ -171,6 +171,27 @@ class LiveLaneApiIT extends ApiIT {
     }
 
     @Test
+    void laneShowsBidsOfTheLiveLot() throws Exception {
+        long first = listLot(seller, "500", "null");
+        long lane = scheduleLane(first, listLot(seller, "700", "null"));
+        lane(lane).andExpect(jsonPath("$.bids.length()").value(0));
+        startNow(lane);
+        waitForLot(first, "LIVE");
+        bid(anna, lane, first, "500").andExpect(status().isOk());
+        bid(boris, lane, first, "525").andExpect(status().isOk());
+
+        lane(lane)
+            .andExpect(jsonPath("$.bids.length()").value(2))
+            .andExpect(jsonPath("$.bids[0].amount").value(525.0))
+            .andExpect(jsonPath("$.bids[0].bidder").value(matchesPattern("Bidder #[0-9A-F]{6}")))
+            .andExpect(jsonPath("$.bids[1].amount").value(500.0))
+            .andExpect(content().string(not(containsString("bidderId"))));
+
+        waitForLot(first, "SOLD");
+        lane(lane).andExpect(jsonPath("$.bids.length()").value(0));
+    }
+
+    @Test
     void buyerRecognisesTheirOwnAlias() throws Exception {
         long lot = listLot(seller, "500", "null");
         long lane = scheduleLane(lot);

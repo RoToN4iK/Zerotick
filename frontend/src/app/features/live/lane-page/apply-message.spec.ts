@@ -32,6 +32,7 @@ const lane: LaneDetails = {
   lastChance: false,
   serverTime: '2026-12-28T17:05:00Z',
   lots: [lot(16, 'LIVE', 1000), lot(7, 'PRE_BIDDING', 700)],
+  bids: [],
 };
 
 const base = { seq: 9, laneId: 5, serverTime: '2026-12-28T17:05:15Z' };
@@ -56,7 +57,37 @@ describe('applyMessage', () => {
       closesAt: '2026-12-28T17:05:25Z',
       serverTime: '2026-12-28T17:05:15Z',
       lots: [lot(16, 'LIVE', 1050), lot(7, 'PRE_BIDDING', 700)],
+      bids: [{ amount: 1050, bidder: 'Bidder #7242A0', createdAt: '2026-12-28T17:05:15Z' }],
     });
+  });
+
+  it('puts a new bid on top of the old ones', () => {
+    const old = { amount: 1000, bidder: 'Bidder #BDA84F', createdAt: '2026-12-28T17:05:00Z' };
+    const { bids } = applyMessage({ ...lane, bids: [old] }, bid);
+    expect(bids.map(({ amount }) => amount)).toEqual([1050, 1000]);
+    expect(bids[1]).toEqual(old);
+  });
+
+  it('keeps the bids until the next car', () => {
+    const { bids } = applyMessage(lane, bid);
+    const last = applyMessage({ ...lane, bids }, { ...bid, type: 'LAST_CHANCE' });
+    expect(last.bids).toEqual(bids);
+    const closed = applyMessage(last, {
+      ...base,
+      type: 'LOT_CLOSED',
+      lotId: 16,
+      amount: 1050,
+      lotStatus: 'SOLD',
+    });
+    expect(closed.bids).toEqual(bids);
+    const opened = applyMessage(closed, {
+      ...bid,
+      type: 'LOT_OPENED',
+      lotId: 7,
+      amount: undefined,
+      leader: undefined,
+    });
+    expect(opened.bids).toEqual([]);
   });
 
   it('does not change the old lane', () => {

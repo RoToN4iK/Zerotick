@@ -1,6 +1,5 @@
 package me.roton.zerotick.lot.catalog;
 
-import me.roton.zerotick.bidding.BidRepository;
 import me.roton.zerotick.bidding.BidSteps;
 import me.roton.zerotick.bidding.BidderAlias;
 import me.roton.zerotick.common.error.ApiException;
@@ -22,14 +21,14 @@ import java.util.Optional;
 @Service
 public class CatalogService {
     private final LotRepository lots;
-    private final BidRepository bids;
+    private final BidHistory history;
     private final BidderAlias alias;
     private final BidSteps steps;
     private final Clock clock;
 
-    public CatalogService(LotRepository lots, BidRepository bids, BidderAlias alias, BidSteps steps, Clock clock) {
+    public CatalogService(LotRepository lots, BidHistory history, BidderAlias alias, BidSteps steps, Clock clock) {
         this.lots = lots;
-        this.bids = bids;
+        this.history = history;
         this.alias = alias;
         this.steps = steps;
         this.clock = clock;
@@ -52,13 +51,9 @@ public class CatalogService {
 
         Lot lot = found.get();
 
-        List<BidView> history = bids.findTop50ByLotIdOrderByIdDesc(id).stream()
-            .map(bid -> new BidView(bid.getAmount(), alias.of(bid.getBidderId()), bid.getCreatedAt()))
-            .toList();
-
         String leader = lot.getLeaderId() == null ? null : alias.of(lot.getLeaderId());
 
-        return LotDetails.from(lot, history, nextBid(lot), leader, clock.instant());
+        return LotDetails.from(lot, history.of(id), nextBid(lot), leader, clock.instant());
     }
 
     private BigDecimal nextBid(Lot lot) {
