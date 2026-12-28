@@ -14,6 +14,12 @@ spring:
       connect-timeout: 3s
       read-timeout: 3s
 
+server:
+  request:
+    header:
+      forwarded:
+        strategy: web-server
+
 management:
   endpoints:
     web:
