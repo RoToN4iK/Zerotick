@@ -1,0 +1,11 @@
+package me.roton.zerotick.vehicle.photo;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Optional;
+
+public interface VehiclePhotoRepository extends JpaRepository<VehiclePhoto, Long> {
+    Optional<VehiclePhoto> findByObjectKey(String objectKey);
+
+    int countByVehicleId(Long vehicleId);
+}
