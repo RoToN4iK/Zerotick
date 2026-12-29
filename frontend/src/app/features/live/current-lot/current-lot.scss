@@ -1,6 +1,6 @@
 section {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 17rem;
+  grid-template-columns: minmax(0, 28rem) minmax(17rem, 1fr);
   gap: 1.5rem;
   align-items: center;
   margin-bottom: 1.5rem;
@@ -14,13 +14,18 @@ section {
 }
 
 .tile {
-  padding: 2rem 1.5rem;
+  display: grid;
+  align-items: center;
+  aspect-ratio: 3 / 2;
+  padding: 1.5rem;
   border-radius: calc(var(--radius) - 0.75rem);
   background: var(--tint);
 }
 
 .tile:has(img) {
+  display: block;
   overflow: hidden;
+  aspect-ratio: auto;
   padding: 0;
 }
 
@@ -32,8 +37,6 @@ img {
 }
 
 app-damage-diagram {
-  max-width: 24rem;
-  margin: 0 auto;
   transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -79,6 +82,9 @@ p {
 
 .deal {
   display: grid;
+  width: 100%;
+  max-width: 20rem;
+  margin: 0 auto;
   gap: 0.75rem;
 }
 
@@ -86,6 +92,11 @@ p {
   section {
     grid-template-columns: minmax(0, 1fr);
     padding: 0.75rem 0.75rem 1.5rem;
+  }
+
+  .tile,
+  img {
+    aspect-ratio: 2 / 1;
   }
 }
 

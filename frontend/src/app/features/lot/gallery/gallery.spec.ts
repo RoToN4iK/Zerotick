@@ -16,7 +16,14 @@ describe('Gallery', () => {
       thumbs()[index].click();
       await fixture.whenStable();
     };
-    return { fixture, big, thumbs, pressed, click };
+    const arrow = (label: string) =>
+      element.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`);
+    const go = async (label: string) => {
+      arrow(label)!.click();
+      await fixture.whenStable();
+    };
+    const counter = () => element.querySelector('.counter')?.textContent.trim();
+    return { fixture, big, thumbs, pressed, click, arrow, go, counter };
   }
 
   it('starts with the first photo', async () => {
@@ -54,6 +61,34 @@ describe('Gallery', () => {
     fixture.componentRef.setInput('photos', [...photos]);
     await fixture.whenStable();
     expect(big()?.getAttribute('src')).toBe(photos[1]);
+  });
+
+  it('goes to the next photo and then back to the first', async () => {
+    const { big, pressed, go, counter } = await render(photos);
+    expect(counter()).toBe('1/3');
+    await go('Next photo');
+    expect(big()?.getAttribute('src')).toBe(photos[1]);
+    expect(pressed()).toEqual(['false', 'true', 'false']);
+    expect(counter()).toBe('2/3');
+    await go('Next photo');
+    await go('Next photo');
+    expect(big()?.getAttribute('src')).toBe(photos[0]);
+  });
+
+  it('goes back from the first photo to the last', async () => {
+    const { big, go, counter } = await render(photos);
+    await go('Previous photo');
+    expect(big()?.getAttribute('src')).toBe(photos[2]);
+    expect(counter()).toBe('3/3');
+    await go('Previous photo');
+    expect(big()?.getAttribute('src')).toBe(photos[1]);
+  });
+
+  it('has no arrows and counter for a single photo', async () => {
+    const { arrow, counter } = await render(photos.slice(0, 1));
+    expect(arrow('Next photo')).toBeNull();
+    expect(arrow('Previous photo')).toBeNull();
+    expect(counter()).toBeUndefined();
   });
 
   it('has no thumbnails for a single photo', async () => {

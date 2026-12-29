@@ -1,8 +1,16 @@
-<img
-  class="photo"
-  [src]="photos()[selected()]"
-  alt="Photo {{ selected() + 1 }} of {{ photos().length }}"
-/>
+<div class="stage">
+  <img
+    class="photo"
+    [src]="photos()[selected()]"
+    alt="Photo {{ selected() + 1 }} of {{ photos().length }}"
+  />
+
+  @if (photos().length > 1) {
+    <button type="button" class="previous" aria-label="Previous photo" (click)="previous()"></button>
+    <button type="button" class="next" aria-label="Next photo" (click)="next()"></button>
+    <span class="counter">{{ selected() + 1 }}/{{ photos().length }}</span>
+  }
+</div>
 
 @if (photos().length > 1) {
   <div class="thumbs">

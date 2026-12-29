@@ -4,12 +4,14 @@ h1 {
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 20rem;
+  grid-template-areas: 'car facts deal';
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 19rem;
   gap: 1rem;
   align-items: start;
 }
 
 .car,
+.facts,
 .deal,
 .my-bid,
 .bids {
@@ -19,25 +21,32 @@ h1 {
 }
 
 .car {
+  grid-area: car;
   padding: 0.75rem;
 }
 
+.facts {
+  grid-area: facts;
+}
+
+aside {
+  grid-area: deal;
+}
+
 .tile {
-  padding: 2rem 1.5rem;
+  display: grid;
+  align-items: center;
+  aspect-ratio: 3 / 2;
+  padding: 1.5rem;
   border-radius: calc(var(--radius) - 0.75rem);
   background: var(--tint);
 }
 
-app-damage-diagram {
-  max-width: 26rem;
-  margin: 0 auto;
-}
-
 dl {
   display: grid;
-  grid-template-columns: 11rem minmax(0, 1fr);
+  grid-template-columns: 8rem minmax(0, 1fr);
   gap: 0.625rem 1rem;
-  margin: 1.5rem 0.75rem 0.75rem;
+  margin: 0;
 }
 
 dt {
@@ -98,12 +107,29 @@ dd {
   }
 }
 
+@media (min-width: 1400px) {
+  .layout {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 19rem;
+  }
+}
+
+@media (max-width: 1199.98px) {
+  .layout {
+    grid-template-areas:
+      'car deal'
+      'facts deal';
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    grid-template-rows: auto 1fr;
+  }
+}
+
 @media (max-width: 767.98px) {
   .layout {
+    grid-template-areas:
+      'car'
+      'deal'
+      'facts';
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  dl {
-    grid-template-columns: 9rem minmax(0, 1fr);
+    grid-template-rows: none;
   }
 }
