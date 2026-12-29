@@ -248,6 +248,26 @@ class CatalogApiIT extends ApiIT {
     }
 
     @Test
+    void cardsShowTheFirstPhoto() throws Exception {
+        long withPhotos = lot("Golf", 2019, "FRONT_END", BRNO, "500");
+        long withoutPhotos = lot("Passat", 2020, "BURN", BRNO, "500");
+        long withOnePhoto = lot("Polo", 2021, "SIDE", BRNO, "500");
+        addPhoto(withPhotos, 1);
+        String cover = addPhoto(withPhotos, 0);
+        String another = addPhoto(withOnePhoto, 0);
+
+        mockMvc.perform(get("/api/lots?make=" + make))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.items.length()").value(3))
+            .andExpect(jsonPath("$.items[0].id").value(withOnePhoto))
+            .andExpect(jsonPath("$.items[0].cover").value("https://photos.zerotick.test/" + another))
+            .andExpect(jsonPath("$.items[1].id").value(withoutPhotos))
+            .andExpect(jsonPath("$.items[1].cover").value(nullValue()))
+            .andExpect(jsonPath("$.items[2].id").value(withPhotos))
+            .andExpect(jsonPath("$.items[2].cover").value("https://photos.zerotick.test/" + cover));
+    }
+
+    @Test
     void lotWithoutPhotosHasEmptyList() throws Exception {
         details(lot("Golf", 2019, "FRONT_END", BRNO, "500"))
             .andExpect(status().isOk())
@@ -278,14 +298,14 @@ class CatalogApiIT extends ApiIT {
         List<String> yards = List.of(BRATISLAVA, KOSICE, BRNO);
         Statistics statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
         for (int i = 0; i < 9; i++) {
-            lot("Golf", 2018, "HAIL", yards.get(i % 3), "500");
+            addPhoto(lot("Golf", 2018, "HAIL", yards.get(i % 3), "500"), 0);
         }
 
         statistics.setStatisticsEnabled(true);
         statistics.clear();
         try {
             assertThat(ids("")).hasSize(9);
-            assertThat(statistics.getPrepareStatementCount()).isLessThanOrEqualTo(2);
+            assertThat(statistics.getPrepareStatementCount()).isLessThanOrEqualTo(3);
         } finally {
             statistics.setStatisticsEnabled(false);
         }
@@ -301,13 +321,6 @@ class CatalogApiIT extends ApiIT {
             """.formatted(vehicleId, startingBid));
         mockMvc.perform(as(seller, post("/api/seller/lots/{id}/publish", lotId))).andExpect(status().isOk());
         return lotId;
-    }
-
-    private String addPhoto(long lotId, int position) {
-        long vehicleId = jdbc.queryForObject("select vehicle_id from lots where id = ?", Long.class, lotId);
-        String key = "vehicles/%d/%s.jpeg".formatted(vehicleId, UUID.randomUUID());
-        jdbc.update("insert into vehicle_photos (vehicle_id, object_key, position) values (?, ?, ?)", vehicleId, key, position);
-        return key;
     }
 
     private long createdId(String path, String body) throws Exception {

@@ -87,6 +87,13 @@ public abstract class ApiIT {
         return id;
     }
 
+    protected String addPhoto(long lotId, int position) {
+        long vehicleId = jdbc.queryForObject("select vehicle_id from lots where id = ?", Long.class, lotId);
+        String key = "vehicles/%d/%s.jpeg".formatted(vehicleId, UUID.randomUUID());
+        jdbc.update("insert into vehicle_photos (vehicle_id, object_key, position) values (?, ?, ?)", vehicleId, key, position);
+        return key;
+    }
+
     protected long scheduleLane(long... lotIds) throws Exception {
         String admin = adminToken();
         Long yardId = jdbc.queryForObject("select id from yards where name = 'Brno South'", Long.class);

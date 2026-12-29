@@ -14,15 +14,18 @@ import me.roton.zerotick.lot.LotStatus;
 import me.roton.zerotick.lot.catalog.BidHistory;
 import me.roton.zerotick.lot.catalog.BidView;
 import me.roton.zerotick.lot.catalog.LotCard;
+import me.roton.zerotick.vehicle.photo.PhotoService;
 import me.roton.zerotick.yard.view.YardResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.net.URI;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -34,8 +37,9 @@ public class LaneViewService {
     private final BidHistory history;
     private final Clock clock;
     private final LaneProperties props;
+    private final PhotoService photoService;
 
-    public LaneViewService(LaneRepository lanes, LotRepository lots, BidSteps steps, BidderAlias alias, BidHistory history, Clock clock, LaneProperties props) {
+    public LaneViewService(LaneRepository lanes, LotRepository lots, BidSteps steps, BidderAlias alias, BidHistory history, Clock clock, LaneProperties props, PhotoService photoService) {
         this.lanes = lanes;
         this.lots = lots;
         this.steps = steps;
@@ -43,6 +47,7 @@ public class LaneViewService {
         this.history = history;
         this.clock = clock;
         this.props = props;
+        this.photoService = photoService;
     }
 
     @Transactional(readOnly = true)
@@ -70,6 +75,9 @@ public class LaneViewService {
         Boolean leading = null;
         List<BidView> bids = List.of();
 
+        List<Long> vehicleIds = queue.stream().map(lot -> lot.getVehicle().getId()).toList();
+        Map<Long, URI> covers = photoService.covers(vehicleIds);
+
         for (Lot lot : queue) {
             if (lot.getStatus() != LotStatus.LIVE) {
                 continue;
@@ -87,7 +95,7 @@ public class LaneViewService {
         return new LaneDetails(
             lane.getId(), lane.getName(), lane.getStatus(), lane.getStartsAt(), YardResponse.from(lane.getYard()),
             lane.getCurrentLotId(), closesAt, lastChance, roundSeconds, nextBid, leader, leading,
-            clock.instant(), queue.stream().map(LotCard::from).toList(), bids
+            clock.instant(), queue.stream().map(lot -> LotCard.from(lot, covers.get(lot.getVehicle().getId()))).toList(), bids
         );
     }
 }

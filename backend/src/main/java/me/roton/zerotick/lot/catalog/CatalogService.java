@@ -16,8 +16,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.net.URI;
 import java.time.Clock;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -41,10 +43,14 @@ public class CatalogService {
     }
 
     @Transactional(readOnly = true)
-    public Page<Lot> search(LotFilter filter) {
+    public Page<LotCard> search(LotFilter filter) {
         PageRequest page = PageRequest.of(filter.page(), filter.size(), filter.sort().toSort());
+        Page<Lot> found = lots.findAll(LotSpecifications.matching(filter), page);
 
-        return lots.findAll(LotSpecifications.matching(filter), page);
+        List<Long> vehicleIds = found.stream().map(lot -> lot.getVehicle().getId()).toList();
+        Map<Long, URI> covers = photoService.covers(vehicleIds);
+
+        return found.map(lot -> LotCard.from(lot, covers.get(lot.getVehicle().getId())));
     }
 
     @Transactional(readOnly = true)

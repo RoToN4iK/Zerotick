@@ -10,8 +10,10 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class PhotoService {
@@ -74,6 +76,14 @@ public class PhotoService {
         return photos.findByVehicleIdOrderByPosition(vehicleId).stream()
             .map(photo -> storage.publicUrl(photo.getObjectKey()))
             .toList();
+    }
+
+    public Map<Long, URI> covers(List<Long> vehicleIds) {
+        return photos.findByVehicleIdInAndPosition(vehicleIds, 0).stream()
+            .collect(Collectors.toMap(
+                VehiclePhoto::getVehicleId,
+                photo -> storage.publicUrl(photo.getObjectKey())
+            ));
     }
 
     private static ApiException notFound(ErrorCode errorCode, String detail) {

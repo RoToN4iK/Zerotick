@@ -11,24 +11,12 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.hasItem;
-import static org.hamcrest.Matchers.not;
-import static org.hamcrest.Matchers.nullValue;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.hamcrest.Matchers.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 class LaneApiIT extends ApiIT {
     private static final Instant TOMORROW = Instant.now().plus(1, ChronoUnit.DAYS).truncatedTo(ChronoUnit.SECONDS);
@@ -100,6 +88,21 @@ class LaneApiIT extends ApiIT {
             .andExpect(jsonPath("$.lots[0].yard.name").value("Brno South"))
             .andExpect(jsonPath("$.lots[1].id").value(first))
             .andExpect(content().string(not(containsString("reservePrice"))));
+    }
+
+    @Test
+    void lotsInLaneShowTheFirstPhoto() throws Exception {
+        long lane = createLane();
+        long withPhotos = listedLot();
+        long withoutPhotos = listedLot();
+        addPhoto(withPhotos, 1);
+        String cover = addPhoto(withPhotos, 0);
+        setLots(lane, withPhotos, withoutPhotos);
+
+        lane(lane)
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.lots[0].cover").value("https://photos.zerotick.test/" + cover))
+            .andExpect(jsonPath("$.lots[1].cover").value(nullValue()));
     }
 
     @Test

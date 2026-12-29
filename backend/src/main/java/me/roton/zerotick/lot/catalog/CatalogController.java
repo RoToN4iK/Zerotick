@@ -21,7 +21,7 @@ public class CatalogController {
 
     @GetMapping("/api/lots")
     PageResponse<LotCard> search(@Valid @ParameterObject LotFilter filter) {
-        return PageResponse.from(catalogService.search(filter).map(LotCard::from));
+        return PageResponse.from(catalogService.search(filter));
     }
 
     @GetMapping("/api/lots/{id}")

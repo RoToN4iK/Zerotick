@@ -7,12 +7,13 @@ import me.roton.zerotick.vehicle.Vehicle;
 import me.roton.zerotick.yard.view.YardResponse;
 
 import java.math.BigDecimal;
+import java.net.URI;
 
 public record LotCard(
     Long id, LotStatus status, BigDecimal price, String make, String model, Integer year,
-    DamageType primaryDamage, Integer odometerKm, YardResponse yard
+    DamageType primaryDamage, Integer odometerKm, YardResponse yard, URI cover
 ) {
-    public static LotCard from(Lot lot) {
+    public static LotCard from(Lot lot, URI cover) {
         Vehicle v = lot.getVehicle();
 
         return new LotCard(
@@ -24,7 +25,8 @@ public record LotCard(
             v.getYear(),
             v.getPrimaryDamage(),
             v.getOdometerKm(),
-            YardResponse.from(v.getYard())
+            YardResponse.from(v.getYard()),
+            cover
         );
     }
 }
