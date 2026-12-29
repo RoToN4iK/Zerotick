@@ -40,6 +40,7 @@ export interface LotCard {
   primaryDamage: DamageType;
   odometerKm: number | null;
   yard: Yard;
+  cover: string | null;
 }
 
 export type TitleType = 'CLEAN' | 'SALVAGE' | 'NON_REPAIRABLE';
@@ -79,6 +80,7 @@ export interface LotDetails {
   currentBid: number | null;
   reserveMet: boolean | null;
   vehicle: Vehicle;
+  photos: string[];
   bids: Bid[];
   laneId: number | null;
   nextBid: number | null;

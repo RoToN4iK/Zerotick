@@ -1,5 +1,9 @@
 <div class="tile">
-  <app-damage-diagram [damage]="lot().primaryDamage"/>
+  @if (lot().cover; as cover) {
+    <img [src]="cover" alt="" loading="lazy"/>
+  } @else {
+    <app-damage-diagram [damage]="lot().primaryDamage"/>
+  }
 </div>
 
 <div class="about">

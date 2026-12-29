@@ -1,0 +1,20 @@
+<img
+  class="photo"
+  [src]="photos()[selected()]"
+  alt="Photo {{ selected() + 1 }} of {{ photos().length }}"
+/>
+
+@if (photos().length > 1) {
+  <div class="thumbs">
+    @for (photo of photos(); track photo) {
+      <button type="button" (click)="selected.set($index)" [attr.aria-pressed]="$index === selected()">
+        <img
+          [src]="photo"
+          alt="Photo {{ $index + 1 }}"
+          loading="lazy"
+        />
+      </button>
+    }
+  </div>
+}
+

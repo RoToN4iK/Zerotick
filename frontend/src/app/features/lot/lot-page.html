@@ -5,9 +5,13 @@
 
   <div class="layout">
     <section class="car">
-      <div class="tile">
-        <app-damage-diagram [damage]="car.primaryDamage"/>
-      </div>
+      @if (lot.value().photos.length > 0) {
+        <app-gallery [photos]="lot.value().photos"/>
+      } @else {
+        <div class="tile">
+          <app-damage-diagram [damage]="car.primaryDamage"/>
+        </div>
+      }
       <dl>
         <dt>Damage</dt>
         <dd>{{ damages[car.primaryDamage] }}</dd>

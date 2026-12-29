@@ -15,6 +15,7 @@ function lot(id: number, status: LotStatus, price: number): LotCard {
     primaryDamage: 'SIDE',
     odometerKm: 171000,
     yard: port,
+    cover: null,
   };
 }
 

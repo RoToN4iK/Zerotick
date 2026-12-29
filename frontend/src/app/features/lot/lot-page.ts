@@ -13,6 +13,7 @@ import { ReserveNote } from './reserve-note/reserve-note';
 import { LaneFeed } from '../../core/live/lane-feed';
 import { Ping } from '../../core/live/ping';
 import { Pay } from './pay/pay';
+import { Gallery } from './gallery/gallery';
 
 @Component({
   imports: [
@@ -25,6 +26,7 @@ import { Pay } from './pay/pay';
     MaxBid,
     RouterLink,
     Pay,
+    Gallery,
   ],
   selector: 'app-lot-page',
   templateUrl: './lot-page.html',

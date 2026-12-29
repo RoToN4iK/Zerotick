@@ -2,7 +2,11 @@
   <section>
     <div class="car">
       <div class="tile">
-        <app-damage-diagram [damage]="car.primaryDamage"/>
+        @if (car.cover; as cover) {
+          <img [src]="cover" alt=""/>
+        } @else {
+          <app-damage-diagram [damage]="car.primaryDamage"/>
+        }
       </div>
       <h2><a [routerLink]="['/lots', car.id]">{{ car.year }} {{ car.make }} {{ car.model }}</a></h2>
       <p>{{ damages[car.primaryDamage] }}, {{ car.odometerKm | number }} km</p>

@@ -1,0 +1,46 @@
+img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+
+.photo {
+  aspect-ratio: 3 / 2;
+  border-radius: calc(var(--radius) - 0.75rem);
+  background: var(--tint);
+}
+
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+button {
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--tint);
+
+  img {
+    aspect-ratio: 3 / 2;
+    opacity: 0.65;
+    transition: opacity 0.15s;
+  }
+
+  &:hover img,
+  &[aria-pressed='true'] img {
+    opacity: 1;
+  }
+
+  &[aria-pressed='true'],
+  &:focus-visible {
+    outline: 3px solid var(--accent);
+  }
+
+  &:focus-visible {
+    outline-offset: 2px;
+  }
+}

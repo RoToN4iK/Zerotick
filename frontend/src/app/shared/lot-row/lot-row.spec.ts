@@ -13,6 +13,7 @@ const golf: LotCard = {
   primaryDamage: 'FRONT_END',
   odometerKm: 84000,
   yard: { id: 1, name: 'Brno South', city: 'Brno', country: 'CZ' },
+  cover: null,
 };
 
 describe('LotRow', () => {
@@ -33,9 +34,19 @@ describe('LotRow', () => {
     expect(row.textContent).toContain('Brno South');
   });
 
-  it('marks the damaged part on the diagram', async () => {
+  it('shows the photo instead of the diagram', async () => {
+    const row = await render({ ...golf, cover: 'https://photos.test/golf.jpeg' });
+    const photo = row.querySelector<HTMLImageElement>('.tile img');
+    expect(photo?.getAttribute('src')).toBe('https://photos.test/golf.jpeg');
+    expect(photo?.getAttribute('alt')).toBe('');
+    expect(photo?.getAttribute('loading')).toBe('lazy');
+    expect(row.querySelector('app-damage-diagram')).toBeNull();
+  });
+
+  it('marks the damaged part on the diagram when there is no photo', async () => {
     const row = await render(golf);
     expect(row.querySelector('app-damage-diagram .damage path')).not.toBeNull();
+    expect(row.querySelector('img')).toBeNull();
   });
 
   it('shows the price and the status', async () => {

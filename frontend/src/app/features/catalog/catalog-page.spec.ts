@@ -18,6 +18,7 @@ function lot(id: number, model: string, price: number): LotCard {
     primaryDamage: 'FRONT_END',
     odometerKm: 84000,
     yard: { id: 1, name: 'Brno South', city: 'Brno', country: 'CZ' },
+    cover: null,
   };
 }
 

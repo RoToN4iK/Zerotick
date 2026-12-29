@@ -19,6 +19,18 @@ section {
   background: var(--tint);
 }
 
+.tile:has(img) {
+  overflow: hidden;
+  padding: 0;
+}
+
+img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
 app-damage-diagram {
   max-width: 24rem;
   margin: 0 auto;

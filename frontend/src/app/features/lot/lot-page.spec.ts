@@ -20,6 +20,7 @@ const golf: LotDetails = {
   startingBid: 1500,
   currentBid: null,
   reserveMet: null,
+  photos: [],
   vehicle: {
     id: 3,
     vin: 'WVWZZZ1JZXW000001',
@@ -127,6 +128,16 @@ describe('LotPage', () => {
       expect(facts).toMatch(/Keys\s*Yes/);
       expect(facts).toMatch(/Runs and drives\s*No/);
       expect(page.querySelector('app-damage-diagram')).not.toBeNull();
+      expect(page.querySelector('app-gallery')).toBeNull();
+    });
+
+    it('shows photos instead of the diagram', async () => {
+      const { page, answer } = await open();
+      await answer({ ...golf, photos: ['https://photos.test/front.jpeg'] });
+      expect(page.querySelector('app-gallery img')?.getAttribute('src')).toBe(
+        'https://photos.test/front.jpeg',
+      );
+      expect(page.querySelector('app-damage-diagram')).toBeNull();
     });
 
     it('hides unknown facts', async () => {

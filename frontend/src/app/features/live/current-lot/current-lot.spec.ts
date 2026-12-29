@@ -20,6 +20,7 @@ function lot(id: number, model: string, status: LotStatus = 'PRE_BIDDING'): LotC
     primaryDamage: 'MECHANICAL',
     odometerKm: 171000,
     yard: port,
+    cover: null,
   };
 }
 
@@ -65,6 +66,15 @@ describe('CurrentLot', () => {
     expect(shown).not.toContain('Kuga');
     expect(shown).not.toContain('Fiesta');
     expect(element.querySelector('app-damage-diagram .damage')).not.toBeNull();
+  });
+
+  it('shows the photo instead of the diagram', async () => {
+    const lots = [{ ...lot(7, 'Focus', 'LIVE'), cover: 'https://photos.test/focus.jpeg' }];
+    const { element } = await render({ ...running, lots });
+    const photo = element.querySelector('.tile img');
+    expect(photo?.getAttribute('src')).toBe('https://photos.test/focus.jpeg');
+    expect(photo?.getAttribute('alt')).toBe('');
+    expect(element.querySelector('app-damage-diagram')).toBeNull();
   });
 
   it('links to the lot', async () => {
