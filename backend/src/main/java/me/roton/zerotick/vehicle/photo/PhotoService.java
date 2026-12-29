@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.net.URI;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -66,8 +67,13 @@ public class PhotoService {
             throw new ApiException(HttpStatus.CONFLICT, ErrorCode.TOO_MANY_PHOTOS, "Too many photos");
         }
 
-
         return photos.save(new VehiclePhoto(vehicleId, key, count));
+    }
+
+    public List<URI> urls(Long vehicleId) {
+        return photos.findByVehicleIdOrderByPosition(vehicleId).stream()
+            .map(photo -> storage.publicUrl(photo.getObjectKey()))
+            .toList();
     }
 
     private static ApiException notFound(ErrorCode errorCode, String detail) {

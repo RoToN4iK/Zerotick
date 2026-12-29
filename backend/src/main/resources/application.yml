@@ -68,6 +68,7 @@ zerotick:
     secret-key: ${R2_SECRET_KEY:none}
     bucket: zerotick-dev
     upload-ttl: 5m
+    public-url: ${R2_PUBLIC_URL:https://photos.invalid}
   vin:
     base-url: https://vpic.nhtsa.dot.gov
 

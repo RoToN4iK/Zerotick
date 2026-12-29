@@ -34,6 +34,10 @@ public class PhotoStorage {
         return URI.create(signed.url().toString());
     }
 
+    public URI publicUrl(String key) {
+        return URI.create(String.format("%s/%s", props.publicUrl(), key));
+    }
+
     public boolean exists(String key) {
         try {
             client.headObject(head -> head.bucket(props.bucket()).key(key));

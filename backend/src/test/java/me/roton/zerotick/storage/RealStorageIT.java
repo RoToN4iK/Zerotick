@@ -25,7 +25,8 @@ class RealStorageIT {
         System.getenv("R2_ACCESS_KEY"),
         System.getenv("R2_SECRET_KEY"),
         "zerotick-dev",
-        Duration.ofMinutes(1)
+        Duration.ofMinutes(1),
+        URI.create(System.getenv().getOrDefault("R2_PUBLIC_URL", "https://photos.invalid"))
     );
     private final S3Presigner presigner = new StorageConfig().presigner(props);
     private final S3Client client = new StorageConfig().client(props);
@@ -48,6 +49,20 @@ class RealStorageIT {
 
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
         assertThat(storage.exists(KEY)).isTrue();
+    }
+
+    @Test
+    @EnabledIfEnvironmentVariable(named = "R2_PUBLIC_URL", matches = "https://.+")
+    void everyoneCanOpenTheUploadedPhoto() throws Exception {
+        byte[] photo = photo();
+        put(storage.uploadUrl(KEY, "image/jpeg", photo.length), "image/jpeg", photo);
+
+        HttpRequest request = HttpRequest.newBuilder(storage.publicUrl(KEY)).timeout(Duration.ofSeconds(20)).build();
+        HttpResponse<byte[]> response = http.send(request, HttpResponse.BodyHandlers.ofByteArray());
+
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.headers().firstValue("Content-Type")).hasValue("image/jpeg");
+        assertThat(response.body()).isEqualTo(photo);
     }
 
     @Test

@@ -11,6 +11,7 @@ public record StorageProperties(
     String accessKey,
     String secretKey,
     String bucket,
-    Duration uploadTtl
+    Duration uploadTtl,
+    URI publicUrl
 ) {
 }

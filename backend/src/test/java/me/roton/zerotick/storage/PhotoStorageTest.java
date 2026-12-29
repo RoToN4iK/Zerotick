@@ -12,7 +12,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class PhotoStorageTest {
     private final StorageProperties props = new StorageProperties(
-        URI.create("https://account.r2.test"), "test-key", "test-secret", "photos", Duration.ofMinutes(5)
+        URI.create("https://account.r2.test"), "test-key", "test-secret", "photos", Duration.ofMinutes(5),
+        URI.create("https://photos.zerotick.test")
     );
     private final S3Presigner presigner = new StorageConfig().presigner(props);
     private final S3Client client = new StorageConfig().client(props);
@@ -45,6 +46,12 @@ class PhotoStorageTest {
         URI url = storage.uploadUrl("vehicles/42/front.jpg", "image/jpeg", 1_000);
 
         assertThat(url.getQuery()).contains("X-Amz-SignedHeaders=content-length;content-type;host");
+    }
+
+    @Test
+    void publicUrlIsShortAndHasNoSignature() {
+        assertThat(storage.publicUrl("vehicles/42/front.jpg"))
+            .isEqualTo(URI.create("https://photos.zerotick.test/vehicles/42/front.jpg"));
     }
 
     @Test

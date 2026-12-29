@@ -231,6 +231,31 @@ class CatalogApiIT extends ApiIT {
     }
 
     @Test
+    void detailsShowPhotosInOrder() throws Exception {
+        long id = lot("Golf", 2019, "FRONT_END", BRNO, "500");
+        long another = lot("Passat", 2020, "BURN", BRNO, "500");
+        String front = addPhoto(id, 0);
+        String back = addPhoto(id, 2);
+        String side = addPhoto(id, 1);
+        addPhoto(another, 0);
+
+        details(id)
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.photos.length()").value(3))
+            .andExpect(jsonPath("$.photos[0]").value("https://photos.zerotick.test/" + front))
+            .andExpect(jsonPath("$.photos[1]").value("https://photos.zerotick.test/" + side))
+            .andExpect(jsonPath("$.photos[2]").value("https://photos.zerotick.test/" + back));
+    }
+
+    @Test
+    void lotWithoutPhotosHasEmptyList() throws Exception {
+        details(lot("Golf", 2019, "FRONT_END", BRNO, "500"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.photos").isArray())
+            .andExpect(jsonPath("$.photos").isEmpty());
+    }
+
+    @Test
     void reservePriceIsNeverShown() throws Exception {
         long id = lot("Golf", 2019, "FRONT_END", BRNO, "500");
         details(id).andExpect(jsonPath("$.reserveMet").value(nullValue()));
@@ -276,6 +301,13 @@ class CatalogApiIT extends ApiIT {
             """.formatted(vehicleId, startingBid));
         mockMvc.perform(as(seller, post("/api/seller/lots/{id}/publish", lotId))).andExpect(status().isOk());
         return lotId;
+    }
+
+    private String addPhoto(long lotId, int position) {
+        long vehicleId = jdbc.queryForObject("select vehicle_id from lots where id = ?", Long.class, lotId);
+        String key = "vehicles/%d/%s.jpeg".formatted(vehicleId, UUID.randomUUID());
+        jdbc.update("insert into vehicle_photos (vehicle_id, object_key, position) values (?, ?, ?)", vehicleId, key, position);
+        return key;
     }
 
     private long createdId(String path, String body) throws Exception {

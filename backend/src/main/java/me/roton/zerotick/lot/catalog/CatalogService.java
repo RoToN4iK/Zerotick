@@ -8,6 +8,7 @@ import me.roton.zerotick.lane.engine.LaneProperties;
 import me.roton.zerotick.lot.Lot;
 import me.roton.zerotick.lot.LotRepository;
 import me.roton.zerotick.lot.LotStatus;
+import me.roton.zerotick.vehicle.photo.PhotoService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
@@ -27,14 +28,16 @@ public class CatalogService {
     private final BidSteps steps;
     private final Clock clock;
     private final LaneProperties props;
+    private final PhotoService photoService;
 
-    public CatalogService(LotRepository lots, BidHistory history, BidderAlias alias, BidSteps steps, Clock clock, LaneProperties props) {
+    public CatalogService(LotRepository lots, BidHistory history, BidderAlias alias, BidSteps steps, Clock clock, LaneProperties props, PhotoService photoService) {
         this.lots = lots;
         this.history = history;
         this.alias = alias;
         this.steps = steps;
         this.clock = clock;
         this.props = props;
+        this.photoService = photoService;
     }
 
     @Transactional(readOnly = true)
@@ -53,10 +56,17 @@ public class CatalogService {
         }
 
         Lot lot = found.get();
-
         String leader = lot.getLeaderId() == null ? null : alias.of(lot.getLeaderId());
 
-        return LotDetails.from(lot, history.of(id), nextBid(lot), leader, roundSeconds(lot), clock.instant());
+        return LotDetails.from(
+            lot,
+            photoService.urls(lot.getVehicle().getId()),
+            history.of(id),
+            nextBid(lot),
+            leader,
+            roundSeconds(lot),
+            clock.instant()
+        );
     }
 
     private Long roundSeconds(Lot lot) {

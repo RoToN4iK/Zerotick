@@ -40,7 +40,8 @@ class StoredPhotoTest {
 
         StorageProperties props = new StorageProperties(
             URI.create("http://localhost:" + server.getAddress().getPort()),
-            "test-key", "test-secret", "photos", Duration.ofMinutes(5)
+            "test-key", "test-secret", "photos", Duration.ofMinutes(5),
+            URI.create("https://photos.zerotick.test")
         );
         presigner = new StorageConfig().presigner(props);
         client = new StorageConfig().client(props);

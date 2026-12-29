@@ -5,6 +5,8 @@ zerotick:
   admin:
     email: admin@zerotick.test
     password: test-only-admin-password
+  storage:
+    public-url: https://photos.zerotick.test
   lane:
     opening-window: 3s
     bid-extension: 1s
