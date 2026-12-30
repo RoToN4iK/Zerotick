@@ -74,6 +74,14 @@
   --on-live: #282a36;
 }
 
+/* Otherwise backgrounds fade while texts change at once, and a label disappears for a moment */
+.changing-theme,
+.changing-theme *,
+.changing-theme *::before,
+.changing-theme *::after {
+  transition: none !important;
+}
+
 .btn-primary,
 .btn-outline-primary {
   --bs-btn-hover-color: var(--on-accent);

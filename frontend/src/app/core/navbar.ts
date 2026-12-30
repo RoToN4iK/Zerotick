@@ -21,7 +21,11 @@ export class Navbar {
 
   constructor() {
     effect(() => {
-      document.documentElement.setAttribute('data-bs-theme', this.theme());
+      const root = document.documentElement;
+      root.classList.add('changing-theme');
+      root.setAttribute('data-bs-theme', this.theme());
+      void root.offsetHeight;
+      root.classList.remove('changing-theme');
       localStorage.setItem('theme', this.theme());
     });
   }

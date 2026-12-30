@@ -54,6 +54,22 @@ describe('Navbar', () => {
     expect(theme()).toBe('light');
   });
 
+  it('changes all the colors at once', async () => {
+    const { click } = await open();
+    const root = document.documentElement;
+    const changing: boolean[] = [];
+    const set = root.setAttribute.bind(root);
+    const spy = vi.spyOn(root, 'setAttribute').mockImplementation((name, value) => {
+      changing.push(root.classList.contains('changing-theme'));
+      set(name, value);
+    });
+    await click();
+    spy.mockRestore();
+    expect(changing).toEqual([true]);
+    expect(theme()).toBe('dark');
+    expect(root.classList).not.toContain('changing-theme');
+  });
+
   it('remembers the choice', async () => {
     const { fixture, click } = await open();
     await click();

@@ -1,0 +1,32 @@
+<dialog
+  #dialog
+  aria-label="Photo on the whole screen"
+  (close)="closed()"
+  (keydown.arrowleft)="previous.emit()"
+  (keydown.arrowright)="next.emit()"
+>
+  @if (opened()) {
+    <img
+      [class.loading]="loading()"
+      [class.zoomed]="scale() > 1"
+      [style.transform]="'scale(' + scale() + ')'"
+      [style.transform-origin]="focus().x + '% ' + focus().y + '%'"
+      [src]="photos()[selected()]"
+      alt="Photo {{ selected() + 1 }} of {{ photos().length }}"
+      draggable="false"
+      (click)="zoom($event)"
+      (pointerdown)="touch($event)"
+      (pointermove)="move($event)"
+    />
+
+    @if (loading()) {
+      <span class="spinner" role="status" aria-label="Loading photo"></span>
+    }
+    @if (photos().length > 1) {
+      <button type="button" class="previous" aria-label="Previous photo" (click)="previous.emit()"></button>
+      <button type="button" class="next" aria-label="Next photo" (click)="next.emit()"></button>
+      <span class="counter">{{ selected() + 1 }}/{{ photos().length }}</span>
+    }
+    <button type="button" class="close" aria-label="Close" (click)="close()"></button>
+  }
+</dialog>

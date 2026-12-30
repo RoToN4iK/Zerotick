@@ -1,6 +1,8 @@
 import { Component, computed, input, signal } from '@angular/core';
+import { PhotoViewer } from './photo-viewer/photo-viewer';
 
 @Component({
+  imports: [PhotoViewer],
   selector: 'app-gallery',
   templateUrl: './gallery.html',
   styleUrl: './gallery.scss',

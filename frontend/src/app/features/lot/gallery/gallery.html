@@ -1,12 +1,14 @@
 <div class="stage">
-  <img
-    class="photo"
-    [class.loading]="loading()"
-    [src]="current()"
-    alt="Photo {{ selected() + 1 }} of {{ photos().length }}"
-    (load)="loaded.set(current())"
-    (error)="loaded.set(current())"
-  />
+  <button type="button" class="open" (click)="viewer.open()">
+    <img
+      class="photo"
+      [class.loading]="loading()"
+      [src]="current()"
+      alt="Photo {{ selected() + 1 }} of {{ photos().length }}"
+      (load)="loaded.set(current())"
+      (error)="loaded.set(current())"
+    />
+  </button>
 
   @if (loading()) {
     <span class="spinner" role="status" aria-label="Loading photo"></span>
@@ -33,3 +35,11 @@
   </div>
 }
 
+<app-photo-viewer
+  #viewer
+  [photos]="photos()"
+  [selected]="selected()"
+  [loading]="loading()"
+  (previous)="previous()"
+  (next)="next()"
+/>
