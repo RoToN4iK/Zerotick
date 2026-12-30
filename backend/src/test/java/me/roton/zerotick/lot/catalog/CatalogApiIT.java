@@ -271,7 +271,8 @@ class CatalogApiIT extends ApiIT {
     void cardsShowWhoLeads() throws Exception {
         long led = lot("Golf", 2019, "FRONT_END", BRNO, "500");
         lot("Passat", 2020, "BURN", BRNO, "500");
-        leadLot(led, quickBuyer(1000));
+        scheduleLane(led);
+        leadLot(led);
         String leader = JsonPath.read(details(led).andReturn().getResponse().getContentAsString(), "$.leader");
 
         assertThat(leader).matches("Bidder #[0-9A-F]{6}");

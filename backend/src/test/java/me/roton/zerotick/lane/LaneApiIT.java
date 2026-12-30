@@ -110,7 +110,7 @@ class LaneApiIT extends ApiIT {
         long lane = createLane();
         long led = listedLot();
         setLots(lane, led, listedLot());
-        leadLot(led, quickBuyer(1000));
+        leadLot(led);
         String leader = JsonPath.read(
             mockMvc.perform(get("/api/lots/{id}", led)).andReturn().getResponse().getContentAsString(), "$.leader");
 

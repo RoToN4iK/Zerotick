@@ -126,8 +126,12 @@ public abstract class ApiIT {
             });
     }
 
-    protected void leadLot(long lotId, long buyerId) {
-        jdbc.update("update lots set leader_id = ?, current_bid = starting_bid where id = ?", buyerId, lotId);
+    protected void leadLot(long lotId) throws Exception {
+        String buyer = accessToken(register(uniqueEmail()));
+        MockHttpServletResponse response = mockMvc.perform(as(buyer, json(post("/api/lots/{id}/max-bids", lotId), """
+            {"maxAmount": 1000}
+            """))).andReturn().getResponse();
+        assertThat(response.getStatus()).as(response.getContentAsString()).isEqualTo(200);
     }
 
     protected long quickBuyer(int deposit) {
