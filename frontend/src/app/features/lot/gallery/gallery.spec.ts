@@ -109,6 +109,27 @@ describe('Gallery', () => {
     expect(spinner()).toBeNull();
   });
 
+  it('turns photos with a finger', async () => {
+    const { fixture, big } = await render(photos);
+    const swipe = async (from: number, to: number) => {
+      for (const [type, x] of [
+        ['pointerdown', from],
+        ['pointerup', to],
+      ] as const) {
+        big()!.dispatchEvent(
+          Object.assign(new MouseEvent(type, { clientX: x, bubbles: true }), {
+            pointerType: 'touch',
+          }),
+        );
+      }
+      await fixture.whenStable();
+    };
+    await swipe(300, 100);
+    expect(big()?.getAttribute('src')).toBe(photos[1]);
+    await swipe(100, 300);
+    expect(big()?.getAttribute('src')).toBe(photos[0]);
+  });
+
   it('has no arrows and counter for a single photo', async () => {
     const { arrow, counter } = await render(photos.slice(0, 1));
     expect(arrow('Next photo')).toBeNull();

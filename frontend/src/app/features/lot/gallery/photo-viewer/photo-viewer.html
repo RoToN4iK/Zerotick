@@ -7,6 +7,9 @@
 >
   @if (opened()) {
     <img
+      appSwipe
+      (swipeLeft)="turn(next)"
+      (swipeRight)="turn(previous)"
       [class.loading]="loading()"
       [class.zoomed]="scale() > 1"
       [style.transform]="'scale(' + scale() + ')'"

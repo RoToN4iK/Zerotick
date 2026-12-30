@@ -1,4 +1,4 @@
-<div class="stage">
+<div class="stage" appSwipe (swipeLeft)="next()" (swipeRight)="previous()">
   <button type="button" class="open" (click)="viewer.open()">
     <img
       class="photo"

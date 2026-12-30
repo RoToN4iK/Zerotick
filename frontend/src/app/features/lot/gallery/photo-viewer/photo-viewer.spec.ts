@@ -101,6 +101,18 @@ describe('PhotoViewer', () => {
     expect(element.querySelector('img.photo')?.getAttribute('src')).toBe(photos[2]);
   });
 
+  it('turns photos with a finger until zoomed', async () => {
+    const { photo, pointer } = await open();
+    await pointer('pointerdown', 800, 250, 'touch');
+    await pointer('pointerup', 300, 250, 'touch');
+    expect(photo()?.getAttribute('src')).toBe(photos[1]);
+
+    await pointer('click', 500, 250, 'touch');
+    await pointer('pointerdown', 800, 250, 'touch');
+    await pointer('pointerup', 300, 250, 'touch');
+    expect(photo()?.getAttribute('src')).toBe(photos[1]);
+  });
+
   it('forgets the zoom after closing', async () => {
     const { element, pointer, press, look } = await open();
     await pointer('click', 250, 400);

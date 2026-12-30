@@ -1,8 +1,10 @@
-import { Component, ElementRef, input, linkedSignal, output, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, input, linkedSignal, output, OutputEmitterRef, signal, viewChild } from '@angular/core';
+import { Swipe } from '../../../../shared/swipe';
 
 const SCALE = 2.5;
 
 @Component({
+  imports: [Swipe],
   selector: 'app-photo-viewer',
   templateUrl: './photo-viewer.html',
   styleUrl: './photo-viewer.scss',
@@ -50,6 +52,12 @@ export class PhotoViewer {
       this.lookAt(event);
     } else {
       this.drag(event);
+    }
+  }
+
+  protected turn(photo: OutputEmitterRef<void>) {
+    if (this.scale() === 1) {
+      photo.emit();
     }
   }
 
