@@ -14,5 +14,5 @@
 
 <div class="deal">
   <strong>{{ lot().price | money }}</strong>
-  <span [class.live]="lot().status === 'LIVE'">{{ status() }}</span>
+  <span [class.live]="lot().status === 'LIVE'" [class.unpaid]="unpaid()">{{ status() }}</span>
 </div>

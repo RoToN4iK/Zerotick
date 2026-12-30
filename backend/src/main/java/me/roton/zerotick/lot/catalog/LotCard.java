@@ -11,9 +11,9 @@ import java.net.URI;
 
 public record LotCard(
     Long id, LotStatus status, BigDecimal price, String make, String model, Integer year,
-    DamageType primaryDamage, Integer odometerKm, YardResponse yard, URI cover
+    DamageType primaryDamage, Integer odometerKm, YardResponse yard, URI cover, String leader
 ) {
-    public static LotCard from(Lot lot, URI cover) {
+    public static LotCard from(Lot lot, URI cover, String leader) {
         Vehicle v = lot.getVehicle();
 
         return new LotCard(
@@ -26,7 +26,8 @@ public record LotCard(
             v.getPrimaryDamage(),
             v.getOdometerKm(),
             YardResponse.from(v.getYard()),
-            cover
+            cover,
+            leader
         );
     }
 }

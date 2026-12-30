@@ -72,6 +72,6 @@ public class LaneBroadcaster {
     }
 
     private String leader(LiveLot lot) {
-        return lot.leaderId() == null ? null : alias.of(lot.leaderId());
+        return alias.ofNullable(lot.leaderId());
     }
 }

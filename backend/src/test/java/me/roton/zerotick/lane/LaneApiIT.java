@@ -106,6 +106,21 @@ class LaneApiIT extends ApiIT {
     }
 
     @Test
+    void lotsInLaneShowWhoLeads() throws Exception {
+        long lane = createLane();
+        long led = listedLot();
+        setLots(lane, led, listedLot());
+        leadLot(led, quickBuyer(1000));
+        String leader = JsonPath.read(
+            mockMvc.perform(get("/api/lots/{id}", led)).andReturn().getResponse().getContentAsString(), "$.leader");
+
+        lane(lane)
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.lots[0].leader").value(leader))
+            .andExpect(jsonPath("$.lots[1].leader").value(nullValue()));
+    }
+
+    @Test
     void lotsCanBeReordered() throws Exception {
         long lane = createLane();
         long a = listedLot();

@@ -126,6 +126,10 @@ public abstract class ApiIT {
             });
     }
 
+    protected void leadLot(long lotId, long buyerId) {
+        jdbc.update("update lots set leader_id = ?, current_bid = starting_bid where id = ?", buyerId, lotId);
+    }
+
     protected long quickBuyer(int deposit) {
         Long id = jdbc.queryForObject("""
             insert into users (email, password_hash, display_name, role) values (?, 'none', 'Quick', 'BUYER') returning id

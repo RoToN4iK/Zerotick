@@ -4,7 +4,7 @@ import { applyMessage } from './apply-message';
 
 const port = { id: 1, name: 'Bratislava Port', city: 'Bratislava', country: 'SK' };
 
-function lot(id: number, status: LotStatus, price: number): LotCard {
+function lot(id: number, status: LotStatus, price: number, leader: string | null = null): LotCard {
   return {
     id,
     status,
@@ -16,6 +16,7 @@ function lot(id: number, status: LotStatus, price: number): LotCard {
     odometerKm: 171000,
     yard: port,
     cover: null,
+    leader,
   };
 }
 
@@ -59,7 +60,7 @@ describe('applyMessage', () => {
       leader: 'Bidder #7242A0',
       closesAt: '2026-12-28T17:05:25Z',
       serverTime: '2026-12-28T17:05:15Z',
-      lots: [lot(16, 'LIVE', 1050), lot(7, 'PRE_BIDDING', 700)],
+      lots: [lot(16, 'LIVE', 1050, 'Bidder #7242A0'), lot(7, 'PRE_BIDDING', 700)],
       bids: [{ amount: 1050, bidder: 'Bidder #7242A0', createdAt: '2026-12-28T17:05:15Z' }],
     });
   });
@@ -149,7 +150,10 @@ describe('applyMessage', () => {
     expect(closed.nextBid).toBeNull();
     expect(closed.leader).toBe('Bidder #BDA84F');
     expect(closed.closesAt).toBeNull();
-    expect(closed.lots).toEqual([lot(16, 'SOLD', 1000), lot(7, 'PRE_BIDDING', 700)]);
+    expect(closed.lots).toEqual([
+      lot(16, 'SOLD', 1000, 'Bidder #BDA84F'),
+      lot(7, 'PRE_BIDDING', 700),
+    ]);
   });
 
   it('keeps the lot when the lane is paused', () => {

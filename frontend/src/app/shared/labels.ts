@@ -28,6 +28,12 @@ export const STATUS_LABELS: Record<LotStatus, string> = {
   CANCELED: 'Canceled',
 };
 
+export const MY_LABELS: Partial<Record<LotStatus, string>> = {
+  ON_APPROVAL: 'Your bid, waiting for the seller',
+  SOLD: 'You won, pay now',
+  PAID: 'Yours, paid',
+};
+
 export const TITLE_LABELS: Record<TitleType, string> = {
   CLEAN: 'Clean',
   SALVAGE: 'Salvage',

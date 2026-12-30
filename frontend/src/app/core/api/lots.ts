@@ -41,6 +41,7 @@ export interface LotCard {
   odometerKm: number | null;
   yard: Yard;
   cover: string | null;
+  leader: string | null;
 }
 
 export type TitleType = 'CLEAN' | 'SALVAGE' | 'NON_REPAIRABLE';

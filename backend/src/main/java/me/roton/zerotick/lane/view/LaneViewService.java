@@ -87,7 +87,7 @@ public class LaneViewService {
             lastChance = lot.isLastChance();
             roundSeconds = props.round(lot.getLeaderId() != null, lastChance).toSeconds();
             nextBid = steps.minimumNext(lot.getStartingBid(), lot.getCurrentBid());
-            leader = lot.getLeaderId() == null ? null : alias.of(lot.getLeaderId());
+            leader = alias.ofNullable(lot.getLeaderId());
             leading = viewerId == null ? null : viewerId.equals(lot.getLeaderId());
             bids = history.of(lot.getId());
         }
@@ -95,7 +95,7 @@ public class LaneViewService {
         return new LaneDetails(
             lane.getId(), lane.getName(), lane.getStatus(), lane.getStartsAt(), YardResponse.from(lane.getYard()),
             lane.getCurrentLotId(), closesAt, lastChance, roundSeconds, nextBid, leader, leading,
-            clock.instant(), queue.stream().map(lot -> LotCard.from(lot, covers.get(lot.getVehicle().getId()))).toList(), bids
+            clock.instant(), queue.stream().map(lot -> LotCard.from(lot, covers.get(lot.getVehicle().getId()), alias.ofNullable(lot.getLeaderId()))).toList(), bids
         );
     }
 }

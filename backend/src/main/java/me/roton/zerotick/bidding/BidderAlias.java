@@ -16,6 +16,10 @@ public class BidderAlias {
         this.key = key;
     }
 
+    public String ofNullable(Long userId) {
+        return userId == null ? null : of(userId);
+    }
+
     public String of(long userId) {
         try {
             Mac mac = Mac.getInstance("HmacSHA256");

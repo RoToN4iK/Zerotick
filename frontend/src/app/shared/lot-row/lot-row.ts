@@ -1,8 +1,9 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { LotCard } from '../../core/api/lots';
+import { Auth } from '../../core/auth/auth';
 import { DamageDiagram } from '../damage-diagram';
-import { DAMAGE_LABELS, STATUS_LABELS } from '../labels';
+import { DAMAGE_LABELS, MY_LABELS, STATUS_LABELS } from '../labels';
 import { MoneyPipe } from '../money';
 import { RouterLink } from '@angular/router';
 
@@ -13,8 +14,16 @@ import { RouterLink } from '@angular/router';
   styleUrl: './lot-row.scss',
 })
 export class LotRow {
+  private readonly auth = inject(Auth);
+
   readonly lot = input.required<LotCard>();
 
   protected readonly damage = computed(() => DAMAGE_LABELS[this.lot().primaryDamage]);
-  protected readonly status = computed(() => STATUS_LABELS[this.lot().status]);
+  private readonly mine = computed(
+    () => this.auth.user.hasValue() && this.auth.user.value().alias === this.lot().leader,
+  );
+  protected readonly status = computed(
+    () => (this.mine() && MY_LABELS[this.lot().status]) || STATUS_LABELS[this.lot().status],
+  );
+  protected readonly unpaid = computed(() => this.mine() && this.lot().status === 'SOLD');
 }

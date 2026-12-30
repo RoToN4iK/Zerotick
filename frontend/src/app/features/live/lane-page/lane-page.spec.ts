@@ -24,6 +24,7 @@ function lot(id: number, model: string, status: LotStatus = 'PRE_BIDDING'): LotC
     odometerKm: 171000,
     yard: port,
     cover: null,
+    leader: null,
   };
 }
 

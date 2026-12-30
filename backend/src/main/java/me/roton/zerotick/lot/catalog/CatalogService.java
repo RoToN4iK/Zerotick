@@ -50,7 +50,7 @@ public class CatalogService {
         List<Long> vehicleIds = found.stream().map(lot -> lot.getVehicle().getId()).toList();
         Map<Long, URI> covers = photoService.covers(vehicleIds);
 
-        return found.map(lot -> LotCard.from(lot, covers.get(lot.getVehicle().getId())));
+        return found.map(lot -> LotCard.from(lot, covers.get(lot.getVehicle().getId()), alias.ofNullable(lot.getLeaderId())));
     }
 
     @Transactional(readOnly = true)
@@ -62,7 +62,7 @@ public class CatalogService {
         }
 
         Lot lot = found.get();
-        String leader = lot.getLeaderId() == null ? null : alias.of(lot.getLeaderId());
+        String leader = alias.ofNullable(lot.getLeaderId());
 
         return LotDetails.from(
             lot,

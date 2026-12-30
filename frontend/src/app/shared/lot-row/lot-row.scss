@@ -88,11 +88,17 @@ strong {
   padding: 0 1rem;
 }
 
-.deal .live {
+.deal .live,
+.deal .unpaid {
   border-radius: 1rem;
   background: var(--live);
   color: var(--on-live);
   font-weight: 600;
+}
+
+.deal .unpaid {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 @media (max-width: 991.98px) {
@@ -115,7 +121,7 @@ strong {
     justify-items: start;
   }
 
-  .deal span:not(.live) {
+  .deal span:not(.live, .unpaid) {
     padding: 0;
   }
 }

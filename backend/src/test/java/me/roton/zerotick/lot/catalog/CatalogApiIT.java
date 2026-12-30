@@ -268,6 +268,20 @@ class CatalogApiIT extends ApiIT {
     }
 
     @Test
+    void cardsShowWhoLeads() throws Exception {
+        long led = lot("Golf", 2019, "FRONT_END", BRNO, "500");
+        lot("Passat", 2020, "BURN", BRNO, "500");
+        leadLot(led, quickBuyer(1000));
+        String leader = JsonPath.read(details(led).andReturn().getResponse().getContentAsString(), "$.leader");
+
+        assertThat(leader).matches("Bidder #[0-9A-F]{6}");
+        mockMvc.perform(get("/api/lots?make=" + make))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.items[0].leader").value(nullValue()))
+            .andExpect(jsonPath("$.items[1].leader").value(leader));
+    }
+
+    @Test
     void lotWithoutPhotosHasEmptyList() throws Exception {
         details(lot("Golf", 2019, "FRONT_END", BRNO, "500"))
             .andExpect(status().isOk())

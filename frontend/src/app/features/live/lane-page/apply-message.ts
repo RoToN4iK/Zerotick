@@ -56,7 +56,12 @@ export function applyMessage(lane: LaneDetails, message: LaneMessage): LaneDetai
 function updateLot(lots: LotCard[], message: LotLiveMessage | LotClosedMessage): LotCard[] {
   return lots.map((lot) =>
     lot.id === message.lotId
-      ? { ...lot, status: message.lotStatus, price: message.amount ?? lot.price }
+      ? {
+          ...lot,
+          status: message.lotStatus,
+          price: message.amount ?? lot.price,
+          leader: message.leader ?? null,
+        }
       : lot,
   );
 }
