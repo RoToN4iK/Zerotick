@@ -36,6 +36,7 @@ circle {
 .left {
   stroke: currentColor;
   stroke-linecap: round;
+  transition: stroke-dasharray 0.1s linear;
 }
 
 .full {
@@ -56,7 +57,7 @@ circle {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .full {
+  .left {
     transition: none;
   }
 }

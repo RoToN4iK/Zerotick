@@ -23,7 +23,12 @@ describe('Gallery', () => {
       await fixture.whenStable();
     };
     const counter = () => element.querySelector('.counter')?.textContent.trim();
-    return { fixture, big, thumbs, pressed, click, arrow, go, counter };
+    const spinner = () => element.querySelector('[role="status"]');
+    const finish = async (event: 'load' | 'error') => {
+      big()!.dispatchEvent(new Event(event));
+      await fixture.whenStable();
+    };
+    return { fixture, big, thumbs, pressed, click, arrow, go, counter, spinner, finish };
   }
 
   it('starts with the first photo', async () => {
@@ -82,6 +87,26 @@ describe('Gallery', () => {
     expect(counter()).toBe('3/3');
     await go('Previous photo');
     expect(big()?.getAttribute('src')).toBe(photos[1]);
+  });
+
+  it('shows that the big photo is loading', async () => {
+    const { big, spinner, finish, click } = await render(photos);
+    expect(spinner()?.getAttribute('aria-label')).toBe('Loading photo');
+    await finish('load');
+    expect(spinner()).toBeNull();
+    expect(big()?.classList).not.toContain('loading');
+
+    await click(2);
+    expect(spinner()).not.toBeNull();
+    expect(big()?.classList).toContain('loading');
+    await finish('load');
+    expect(spinner()).toBeNull();
+  });
+
+  it('does not load forever when the photo is broken', async () => {
+    const { spinner, finish } = await render(photos);
+    await finish('error');
+    expect(spinner()).toBeNull();
   });
 
   it('has no arrows and counter for a single photo', async () => {

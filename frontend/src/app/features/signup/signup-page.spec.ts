@@ -89,6 +89,19 @@ describe('SignupPage', () => {
     expect(field('password')!.autocomplete).toBe('new-password');
   });
 
+  it.each([
+    ['Ivan', true],
+    ['Štefan Kováč', true],
+    ["Anne-Marie O'Neil", true],
+    ['RoToN4iK', true],
+    ['Іван', false],
+    ['Ivаn', false],
+  ])('checks that %s is written in Latin letters: %s', async (name, valid) => {
+    const { field } = await open();
+    field('text')!.value = name;
+    expect(field('text')!.validity.patternMismatch).toBe(!valid);
+  });
+
   it.each(['/login', '/signup'])('has both tabs on %s', async (url) => {
     const { harness } = await open();
     await harness.navigateByUrl(url);

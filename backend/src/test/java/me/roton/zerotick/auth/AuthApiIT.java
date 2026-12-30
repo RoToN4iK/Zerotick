@@ -12,6 +12,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -19,9 +20,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
@@ -159,6 +158,18 @@ class AuthApiIT {
     @Test
     void metaStaysPublic() throws Exception {
         mockMvc.perform(get("/api/meta")).andExpect(status().isOk());
+    }
+
+    @Test
+    void nameIsWrittenInLatinLetters() throws Exception {
+        for (String name : List.of("Іван", "Ivаn", "Юля K", "山田", "Ivan 😀")) {
+            register(uniqueEmail(), PASSWORD, name)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.displayName").exists());
+        }
+        for (String name : List.of("Štefan Kováč", "Anne-Marie O'Neil", "Jan ml.", "RoToN4iK")) {
+            register(uniqueEmail(), PASSWORD, name).andExpect(status().isCreated());
+        }
     }
 
     private ResultActions register(String email, String password, String displayName) throws Exception {

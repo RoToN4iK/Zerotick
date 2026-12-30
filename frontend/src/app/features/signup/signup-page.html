@@ -5,8 +5,18 @@
   </div>
 
   <label>
-    Name
-    <input class="form-control" type="text" autocomplete="name" minlength="2" maxlength="40" required #displayName/>
+    Name, in Latin letters
+    <input
+      class="form-control"
+      type="text"
+      autocomplete="name"
+      minlength="2"
+      maxlength="40"
+      pattern="[\p{Script=Latin}0-9 .'’\-]+"
+      title="Latin letters only, for example Ivan"
+      required
+      #displayName
+    />
   </label>
 
   <label>

@@ -1,9 +1,16 @@
 <div class="stage">
   <img
     class="photo"
-    [src]="photos()[selected()]"
+    [class.loading]="loading()"
+    [src]="current()"
     alt="Photo {{ selected() + 1 }} of {{ photos().length }}"
+    (load)="loaded.set(current())"
+    (error)="loaded.set(current())"
   />
+
+  @if (loading()) {
+    <span class="spinner" role="status" aria-label="Loading photo"></span>
+  }
 
   @if (photos().length > 1) {
     <button type="button" class="previous" aria-label="Previous photo" (click)="previous()"></button>
