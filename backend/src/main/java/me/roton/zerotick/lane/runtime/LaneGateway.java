@@ -2,6 +2,7 @@ package me.roton.zerotick.lane.runtime;
 
 import me.roton.zerotick.common.error.ApiException;
 import me.roton.zerotick.common.error.ErrorCode;
+import me.roton.zerotick.common.metrics.Measured;
 import me.roton.zerotick.lane.LaneRepository;
 import me.roton.zerotick.lane.engine.BidResult;
 import me.roton.zerotick.lane.engine.LaneCommand;
@@ -29,6 +30,7 @@ public class LaneGateway {
         this.props = props;
     }
 
+    @Measured("zerotick.bids")
     public BidResult placeBid(long laneId, long lotId, long bidderId, BigDecimal amount) {
         LaneEngine engine = live(laneId);
 

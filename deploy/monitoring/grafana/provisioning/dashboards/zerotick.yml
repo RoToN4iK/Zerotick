@@ -1,0 +1,6 @@
+apiVersion: 1
+
+providers:
+  - name: Zerotick
+    options:
+      path: /var/lib/grafana/dashboards

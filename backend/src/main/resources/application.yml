@@ -21,6 +21,12 @@ server:
         strategy: web-server
 
 management:
+  metrics:
+    distribution:
+      percentiles-histogram:
+        zerotick.bids: true
+      maximum-expected-value:
+        zerotick.bids: 3s
   endpoints:
     web:
       exposure:
