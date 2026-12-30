@@ -28,6 +28,12 @@ class BidMetricsIT extends ApiIT {
         assertThat(refused()).isEqualTo(before + 1);
     }
 
+    @Test
+    void lanesAreMeasured() {
+        assertThat(metrics.find("zerotick.lanes.live").gauge()).isNotNull();
+        assertThat(metrics.find("zerotick.lanes.queue").gauge()).isNotNull();
+    }
+
     private long refused() {
         Timer timer = metrics.find("zerotick.bids").tag("result", "LOT_NOT_LIVE").timer();
         return timer == null ? 0 : timer.count();

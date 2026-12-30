@@ -478,8 +478,8 @@
             "mode": "fixed",
             "fixedColor": "text"
           },
-          "decimals": 0,
-          "noValue": "0"
+          "noValue": "0",
+          "decimals": 0
         },
         "overrides": []
       },
@@ -533,8 +533,8 @@
             "mode": "fixed",
             "fixedColor": "text"
           },
-          "decimals": 0,
-          "noValue": "0"
+          "noValue": "0",
+          "decimals": 0
         },
         "overrides": []
       },
@@ -588,8 +588,8 @@
             "mode": "fixed",
             "fixedColor": "text"
           },
-          "decimals": 0,
-          "noValue": "0"
+          "noValue": "0",
+          "decimals": 0
         },
         "overrides": []
       },
@@ -643,8 +643,8 @@
             "mode": "fixed",
             "fixedColor": "text"
           },
-          "decimals": 0,
-          "noValue": "0"
+          "noValue": "0",
+          "decimals": 0
         },
         "overrides": []
       },

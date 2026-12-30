@@ -1,6 +1,7 @@
 package me.roton.zerotick.lane.socket;
 
 import com.jayway.jsonpath.JsonPath;
+import io.micrometer.core.instrument.MeterRegistry;
 import me.roton.zerotick.ApiIT;
 import me.roton.zerotick.lane.engine.LaneEvent;
 import org.junit.jupiter.api.AfterEach;
@@ -47,6 +48,8 @@ class LaneSocketIT extends ApiIT {
     private int port;
     @Autowired
     private ApplicationEventPublisher publisher;
+    @Autowired
+    private MeterRegistry metrics;
 
     private final WebSocketStompClient client = new WebSocketStompClient(new StandardWebSocketClient());
     private final BlockingQueue<String> messages = new LinkedBlockingQueue<>();
@@ -63,6 +66,21 @@ class LaneSocketIT extends ApiIT {
     @AfterEach
     void stopClient() {
         client.stop();
+    }
+
+    @Test
+    void viewersAreCounted() throws Exception {
+        double before = viewers();
+        StompSession first = connect(null);
+        connect("Bearer " + anna);
+        await().untilAsserted(() -> assertThat(viewers()).isEqualTo(before + 2));
+
+        first.disconnect();
+        await().untilAsserted(() -> assertThat(viewers()).isEqualTo(before + 1));
+    }
+
+    private double viewers() {
+        return metrics.get("zerotick.viewers").gauge().value();
     }
 
     @Test

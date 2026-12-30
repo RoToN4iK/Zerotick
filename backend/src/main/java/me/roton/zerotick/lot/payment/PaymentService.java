@@ -8,6 +8,7 @@ import me.roton.zerotick.lot.LotStatus;
 import me.roton.zerotick.lot.catalog.CatalogService;
 import me.roton.zerotick.lot.catalog.LotDetails;
 import me.roton.zerotick.wallet.WalletService;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,11 +20,13 @@ public class PaymentService {
     private final LotRepository lots;
     private final WalletService walletService;
     private final CatalogService catalogService;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public PaymentService(LotRepository lots, WalletService walletService, CatalogService catalogService) {
+    public PaymentService(LotRepository lots, WalletService walletService, CatalogService catalogService, ApplicationEventPublisher eventPublisher) {
         this.lots = lots;
         this.walletService = walletService;
         this.catalogService = catalogService;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -36,6 +39,7 @@ public class PaymentService {
 
         lot.get().moveTo(LotStatus.PAID);
         walletService.capture(buyerId, lotId, lot.get().getCurrentBid());
+        eventPublisher.publishEvent(new LotPaid(lot.get().getVehicle().getPrimaryDamage(), lot.get().getCurrentBid()));
 
         return catalogService.get(lotId);
     }

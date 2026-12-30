@@ -54,6 +54,10 @@ public class LaneEngine implements Runnable {
         queue.add(command);
     }
 
+    public int queued() {
+        return queue.size();
+    }
+
     LaneCommand poll() {
         return queue.poll();
     }

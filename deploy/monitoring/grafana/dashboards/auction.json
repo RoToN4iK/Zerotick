@@ -372,75 +372,6 @@
     },
     {
       "id": 5,
-      "title": "Half of bids",
-      "type": "gauge",
-      "description": "",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 1,
-        "w": 3,
-        "h": 4
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "histogram_quantile(0.5, sum by (le) (rate(zerotick_bids_seconds_bucket{result=\"SUCCESS\"}[5m])))",
-          "legendFormat": "Half of bids",
-          "instant": true,
-          "range": false
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "custom": {},
-          "color": {
-            "mode": "thresholds"
-          },
-          "min": 0,
-          "max": 0.2,
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 0.1
-              },
-              {
-                "color": "red",
-                "value": 0.15
-              }
-            ]
-          },
-          "decimals": 0,
-          "noValue": "0"
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ]
-        },
-        "showThresholdMarkers": true,
-        "showThresholdLabels": false
-      }
-    },
-    {
-      "id": 6,
       "title": "95% of bids",
       "type": "gauge",
       "description": "",
@@ -449,7 +380,7 @@
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 15,
+        "x": 12,
         "y": 1,
         "w": 3,
         "h": 4
@@ -509,8 +440,77 @@
       }
     },
     {
+      "id": 6,
+      "title": "Queue",
+      "type": "gauge",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 15,
+        "y": 1,
+        "w": 3,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "zerotick_lanes_queue",
+          "legendFormat": "Queue",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {},
+          "color": {
+            "mode": "thresholds"
+          },
+          "min": 0,
+          "max": 50,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 20
+              },
+              {
+                "color": "red",
+                "value": 35
+              }
+            ]
+          },
+          "decimals": 0,
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "showThresholdMarkers": true,
+        "showThresholdLabels": false
+      }
+    },
+    {
       "id": 7,
-      "title": "Accepted",
+      "title": "Sold",
       "type": "stat",
       "description": "",
       "datasource": {
@@ -530,21 +530,20 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(zerotick_bids_seconds_count{result=\"SUCCESS\"})",
-          "legendFormat": "Accepted",
+          "expr": "sum(zerotick_sales_sum) or vector(0)",
+          "legendFormat": "Sold",
           "instant": true,
           "range": false
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "none",
+          "unit": "currencyEUR",
           "custom": {},
           "color": {
             "mode": "fixed",
             "fixedColor": "text"
           },
-          "decimals": 0,
           "noValue": "0"
         },
         "overrides": []
@@ -565,7 +564,7 @@
     },
     {
       "id": 8,
-      "title": "Refused",
+      "title": "Cars sold",
       "type": "stat",
       "description": "",
       "datasource": {
@@ -585,8 +584,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(zerotick_bids_seconds_count{result!=\"SUCCESS\"}) or vector(0)",
-          "legendFormat": "Refused",
+          "expr": "sum(zerotick_sales_count) or vector(0)",
+          "legendFormat": "Cars sold",
           "instant": true,
           "range": false
         }
@@ -599,8 +598,8 @@
             "mode": "fixed",
             "fixedColor": "text"
           },
-          "decimals": 0,
-          "noValue": "0"
+          "noValue": "0",
+          "decimals": 0
         },
         "overrides": []
       },
@@ -620,7 +619,7 @@
     },
     {
       "id": 9,
-      "title": "Slowest",
+      "title": "Live lanes",
       "type": "stat",
       "description": "",
       "datasource": {
@@ -640,22 +639,22 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(zerotick_bids_seconds_max)",
-          "legendFormat": "Slowest",
+          "expr": "zerotick_lanes_live",
+          "legendFormat": "Live lanes",
           "instant": true,
           "range": false
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "s",
+          "unit": "none",
           "custom": {},
           "color": {
             "mode": "fixed",
             "fixedColor": "text"
           },
-          "decimals": 0,
-          "noValue": "0"
+          "noValue": "0",
+          "decimals": 0
         },
         "overrides": []
       },
@@ -675,7 +674,7 @@
     },
     {
       "id": 10,
-      "title": "No answer",
+      "title": "Viewers",
       "type": "stat",
       "description": "",
       "datasource": {
@@ -695,8 +694,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(zerotick_bids_seconds_count{result=\"RESULT_UNKNOWN\"}) or vector(0)",
-          "legendFormat": "No answer",
+          "expr": "zerotick_viewers",
+          "legendFormat": "Viewers",
           "instant": true,
           "range": false
         }
@@ -709,8 +708,8 @@
             "mode": "fixed",
             "fixedColor": "text"
           },
-          "decimals": 0,
-          "noValue": "0"
+          "noValue": "0",
+          "decimals": 0
         },
         "overrides": []
       },
@@ -938,7 +937,7 @@
       "id": 13,
       "title": "How fast a lane answers",
       "type": "timeseries",
-      "description": "From the moment a bid comes to the answer of the lane",
+      "description": "From the moment a bid comes to the answer of the lane. Hidden while there are too few bids to judge",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -956,7 +955,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.5, sum by (le) (rate(zerotick_bids_seconds_bucket{result=\"SUCCESS\"}[1m])))",
+          "expr": "histogram_quantile(0.5, sum by (le) (rate(zerotick_bids_seconds_bucket{result=\"SUCCESS\"}[$__rate_interval]))) and on() sum(increase(zerotick_bids_seconds_count{result=\"SUCCESS\"}[$__rate_interval])) > 20",
           "legendFormat": "half of bids",
           "instant": false,
           "range": true
@@ -967,7 +966,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(zerotick_bids_seconds_bucket{result=\"SUCCESS\"}[1m])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(zerotick_bids_seconds_bucket{result=\"SUCCESS\"}[$__rate_interval]))) and on() sum(increase(zerotick_bids_seconds_count{result=\"SUCCESS\"}[$__rate_interval])) > 20",
           "legendFormat": "95% of bids",
           "instant": false,
           "range": true
@@ -978,7 +977,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.99, sum by (le) (rate(zerotick_bids_seconds_bucket{result=\"SUCCESS\"}[1m])))",
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(zerotick_bids_seconds_bucket{result=\"SUCCESS\"}[$__rate_interval]))) and on() sum(increase(zerotick_bids_seconds_count{result=\"SUCCESS\"}[$__rate_interval])) > 20",
           "legendFormat": "99% of bids",
           "instant": false,
           "range": true
@@ -1304,6 +1303,442 @@
                   "mode": "fixed",
                   "fixedColor": "purple"
                 }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 16,
+      "title": "Money and people",
+      "type": "row",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 17,
+      "title": "Sold cars, by damage",
+      "type": "timeseries",
+      "description": "Paid cars since the start of the backend",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (damage) (zerotick_sales_sum)",
+          "legendFormat": "{{damage}}",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyEUR",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 40,
+            "showPoints": "never",
+            "spanNulls": 60000,
+            "stacking": {
+              "mode": "normal"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FRONT_END"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Front end"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "REAR_END"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Rear end"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SIDE"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Side"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "MECHANICAL"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Mechanical"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ROLLOVER"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Rollover"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ALL_OVER"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "All over"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "HAIL"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Hail"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "super-light-blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "WATER_FLOOD"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Flood"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "dark-blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "BURN"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Burn"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "dark-red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "VANDALISM"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Vandalism"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "dark-purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "UNDERCARRIAGE"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Undercarriage"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "dark-green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "MINOR_DENTS"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Minor dents"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "light-yellow"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 18,
+      "title": "People and lanes",
+      "type": "timeseries",
+      "description": "A queue that only grows means that lanes are too slow",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 23,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "zerotick_viewers",
+          "legendFormat": "viewers",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "zerotick_lanes_live",
+          "legendFormat": "live lanes",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max_over_time(zerotick_lanes_queue[$__interval])",
+          "legendFormat": "bids in the queue",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": 60000
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "viewers"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "live lanes"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bids in the queue"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "bars"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 80
               }
             ]
           }

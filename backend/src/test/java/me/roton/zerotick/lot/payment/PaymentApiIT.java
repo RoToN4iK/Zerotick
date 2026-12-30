@@ -1,14 +1,19 @@
 package me.roton.zerotick.lot.payment;
 
+import io.micrometer.core.instrument.DistributionSummary;
+import io.micrometer.core.instrument.MeterRegistry;
 import me.roton.zerotick.ApiIT;
 import me.roton.zerotick.lane.engine.store.LiveLot;
 import me.roton.zerotick.lane.engine.store.LiveLotStore;
+import me.roton.zerotick.vehicle.DamageType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -26,6 +31,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class PaymentApiIT extends ApiIT {
     @Autowired
     private LiveLotStore store;
+    @Autowired
+    private MeterRegistry metrics;
+    @Autowired
+    private ApplicationEventPublisher publisher;
+    @Autowired
+    private TransactionTemplate transaction;
 
     private String seller;
     private String anna;
@@ -42,6 +53,38 @@ class PaymentApiIT extends ApiIT {
     @AfterEach
     void walletsMatchLots() {
         assertWalletsConsistent();
+    }
+
+    @Test
+    void paidCarsAreCountedInEuros() throws Exception {
+        long cars = sales().count();
+        double euros = sales().totalAmount();
+        long lot = closedLot("2500");
+
+        pay(anna, lot).andExpect(status().isOk());
+        pay(anna, lot).andExpect(status().isConflict());
+
+        assertThat(sales().count()).isEqualTo(cars + 1);
+        assertThat(sales().totalAmount()).isEqualTo(euros + 2500);
+    }
+
+    @Test
+    void canceledPaymentIsNotCounted() {
+        long cars = sales().count();
+        LotPaid paid = new LotPaid(DamageType.FRONT_END, new BigDecimal("900"));
+
+        transaction.executeWithoutResult(status -> {
+            publisher.publishEvent(paid);
+            status.setRollbackOnly();
+        });
+        assertThat(sales().count()).isEqualTo(cars);
+
+        transaction.executeWithoutResult(status -> publisher.publishEvent(paid));
+        assertThat(sales().count()).isEqualTo(cars + 1);
+    }
+
+    private DistributionSummary sales() {
+        return metrics.summary("zerotick.sales", "damage", "FRONT_END");
     }
 
     @Test

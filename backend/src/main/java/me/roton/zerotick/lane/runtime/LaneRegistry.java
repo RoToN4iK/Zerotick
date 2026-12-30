@@ -72,6 +72,14 @@ public class LaneRegistry {
         return Optional.ofNullable(laneEngine);
     }
 
+    public int running() {
+        return engines.size();
+    }
+
+    public int queued() {
+        return engines.values().stream().mapToInt(LaneEngine::queued).sum();
+    }
+
     @PreDestroy
     void stopAll() {
         engines.values().forEach(it -> it.submit(new LaneCommand.Shutdown()));
