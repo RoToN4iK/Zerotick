@@ -13,15 +13,17 @@ public class VehiclePhoto {
 
     private Long vehicleId;
     private String objectKey;
+    private String smallKey;
     private Integer position;
     private Instant uploadedAt = Instant.now();
 
     protected VehiclePhoto() {
     }
 
-    public VehiclePhoto(Long vehicleId, String objectKey, Integer position) {
+    public VehiclePhoto(Long vehicleId, String objectKey, String smallKey, Integer position) {
         this.vehicleId = vehicleId;
         this.objectKey = objectKey;
+        this.smallKey = smallKey;
         this.position = position;
     }
 
@@ -35,6 +37,14 @@ public class VehiclePhoto {
 
     public String getObjectKey() {
         return objectKey;
+    }
+
+    public String getSmallKey() {
+        return smallKey;
+    }
+
+    public void setSmallKey(String smallKey) {
+        this.smallKey = smallKey;
     }
 
     public Integer getPosition() {

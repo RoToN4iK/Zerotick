@@ -106,6 +106,18 @@ class LaneApiIT extends ApiIT {
     }
 
     @Test
+    void lotsInLaneShowTheSmallPhoto() throws Exception {
+        long lane = createLane();
+        long lot = listedLot();
+        String small = addSmallPhoto(addPhoto(lot, 0));
+        setLots(lane, lot);
+
+        lane(lane)
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.lots[0].cover").value("https://photos.zerotick.test/" + small));
+    }
+
+    @Test
     void lotsInLaneShowWhoLeads() throws Exception {
         long lane = createLane();
         long led = listedLot();

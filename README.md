@@ -177,6 +177,8 @@ docs           images for this page
 - [x] Live bidding in the browser: one-click bids, last chance, buying power
 - [ ] Seller and admin pages, notifications, my bids
 - [ ] Redis: rate limits, idempotent bids, caching
-- [ ] Car photos in Cloudflare R2
+- [x] Car photos in Cloudflare R2
 - [ ] Load tests and monitoring
 - [ ] Public demo with bots
+
+**License:** [MIT](LICENSE). Car photos are not covered by it, see [CREDITS.md](CREDITS.md).

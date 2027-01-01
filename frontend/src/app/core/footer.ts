@@ -7,7 +7,8 @@ const TRY_AGAIN = 5000;
 
 @Component({
   selector: 'app-footer',
-  template: `<footer class="container pb-4 text-body-secondary">{{ text() }}</footer>`,
+  templateUrl: './footer.html',
+  styleUrl: './footer.scss',
 })
 export class Footer {
   protected readonly text = toSignal(
