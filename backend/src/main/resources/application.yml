@@ -1,6 +1,8 @@
 spring:
   application:
     name: zerotick
+  config:
+    import: classpath:bots.yml
   jpa:
     open-in-view: false
     hibernate:
@@ -71,11 +73,7 @@ zerotick:
   demo:
     enabled: ${DEMO_BOTS:false}
     deposit: 50000
-    bots:
-      - { name: Max, pays: 0.6, loves: [], pays-for-loved: 0.6, thinks: 4s }
-      - { name: Nikita, pays: 0.8, loves: [HONDA, TOYOTA, NISSAN], pays-for-loved: 1.1, thinks: 3s }
-      - { name: Viktor, pays: 0.9, loves: [FORD, JEEP, DODGE], pays-for-loved: 1.2, thinks: 4s }
-      - { name: Nina, pays: 0.7, loves: [PORSCHE, BMW], pays-for-loved: 1.5, thinks: 2s }
+    seller: { accepts: 0.8, answers: 5s }
   storage:
     endpoint: ${R2_ENDPOINT:https://storage.invalid}
     access-key: ${R2_ACCESS_KEY:none}

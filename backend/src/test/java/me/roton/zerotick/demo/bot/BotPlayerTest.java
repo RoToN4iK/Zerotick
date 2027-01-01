@@ -13,11 +13,7 @@ import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -30,7 +26,7 @@ class BotPlayerTest {
     private static final long BOT = 7;
     private static final BigDecimal AMOUNT = new BigDecimal("500");
 
-    private final Bot nina = new Bot("Nina", BigDecimal.ONE, Set.of(), BigDecimal.ONE, Duration.ofSeconds(2));
+    private final Bot nina = new Bot("Nina", BigDecimal.ONE, Set.of(), BigDecimal.ONE, Duration.ofSeconds(9));
     private final BotAccounts accounts = mock(BotAccounts.class);
     private final BotMind mind = mock(BotMind.class);
     private final LaneGateway gateway = mock(LaneGateway.class);
@@ -47,6 +43,7 @@ class BotPlayerTest {
     void oneBot() {
         when(accounts.all()).thenReturn(Map.of(BOT, nina));
         when(lots.findMake(LOT)).thenReturn(Optional.of("FORD"));
+        when(mind.pause(any(), any())).thenReturn(Duration.ofSeconds(2));
         when(mind.nextBid(any(), anyLong(), any(), any())).thenReturn(Optional.of(AMOUNT));
     }
 

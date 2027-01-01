@@ -1,0 +1,38 @@
+zerotick:
+  demo:
+    bots:
+      - name: Max
+        pays: 0.8
+        loves: [ ]
+        pays-for-loved: 0.8
+        thinks: 4s
+
+      - name: Nikita
+        pays: 1.0
+        loves: [ HONDA, TOYOTA, NISSAN ]
+        pays-for-loved: 1.2
+        thinks: 3s
+
+      - name: Viktor
+        pays: 1.05
+        loves: [ FORD, JEEP, DODGE ]
+        pays-for-loved: 1.3
+        thinks: 4s
+
+      - name: Nina
+        pays: 0.9
+        loves: [ PORSCHE, BMW ]
+        pays-for-loved: 1.5
+        thinks: 2s
+
+      - name: Marek
+        pays: 0.95
+        loves: [ VOLKSWAGEN, AUDI, MERCEDES-BENZ ]
+        pays-for-loved: 1.3
+        thinks: 3s
+
+      - name: Olha
+        pays: 1.0
+        loves: [ CHEVROLET, TESLA, CADILLAC ]
+        pays-for-loved: 1.3
+        thinks: 4s

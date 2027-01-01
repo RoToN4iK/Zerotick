@@ -5,10 +5,14 @@ import me.roton.zerotick.lane.engine.store.LiveLot;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.util.Optional;
 
 @Component
 public class BotMind {
+    private static final double EAGER = 0.15;
+    private static final double DOUBTFUL = 1.6;
+
     private final BidSteps steps;
 
     public BotMind(BidSteps steps) {
@@ -29,6 +33,25 @@ public class BotMind {
         }
 
         return Optional.of(next);
+    }
+
+    // Everybody jumps on a cheap car, and thinks twice once the price gets close to the real one
+    public Duration pause(BotProperties.Bot bot, LiveLot lot) {
+        double progress = progress(lot);
+        double factor = EAGER + (DOUBTFUL - EAGER) * progress * progress;
+
+        return Duration.ofMillis(Math.round(bot.thinks().toMillis() * factor));
+    }
+
+    private static double progress(LiveLot lot) {
+        if (lot.currentBid() == null || lot.reservePrice() == null) {
+            return 0;
+        }
+
+        double whole = lot.reservePrice().subtract(lot.startingBid()).doubleValue();
+        double passed = lot.currentBid().subtract(lot.startingBid()).doubleValue();
+
+        return whole <= 0 ? 1 : Math.clamp(passed / whole, 0, 1);
     }
 
     BigDecimal limit(BotProperties.Bot bot, String make, BigDecimal reservePrice) {

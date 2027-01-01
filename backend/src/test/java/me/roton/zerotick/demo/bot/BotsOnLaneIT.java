@@ -15,9 +15,10 @@ import static org.awaitility.Awaitility.await;
 
 @TestPropertySource(properties = {
     "zerotick.demo.enabled=true",
+    "zerotick.demo.seller.answers=100ms",
     "zerotick.demo.bots[0].name=Ann",
-    "zerotick.demo.bots[0].pays=1.1",
-    "zerotick.demo.bots[0].loves=PORSCHE",
+    "zerotick.demo.bots[0].pays=0.9",
+    "zerotick.demo.bots[0].loves=VOLKSWAGEN",
     "zerotick.demo.bots[0].pays-for-loved=1.1",
     "zerotick.demo.bots[0].thinks=40ms",
     "zerotick.demo.bots[1].name=Bob",
@@ -50,6 +51,31 @@ class BotsOnLaneIT extends ApiIT {
     }
 
     @Test
+    void sellerAcceptsPriceCloseToReserve() throws Exception {
+        long buyer = quickBuyer(1000);
+        long lot = listLot(sellerToken(uniqueEmail()), "500", "1000");
+        nobodyLoves(lot);
+        long lane = scheduleLane(lot);
+        startNow(lane);
+        waitForLot(lot, "LIVE");
+
+        gateway.placeBid(lane, lot, buyer, new BigDecimal("850"));
+        waitForLot(lot, "PAID");
+
+        assertThat(price(lot)).isEqualByComparingTo("875");
+        assertThat(accounts.all().get(leader(lot)).name()).isEqualTo("Ann");
+    }
+
+    @Test
+    void sellerRejectsLowPrice() throws Exception {
+        long lot = listLot(sellerToken(uniqueEmail()), "500", "1000");
+        nobodyLoves(lot);
+        startNow(scheduleLane(lot));
+
+        waitForLot(lot, "NOT_SOLD");
+    }
+
+    @Test
     void personWinsAboveTheirLimits() throws Exception {
         long buyer = quickBuyer(1000);
         long lot = listLot(sellerToken(uniqueEmail()), "500", "1000");
@@ -69,6 +95,10 @@ class BotsOnLaneIT extends ApiIT {
         assertThat(accounts.all()).hasSize(2).allSatisfy((id, bot) -> assertThat(
             jdbc.queryForObject("select deposit from wallets where user_id = ?", BigDecimal.class, id)
         ).isEqualByComparingTo("52000"));
+    }
+
+    private void nobodyLoves(long lot) {
+        jdbc.update("update vehicles set make = 'SKODA' where id = (select vehicle_id from lots where id = ?)", lot);
     }
 
     private void startNow(long lane) {

@@ -67,7 +67,7 @@ public class BotPlayer {
 
     private void think(LaneEvent event, LiveLot lot) {
         accounts.all().forEach((botId, bot) ->
-            timer.schedule(pause(bot), () -> inBackground(() -> bid(event, lot, botId, bot)))
+            timer.schedule(pause(bot, lot), () -> inBackground(() -> bid(event, lot, botId, bot)))
         );
     }
 
@@ -100,8 +100,8 @@ public class BotPlayer {
         });
     }
 
-    private static Duration pause(Bot bot) {
-        return Duration.ofMillis((long) (bot.thinks().toMillis() * ThreadLocalRandom.current().nextDouble(0.5, 1.5)));
+    private Duration pause(Bot bot, LiveLot lot) {
+        return Duration.ofMillis((long) (mind.pause(bot, lot).toMillis() * ThreadLocalRandom.current().nextDouble(0.5, 1.5)));
     }
 
     @PreDestroy

@@ -14,7 +14,7 @@ class BotPropertiesTest {
             .withInitializer(new ConfigDataApplicationContextInitializer())
             .withUserConfiguration(Config.class)
             .run(context -> assertThat(context.getBean(BotProperties.class).bots())
-                .hasSize(4)
+                .hasSize(6)
                 .allSatisfy(bot -> assertThat(bot).hasNoNullFieldsOrProperties())
                 .anySatisfy(bot -> assertThat(bot.loves()).contains("PORSCHE")));
     }

@@ -69,6 +69,33 @@ class BotMindTest {
         assertThat(mind.nextBid(nina, BOT, "FORD", lot(null, null, null))).isEmpty();
     }
 
+    @Test
+    void jumpsOnCheapCar() {
+        assertThat(mind.pause(nina, lot(null, null))).isEqualTo(Duration.ofMillis(150));
+        assertThat(mind.pause(nina, lot("5000", SOMEONE))).isEqualTo(Duration.ofMillis(150));
+    }
+
+    @Test
+    void slowsDownAsPriceGrows() {
+        Duration early = mind.pause(nina, lot("6000", SOMEONE));
+        Duration middle = mind.pause(nina, lot("7500", SOMEONE));
+        Duration late = mind.pause(nina, lot("9000", SOMEONE));
+
+        assertThat(early).isLessThan(middle);
+        assertThat(middle).isLessThan(late);
+    }
+
+    @Test
+    void thinksLongestAroundReserveAndAbove() {
+        assertThat(mind.pause(nina, lot("10000", SOMEONE))).isEqualTo(Duration.ofMillis(1600));
+        assertThat(mind.pause(nina, lot("14000", SOMEONE))).isEqualTo(Duration.ofMillis(1600));
+    }
+
+    @Test
+    void thinksLongestWhenReserveEqualsStartingBid() {
+        assertThat(mind.pause(nina, lot("5000", SOMEONE, new BigDecimal("5000")))).isEqualTo(Duration.ofMillis(1600));
+    }
+
     private static LiveLot lot(String currentBid, Long leaderId) {
         return lot(currentBid, leaderId, new BigDecimal("10000"));
     }
