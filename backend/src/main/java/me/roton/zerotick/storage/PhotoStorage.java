@@ -1,6 +1,7 @@
 package me.roton.zerotick.storage;
 
 import org.springframework.stereotype.Component;
+import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
@@ -46,5 +47,16 @@ public class PhotoStorage {
         }
 
         return true;
+    }
+
+    public byte[] read(String key) {
+        return client.getObjectAsBytes(get -> get.bucket(props.bucket()).key(key)).asByteArray();
+    }
+
+    public void write(String key, byte[] content, String contentType) {
+        client.putObject(
+            put -> put.bucket(props.bucket()).key(key).contentType(contentType),
+            RequestBody.fromBytes(content)
+        );
     }
 }

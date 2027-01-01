@@ -268,6 +268,20 @@ class CatalogApiIT extends ApiIT {
     }
 
     @Test
+    void cardsShowTheSmallPhotoAndTheGalleryTheFullOne() throws Exception {
+        long id = lot("Golf", 2019, "FRONT_END", BRNO, "500");
+        String full = addPhoto(id, 0);
+        String small = addSmallPhoto(full);
+
+        mockMvc.perform(get("/api/lots?make=" + make))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.items[0].cover").value("https://photos.zerotick.test/" + small));
+        details(id)
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.photos[0]").value("https://photos.zerotick.test/" + full));
+    }
+
+    @Test
     void cardsShowWhoLeads() throws Exception {
         long led = lot("Golf", 2019, "FRONT_END", BRNO, "500");
         lot("Passat", 2020, "BURN", BRNO, "500");

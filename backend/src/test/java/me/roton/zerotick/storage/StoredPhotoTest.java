@@ -1,5 +1,6 @@
 package me.roton.zerotick.storage;
 
+import com.sun.net.httpserver.Headers;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,6 +21,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class StoredPhotoTest {
+    private static final byte[] PHOTO = {1, 2, 3, 4, 5};
+
     private final List<String> requests = new CopyOnWriteArrayList<>();
 
     private HttpServer server;
@@ -27,13 +30,21 @@ class StoredPhotoTest {
     private S3Client client;
     private PhotoStorage storage;
     private volatile int answer;
+    private volatile byte[] received;
+    private volatile Headers headers;
 
     @BeforeEach
     void start() throws IOException {
         server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         server.createContext("/", exchange -> {
             requests.add(exchange.getRequestMethod() + " " + exchange.getRequestURI().getPath());
-            exchange.sendResponseHeaders(answer, -1);
+            headers = exchange.getRequestHeaders();
+            received = exchange.getRequestBody().readAllBytes();
+            boolean download = exchange.getRequestMethod().equals("GET") && answer == 200;
+            exchange.sendResponseHeaders(answer, download ? PHOTO.length : -1);
+            if (download) {
+                exchange.getResponseBody().write(PHOTO);
+            }
             exchange.close();
         });
         server.start();
@@ -75,5 +86,26 @@ class StoredPhotoTest {
         answer = 403;
 
         assertThatThrownBy(() -> storage.exists("vehicles/42/front.jpg")).isInstanceOf(S3Exception.class);
+    }
+
+    @Test
+    void readsThePhoto() {
+        answer = 200;
+
+        assertThat(storage.read("vehicles/42/front.jpg")).isEqualTo(PHOTO);
+        assertThat(requests).containsExactly("GET /photos/vehicles/42/front.jpg");
+    }
+
+    @Test
+    void writesThePhotoInOnePiece() {
+        answer = 200;
+
+        storage.write("vehicles/42/front-small.jpg", PHOTO, "image/jpeg");
+
+        assertThat(requests).containsExactly("PUT /photos/vehicles/42/front-small.jpg");
+        assertThat(received).isEqualTo(PHOTO);
+        assertThat(headers.getFirst("Content-Type")).isEqualTo("image/jpeg");
+        assertThat(headers.getFirst("Content-Length")).isEqualTo("5");
+        assertThat(headers).doesNotContainKeys("Content-Encoding", "X-amz-trailer");
     }
 }

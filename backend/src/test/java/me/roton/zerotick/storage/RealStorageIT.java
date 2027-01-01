@@ -66,6 +66,15 @@ class RealStorageIT {
     }
 
     @Test
+    void readsWhatItWrote() throws Exception {
+        byte[] photo = photo();
+
+        storage.write(KEY, photo, "image/jpeg");
+
+        assertThat(storage.read(KEY)).isEqualTo(photo);
+    }
+
+    @Test
     void knowsThatPhotoIsMissing() {
         assertThat(storage.exists("checks/missing.jpg")).isFalse();
     }

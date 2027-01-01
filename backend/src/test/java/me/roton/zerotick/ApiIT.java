@@ -94,6 +94,12 @@ public abstract class ApiIT {
         return key;
     }
 
+    protected String addSmallPhoto(String key) {
+        String smallKey = key.replace(".jpeg", "-small.jpg");
+        jdbc.update("update vehicle_photos set small_key = ? where object_key = ?", smallKey, key);
+        return smallKey;
+    }
+
     protected long scheduleLane(long... lotIds) throws Exception {
         String admin = adminToken();
         Long yardId = jdbc.queryForObject("select id from yards where name = 'Brno South'", Long.class);

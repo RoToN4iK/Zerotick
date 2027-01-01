@@ -5,17 +5,23 @@ import me.roton.zerotick.ApiIT;
 import me.roton.zerotick.storage.PhotoStorage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -29,6 +35,7 @@ class PhotoConfirmApiIT extends ApiIT {
     @BeforeEach
     void everythingIsUploaded() {
         when(storage.exists(anyString())).thenReturn(true);
+        when(storage.read(anyString())).thenReturn(new byte[0]);
     }
 
     @Test
@@ -45,6 +52,52 @@ class PhotoConfirmApiIT extends ApiIT {
         confirm(seller, vehicle, key(vehicle))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.position").value(1));
+    }
+
+    @Test
+    void confirmedPhotoGetsSmallOne() throws Exception {
+        String seller = sellerToken(uniqueEmail());
+        long vehicle = createVehicle(seller);
+        String key = key(vehicle);
+        AtomicBoolean inTransaction = new AtomicBoolean();
+        when(storage.read(key)).thenAnswer(call -> {
+            inTransaction.set(TransactionSynchronizationManager.isActualTransactionActive());
+            return photo();
+        });
+
+        confirm(seller, vehicle, key).andExpect(status().isCreated()).andExpect(jsonPath("$.key").value(key));
+
+        assertThat(smallKey(key)).isEqualTo(key.replace(".jpeg", "-small.jpg"));
+        verify(storage).write(eq(smallKey(key)), any(), eq("image/jpeg"));
+        assertThat(inTransaction).isFalse();
+    }
+
+    @Test
+    void photoThatCannotBeDecodedIsStillConfirmed() throws Exception {
+        String seller = sellerToken(uniqueEmail());
+        long vehicle = createVehicle(seller);
+        String key = key(vehicle);
+
+        confirm(seller, vehicle, key).andExpect(status().isCreated());
+
+        assertThat(photos(vehicle)).isEqualTo(1);
+        assertThat(smallKey(key)).isNull();
+    }
+
+    @Test
+    void secondClickAddsTheMissingSmallPhoto() throws Exception {
+        String seller = sellerToken(uniqueEmail());
+        long vehicle = createVehicle(seller);
+        String key = key(vehicle);
+        long id = id(confirm(seller, vehicle, key));
+        when(storage.read(key)).thenReturn(photo());
+
+        assertThat(id(confirm(seller, vehicle, key))).isEqualTo(id);
+        assertThat(smallKey(key)).isNotNull();
+
+        confirm(seller, vehicle, key).andExpect(status().isCreated());
+        verify(storage, times(2)).read(key);
+        assertThat(photos(vehicle)).isEqualTo(1);
     }
 
     @Test
@@ -93,6 +146,7 @@ class PhotoConfirmApiIT extends ApiIT {
         confirm(seller, vehicle, key(vehicle))
             .andExpect(status().isConflict())
             .andExpect(jsonPath("$.code").value("TOO_MANY_PHOTOS"));
+        verify(storage, times(MAX_PHOTOS)).read(anyString());
         confirm(seller, vehicle, last).andExpect(status().isCreated());
         assertThat(photos(vehicle)).isEqualTo(MAX_PHOTOS);
     }
@@ -136,6 +190,14 @@ class PhotoConfirmApiIT extends ApiIT {
 
     private int photos(long vehicle) {
         return jdbc.queryForObject("select count(*) from vehicle_photos where vehicle_id = ?", Integer.class, vehicle);
+    }
+
+    private String smallKey(String key) {
+        return jdbc.queryForObject("select small_key from vehicle_photos where object_key = ?", String.class, key);
+    }
+
+    private static byte[] photo() throws IOException {
+        return new ClassPathResource("storage/photo.jpg").getContentAsByteArray();
     }
 
     private static String key(long vehicle) {
