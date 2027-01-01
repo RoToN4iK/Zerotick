@@ -18,6 +18,18 @@ describe('Footer', () => {
     expect(text).toContain('Zerotick 0.0.1');
   });
 
+  it('says that the cars are made up', async () => {
+    const text = await render(of({ name: 'Zerotick', version: '0.0.1' }));
+    expect(text).toContain(
+      'Demo data: cars, VINs and damage are made up. Any match with a real car is a coincidence.',
+    );
+  });
+
+  it('says where the photos come from', async () => {
+    const text = await render(throwError(() => new Error('offline')));
+    expect(text).toContain('Photos: NHTSA crash tests, public domain');
+  });
+
   it('shows API offline when backend fails', async () => {
     const text = await render(throwError(() => new Error('offline')));
     expect(text).toContain('API offline');
