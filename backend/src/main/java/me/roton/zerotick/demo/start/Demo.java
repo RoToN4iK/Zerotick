@@ -3,6 +3,8 @@ package me.roton.zerotick.demo.start;
 import jakarta.persistence.*;
 
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "demos")
@@ -15,11 +17,17 @@ public class Demo {
     private Instant createdAt = Instant.now();
     private Instant closedAt;
 
+    @ElementCollection
+    @CollectionTable(name = "demo_bots", joinColumns = @JoinColumn(name = "demo_id"))
+    @Column(name = "user_id")
+    private Set<Long> botIds = new HashSet<>();
+
     protected Demo() {
     }
 
-    public Demo(Long guestId) {
+    public Demo(Long guestId, Set<Long> botIds) {
         this.guestId = guestId;
+        this.botIds.addAll(botIds);
     }
 
     public Long getId() {

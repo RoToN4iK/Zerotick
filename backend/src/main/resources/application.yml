@@ -74,6 +74,8 @@ zerotick:
     enabled: ${DEMO_BOTS:false}
     deposit: 50000
     seller: { accepts: 0.8, answers: 5s }
+    clean-check: 1h
+    max-running: 20
   storage:
     endpoint: ${R2_ENDPOINT:https://storage.invalid}
     access-key: ${R2_ACCESS_KEY:none}

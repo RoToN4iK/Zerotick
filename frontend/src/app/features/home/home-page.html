@@ -1,0 +1,52 @@
+<header>
+  <h1>Buy a wrecked car in two minutes</h1>
+  <p>
+    Zerotick is a live auction of damaged cars. The money is fake, the bots that bid against you are
+    stubborn, and the lane does not wait.
+  </p>
+</header>
+
+@if (options.hasValue()) {
+  <section aria-labelledby="demo">
+    <h2 id="demo">Start a demo</h2>
+    <p class="hint">You get €100,000 to bid and no form to fill in. Cars are picked at random.</p>
+
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+
+    <ul>
+      @for (preset of options.value().presets; track preset.name) {
+        <li>
+          <h3>{{ preset.name }}</h3>
+          <p>{{ describe(preset) }}</p>
+          <button
+            class="btn"
+            [class.btn-primary]="$first"
+            [class.btn-outline-primary]="!$first"
+            type="button"
+            [disabled]="starting()"
+            [attr.aria-label]="'Start ' + preset.name"
+            (click)="start({ lanes: preset.lanes, cars: preset.cars, bots: preset.bots })"
+          >
+            Start
+          </button>
+        </li>
+      }
+    </ul>
+
+    <details>
+      <summary>Set up your own</summary>
+      <app-demo-setup
+        [bots]="options.value().bots"
+        [disabled]="starting()"
+        (start)="start($event)"
+      />
+    </details>
+  </section>
+} @else if (!options.isLoading()) {
+  <p>
+    The demo is not available right now. You can still look around the
+    <a routerLink="/catalog">catalog</a>.
+  </p>
+}

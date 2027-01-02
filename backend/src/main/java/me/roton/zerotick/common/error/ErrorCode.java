@@ -33,5 +33,6 @@ public enum ErrorCode {
     BID_TOO_LOW,
     RESULT_UNKNOWN,
     LOT_NOT_OPEN,
-    MAX_BID_NOT_FOUND
+    MAX_BID_NOT_FOUND,
+    TOO_MANY_DEMOS
 }

@@ -3,6 +3,7 @@ package me.roton.zerotick.demo.bot;
 import jakarta.annotation.PreDestroy;
 import me.roton.zerotick.common.error.ApiException;
 import me.roton.zerotick.demo.bot.BotProperties.Bot;
+import me.roton.zerotick.lane.LaneRepository;
 import me.roton.zerotick.lane.engine.LaneEvent;
 import me.roton.zerotick.lane.engine.store.LiveLot;
 import me.roton.zerotick.lane.engine.timer.LaneTimer;
@@ -30,6 +31,7 @@ public class BotPlayer {
     private final BotAccounts accounts;
     private final BotMind mind;
     private final LaneGateway gateway;
+    private final LaneRepository lanes;
     private final LotRepository lots;
     private final PaymentService paymentService;
     private final LaneTimer timer;
@@ -39,11 +41,12 @@ public class BotPlayer {
 
     public BotPlayer(
         BotAccounts accounts, BotMind mind, LaneGateway gateway,
-        LotRepository lots, PaymentService paymentService, LaneTimer timer
+        LaneRepository lanes, LotRepository lots, PaymentService paymentService, LaneTimer timer
     ) {
         this.accounts = accounts;
         this.mind = mind;
         this.gateway = gateway;
+        this.lanes = lanes;
         this.lots = lots;
         this.paymentService = paymentService;
         this.timer = timer;
@@ -73,6 +76,9 @@ public class BotPlayer {
 
     private void bid(LaneEvent event, LiveLot lot, long botId, Bot bot) {
         if (!Long.valueOf(event.seq()).equals(latest.get(event.laneId()))) {
+            return;
+        }
+        if (!lanes.isBotWelcome(event.laneId(), botId)) {
             return;
         }
 

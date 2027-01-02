@@ -24,6 +24,8 @@ public class Lane {
 
     private Long currentLotId;
 
+    private Long demoId;
+
     private Instant createdAt = Instant.now();
 
     protected Lane() {}
@@ -32,6 +34,11 @@ public class Lane {
         this.yard = yard;
         this.name = name;
         this.startsAt = startsAt;
+    }
+
+    public Lane(Yard yard, String name, Instant startsAt, Long demoId) {
+        this(yard, name, startsAt);
+        this.demoId = demoId;
     }
 
     public void update(String name, Instant startsAt) {
@@ -54,6 +61,10 @@ public class Lane {
 
     public void resume() {
         status = LaneStatus.RUNNING;
+    }
+
+    public Long getDemoId() {
+        return demoId;
     }
 
     public Long getId() {

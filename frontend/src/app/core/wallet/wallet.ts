@@ -7,10 +7,11 @@ import { WalletDetails } from '../api/wallet';
 export class Wallet {
   private readonly auth = inject(Auth);
 
-  private readonly buyer = computed(
-    () => this.auth.user.hasValue() && this.auth.user.value().role === 'BUYER',
-  );
+  private readonly buyerId = computed(() => {
+    const user = this.auth.user.hasValue() ? this.auth.user.value() : null;
+    return user?.role === 'BUYER' ? user.id : null;
+  });
   readonly balance = httpResource<WalletDetails>(() =>
-    this.buyer() ? '/api/me/wallet' : undefined,
+    this.buyerId() ? '/api/me/wallet' : undefined,
   );
 }

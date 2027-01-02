@@ -23,6 +23,7 @@ public final class LotSpecifications {
         return (lot, query, cb) -> {
             Path<Vehicle> vehicle = lot.get("vehicle");
             List<Predicate> where = new ArrayList<>();
+            where.add(cb.isNull(vehicle.get("demoId")));
 
             if (f.status() == null) {
                 where.add(lot.get("status").in(ACTIVE));

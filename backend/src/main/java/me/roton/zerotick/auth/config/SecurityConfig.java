@@ -39,7 +39,7 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/**", "/api/meta", "/actuator/**", "/ws").permitAll()
+                .requestMatchers("/api/auth/**", "/api/demo", "/api/meta", "/actuator/**", "/ws").permitAll()
                 .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 .requestMatchers("/api/lots/*/max-bids", "/api/lots/*/max-bids/me").hasRole("BUYER")
                 .requestMatchers(HttpMethod.GET, "/api/lots/**", "/api/yards", "/api/lanes/**").permitAll()

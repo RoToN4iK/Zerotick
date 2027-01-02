@@ -17,12 +17,16 @@ public class LaneController {
     }
 
     @GetMapping("/api/lanes")
-    List<LaneSummary> list() {
-        return laneViewService.list();
+    List<LaneSummary> list(@AuthenticationPrincipal Jwt jwt) {
+        return laneViewService.list(viewerId(jwt));
     }
 
     @GetMapping("/api/lanes/{id}")
     LaneDetails get(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
-        return laneViewService.get(id, jwt == null ? null : Long.valueOf(jwt.getSubject()));
+        return laneViewService.get(id, viewerId(jwt));
+    }
+
+    private static Long viewerId(Jwt jwt) {
+        return jwt == null ? null : Long.valueOf(jwt.getSubject());
     }
 }

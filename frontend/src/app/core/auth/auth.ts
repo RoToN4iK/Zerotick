@@ -1,6 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { HttpClient, httpResource } from '@angular/common/http';
+import { DemoSettings, StartedDemo } from '../api/demo';
 import { User } from '../api/users';
 import { errorCode } from '../api/errors';
 
@@ -32,6 +33,18 @@ export class Auth {
     );
 
     this.token.set(response.accessToken);
+  }
+
+  async startDemo(settings: DemoSettings): Promise<number[]> {
+    const response = await firstValueFrom(this.http.post<StartedDemo>('/api/demo', settings));
+    const anotherUser = this.loggedIn();
+
+    this.token.set(response.accessToken);
+    if (anotherUser) {
+      this.user.reload();
+    }
+
+    return response.laneIds;
   }
 
   async logout(): Promise<void> {

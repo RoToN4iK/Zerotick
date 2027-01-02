@@ -1,6 +1,7 @@
 package me.roton.zerotick.demo.bot;
 
 import me.roton.zerotick.demo.bot.BotProperties.Bot;
+import me.roton.zerotick.lane.LaneRepository;
 import me.roton.zerotick.lane.engine.LaneEvent;
 import me.roton.zerotick.lane.engine.store.LiveLot;
 import me.roton.zerotick.lane.runtime.LaneGateway;
@@ -30,11 +31,12 @@ class BotPlayerTest {
     private final BotAccounts accounts = mock(BotAccounts.class);
     private final BotMind mind = mock(BotMind.class);
     private final LaneGateway gateway = mock(LaneGateway.class);
+    private final LaneRepository lanes = mock(LaneRepository.class);
     private final LotRepository lots = mock(LotRepository.class);
     private final PaymentService payments = mock(PaymentService.class);
     private final List<Duration> pauses = new ArrayList<>();
     private final List<Runnable> thoughts = new ArrayList<>();
-    private final BotPlayer player = new BotPlayer(accounts, mind, gateway, lots, payments, (pause, task) -> {
+    private final BotPlayer player = new BotPlayer(accounts, mind, gateway, lanes, lots, payments, (pause, task) -> {
         pauses.add(pause);
         thoughts.add(task);
     });
@@ -42,6 +44,7 @@ class BotPlayerTest {
     @BeforeEach
     void oneBot() {
         when(accounts.all()).thenReturn(Map.of(BOT, nina));
+        when(lanes.isBotWelcome(LANE, BOT)).thenReturn(true);
         when(lots.findMake(LOT)).thenReturn(Optional.of("FORD"));
         when(mind.pause(any(), any())).thenReturn(Duration.ofSeconds(2));
         when(mind.nextBid(any(), anyLong(), any(), any())).thenReturn(Optional.of(AMOUNT));
@@ -68,6 +71,15 @@ class BotPlayerTest {
 
         thoughts.get(1).run();
         verify(gateway, timeout(1000)).placeBid(LANE, LOT, BOT, AMOUNT);
+    }
+
+    @Test
+    void staysAwayWhenNotInvited() {
+        when(lanes.isBotWelcome(LANE, BOT)).thenReturn(false);
+        player.onLaneEvent(opened(1));
+
+        thoughts.getFirst().run();
+        verify(gateway, after(200).never()).placeBid(anyLong(), anyLong(), anyLong(), any());
     }
 
     @Test

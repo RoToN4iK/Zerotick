@@ -6,7 +6,6 @@ import me.roton.zerotick.common.error.ApiException;
 import me.roton.zerotick.common.error.ErrorCode;
 import me.roton.zerotick.lane.Lane;
 import me.roton.zerotick.lane.LaneRepository;
-import me.roton.zerotick.lane.LaneStatus;
 import me.roton.zerotick.lane.engine.LaneProperties;
 import me.roton.zerotick.lot.Lot;
 import me.roton.zerotick.lot.LotRepository;
@@ -51,8 +50,8 @@ public class LaneViewService {
     }
 
     @Transactional(readOnly = true)
-    public List<LaneSummary> list() {
-        return lanes.findByStatusNotOrderByStartsAtAscIdAsc(LaneStatus.FINISHED).stream().map(LaneSummary::from).toList();
+    public List<LaneSummary> list(Long viewerId) {
+        return lanes.findVisible(viewerId).stream().map(LaneSummary::from).toList();
     }
 
     @Transactional(readOnly = true)

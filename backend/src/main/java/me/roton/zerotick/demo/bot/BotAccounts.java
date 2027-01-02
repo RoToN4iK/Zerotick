@@ -1,6 +1,8 @@
 package me.roton.zerotick.demo.bot;
 
 import jakarta.annotation.PostConstruct;
+import me.roton.zerotick.common.error.ApiException;
+import me.roton.zerotick.common.error.ErrorCode;
 import me.roton.zerotick.demo.bot.BotProperties.Bot;
 import me.roton.zerotick.user.Role;
 import me.roton.zerotick.user.User;
@@ -9,13 +11,11 @@ import me.roton.zerotick.user.UserService;
 import me.roton.zerotick.wallet.WalletService;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 @Component
 @ConditionalOnBooleanProperty("zerotick.demo.enabled")
@@ -52,6 +52,21 @@ public class BotAccounts {
 
     public Map<Long, Bot> all() {
         return Collections.unmodifiableMap(bots);
+    }
+
+    public Set<Long> idsOf(Set<String> names) {
+        Set<Long> ids = new HashSet<>();
+        bots.forEach((id, bot) -> {
+            if (names.contains(bot.name())) {
+                ids.add(id);
+            }
+        });
+
+        if (ids.size() != names.size()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED, "Unknown bot");
+        }
+
+        return ids;
     }
 
     private User create(Bot bot, String email) {

@@ -1,0 +1,66 @@
+<form (submit)="$event.preventDefault(); send()">
+  <fieldset>
+    <legend>Bots</legend>
+    <div class="bots">
+      @for (bot of bots(); track bot.name) {
+        <label>
+          <input
+            class="form-check-input"
+            type="checkbox"
+            [checked]="invited().includes(bot.name)"
+            (change)="toggle(bot.name)"
+          />
+          <span>{{ bot.name }}</span>
+          <small>{{
+              bot.loves.length ? 'Loves ' + bot.loves.join(', ') : 'Looks for a bargain'
+            }}</small>
+        </label>
+      }
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Lanes at once</legend>
+    <div class="numbers">
+      @for (choice of laneChoices; track choice) {
+        <label>
+          <input
+            class="visually-hidden"
+            type="radio"
+            name="lanes"
+            [checked]="choice === lanes()"
+            (change)="lanes.set(choice)"
+          />
+          <span>{{ choice }}</span>
+        </label>
+      }
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Cars on a lane</legend>
+    <div class="numbers">
+      @for (choice of carChoices; track choice) {
+        <label>
+          <input
+            class="visually-hidden"
+            type="radio"
+            name="cars"
+            [checked]="choice === cars()"
+            (change)="cars.set(choice)"
+          />
+          <span>{{ choice }}</span>
+        </label>
+      }
+    </div>
+  </fieldset>
+
+  <div class="send">
+    <button class="btn btn-primary" [disabled]="disabled() || !invited().length">
+      Start my demo
+    </button>
+    @if (!invited().length) {
+      <p role="status">Invite at least one bot</p>
+    }
+  </div>
+</form>

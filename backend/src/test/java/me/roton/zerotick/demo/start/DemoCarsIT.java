@@ -37,7 +37,7 @@ class DemoCarsIT extends ApiIT {
             originals.add(lot);
         }
 
-        demo = demos.save(new Demo(quickBuyer(1000))).getId();
+        demo = demos.save(new Demo(quickBuyer(1000), Set.of())).getId();
         yard = yards.findAllByOrderByName().getFirst();
     }
 

@@ -1,6 +1,8 @@
 package me.roton.zerotick.demo.bot;
 
 import me.roton.zerotick.ApiIT;
+import me.roton.zerotick.demo.start.Demo;
+import me.roton.zerotick.demo.start.DemoRepository;
 import me.roton.zerotick.lane.runtime.LaneGateway;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -9,6 +11,7 @@ import org.springframework.test.context.TestPropertySource;
 
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
@@ -33,6 +36,9 @@ class BotsOnLaneIT extends ApiIT {
 
     @Autowired
     LaneGateway gateway;
+
+    @Autowired
+    DemoRepository demos;
 
     @AfterEach
     void walletsMatchLots() {
@@ -73,6 +79,19 @@ class BotsOnLaneIT extends ApiIT {
         startNow(scheduleLane(lot));
 
         waitForLot(lot, "NOT_SOLD");
+    }
+
+    @Test
+    void onlyInvitedBotComesToDemo() throws Exception {
+        long ann = accounts.all().entrySet().stream().filter(bot -> bot.getValue().name().equals("Ann")).findFirst().orElseThrow().getKey();
+        long demo = demos.save(new Demo(quickBuyer(1000), Set.of(ann))).getId();
+        long lot = listLot(sellerToken(uniqueEmail()), "500", "1000");
+        long lane = scheduleLane(lot);
+        jdbc.update("update lanes set demo_id = ? where id = ?", demo, lane);
+        startNow(lane);
+
+        waitForLot(lot, "NOT_SOLD");
+        assertThat(jdbc.queryForList("select bidder_id from bids where lot_id = ?", Long.class, lot)).containsExactly(ann);
     }
 
     @Test
