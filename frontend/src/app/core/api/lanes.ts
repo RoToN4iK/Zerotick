@@ -38,6 +38,7 @@ export interface LotLiveMessage extends MessageBase {
   closesAt: string;
   roundSeconds: number;
   lotStatus: LotStatus;
+  bids?: Bid[];
 }
 
 export interface LotClosedMessage extends MessageBase {

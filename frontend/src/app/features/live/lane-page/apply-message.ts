@@ -71,15 +71,5 @@ function updateBids(bids: Bid[], message: LotLiveMessage): Bid[] {
     return [];
   }
 
-  if (message.type === 'BID_PLACED' && message.amount && message.leader) {
-    const bid = {
-      amount: message.amount,
-      bidder: message.leader,
-      createdAt: message.serverTime,
-    };
-
-    return [bid, ...bids];
-  }
-
-  return bids;
+  return message.bids ?? bids;
 }

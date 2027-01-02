@@ -1,5 +1,6 @@
 package me.roton.zerotick.lot.catalog;
 
+import me.roton.zerotick.bidding.Bid;
 import me.roton.zerotick.bidding.BidRepository;
 import me.roton.zerotick.bidding.BidderAlias;
 import org.springframework.stereotype.Component;
@@ -17,7 +18,15 @@ public class BidHistory {
     }
 
     public List<BidView> of(Long lotId) {
-        return bids.findTop50ByLotIdOrderByIdDesc(lotId).stream()
+        return views(bids.findTop50ByLotIdOrderByIdDesc(lotId));
+    }
+
+    public List<BidView> last(Long lotId) {
+        return views(bids.findTop3ByLotIdOrderByIdDesc(lotId));
+    }
+
+    private List<BidView> views(List<Bid> found) {
+        return found.stream()
             .map(bid -> new BidView(bid.getAmount(), alias.of(bid.getBidderId()), bid.getCreatedAt()))
             .toList();
     }

@@ -40,6 +40,8 @@ const lane: LaneDetails = {
 
 const base = { seq: 9, laneId: 5, serverTime: '2026-12-28T17:05:15Z' };
 
+const won = { amount: 1050, bidder: 'Bidder #7242A0', createdAt: '2026-12-28T17:05:15Z' };
+
 const bid: LaneMessage = {
   ...base,
   type: 'BID_PLACED',
@@ -50,6 +52,7 @@ const bid: LaneMessage = {
   closesAt: '2026-12-28T17:05:25Z',
   roundSeconds: 15,
   lotStatus: 'LIVE',
+  bids: [won],
 };
 
 describe('applyMessage', () => {
@@ -61,20 +64,20 @@ describe('applyMessage', () => {
       closesAt: '2026-12-28T17:05:25Z',
       serverTime: '2026-12-28T17:05:15Z',
       lots: [lot(16, 'LIVE', 1050, 'Bidder #7242A0'), lot(7, 'PRE_BIDDING', 700)],
-      bids: [{ amount: 1050, bidder: 'Bidder #7242A0', createdAt: '2026-12-28T17:05:15Z' }],
+      bids: [won],
     });
   });
 
-  it('puts a new bid on top of the old ones', () => {
-    const old = { amount: 1000, bidder: 'Bidder #BDA84F', createdAt: '2026-12-28T17:05:00Z' };
-    const { bids } = applyMessage({ ...lane, bids: [old] }, bid);
-    expect(bids.map(({ amount }) => amount)).toEqual([1050, 1000]);
-    expect(bids[1]).toEqual(old);
+  it('shows the bid that was beaten by a max bid at once', () => {
+    const beaten = { amount: 1000, bidder: 'Bidder #BDA84F', createdAt: '2026-12-28T17:05:15Z' };
+    const old = { amount: 950, bidder: 'Bidder #7242A0', createdAt: '2026-12-28T17:05:00Z' };
+    const { bids } = applyMessage({ ...lane, bids: [old] }, { ...bid, bids: [won, beaten, old] });
+    expect(bids).toEqual([won, beaten, old]);
   });
 
   it('keeps the bids until the next car', () => {
     const { bids } = applyMessage(lane, bid);
-    const last = applyMessage({ ...lane, bids }, { ...bid, type: 'LAST_CHANCE' });
+    const last = applyMessage({ ...lane, bids }, { ...bid, type: 'LAST_CHANCE', bids: undefined });
     expect(last.bids).toEqual(bids);
     const closed = applyMessage(last, {
       ...base,
@@ -90,6 +93,7 @@ describe('applyMessage', () => {
       lotId: 7,
       amount: undefined,
       leader: undefined,
+      bids: undefined,
     });
     expect(opened.bids).toEqual([]);
   });

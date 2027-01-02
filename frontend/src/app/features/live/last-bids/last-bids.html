@@ -1,5 +1,5 @@
 <ol>
-  @for (bid of last(); track bid.amount) {
+  @for (bid of last(); track bid.amount + bid.bidder) {
     <li [class.mine]="bid.bidder === me()">{{ bid.bidder === me() ? 'You' : bid.bidder }}
       <strong>{{ bid.amount | money }}</strong></li>
   }

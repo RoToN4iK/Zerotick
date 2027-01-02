@@ -6,4 +6,6 @@ import java.util.List;
 
 public interface BidRepository extends JpaRepository<Bid, Long> {
     List<Bid> findTop50ByLotIdOrderByIdDesc(Long lotId);
+
+    List<Bid> findTop3ByLotIdOrderByIdDesc(Long lotId);
 }

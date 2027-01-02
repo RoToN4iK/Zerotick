@@ -138,6 +138,26 @@ class LaneSocketIT extends ApiIT {
     }
 
     @Test
+    void bidBeatenByMaxBidIsShownToo() throws Exception {
+        long lot = listLot(sellerToken(uniqueEmail()), "500", "null");
+        long lane = scheduleLane(lot);
+        subscribe(connect(null), "/topic/lanes/" + lane);
+        startNow(lane);
+        next();
+
+        mockMvc.perform(as(anna, json(post("/api/lots/{id}/max-bids", lot), "{\"maxAmount\": 1000}"))).andExpect(status().isOk());
+        next();
+        bid(boris, lane, lot, 525);
+        String message = next();
+
+        assertThat(number(message, "$.amount")).isEqualTo(550);
+        assertThat(JsonPath.<List<Number>>read(message, "$.bids[*].amount")).extracting(Number::intValue).containsExactly(550, 525, 500);
+        List<String> bidders = JsonPath.read(message, "$.bids[*].bidder");
+        assertThat(bidders.get(0)).isEqualTo(JsonPath.<String>read(message, "$.leader")).isEqualTo(bidders.get(2));
+        assertThat(bidders.get(1)).isNotEqualTo(bidders.get(0));
+    }
+
+    @Test
     void serverSaysThatItIsAlive() throws Exception {
         BlockingQueue<String> frames = new LinkedBlockingQueue<>();
         WebSocket socket = HttpClient.newHttpClient().newWebSocketBuilder()
