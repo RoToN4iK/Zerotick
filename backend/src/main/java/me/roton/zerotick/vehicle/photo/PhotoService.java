@@ -57,7 +57,7 @@ public class PhotoService {
             throw notFound(ErrorCode.PHOTO_NOT_FOUND, "Photo not found");
         }
 
-        Optional<VehiclePhoto> known = photos.findByObjectKey(key);
+        Optional<VehiclePhoto> known = photos.findByVehicleIdAndObjectKey(vehicleId, key);
         if (known.isPresent() && known.get().getSmallKey() != null) {
             return PhotoResponse.from(known.get());
         }
@@ -75,7 +75,7 @@ public class PhotoService {
     private VehiclePhoto save(Long vehicleId, String key, String smallKey) {
         vehicles.findForUpdate(vehicleId);
 
-        Optional<VehiclePhoto> photo = photos.findByObjectKey(key);
+        Optional<VehiclePhoto> photo = photos.findByVehicleIdAndObjectKey(vehicleId, key);
         if (photo.isPresent()) {
             if (smallKey != null) {
                 photo.get().setSmallKey(smallKey);

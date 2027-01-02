@@ -43,6 +43,14 @@ public interface LotRepository extends JpaRepository<Lot, Long>, JpaSpecificatio
     @Query("select l from Lot l where l.id = :id")
     Optional<Lot> findForUpdate(Long id);
 
+    @Query("""
+        select l from Lot l join fetch l.vehicle v
+        where v.demoId is null
+          and l.id = (select max(last.id) from Lot last where last.vehicle = v)
+          and exists (select p from VehiclePhoto p where p.vehicleId = v.id)
+        """)
+    List<Lot> findDemoOriginals();
+
     @Query("select l.vehicle.make from Lot l where l.id = :id")
     Optional<String> findMake(Long id);
 

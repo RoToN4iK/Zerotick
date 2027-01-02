@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface VehiclePhotoRepository extends JpaRepository<VehiclePhoto, Long> {
-    Optional<VehiclePhoto> findByObjectKey(String objectKey);
+    Optional<VehiclePhoto> findByVehicleIdAndObjectKey(Long vehicleId, String objectKey);
 
     int countByVehicleId(Long vehicleId);
 

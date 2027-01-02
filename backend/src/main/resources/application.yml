@@ -2,7 +2,7 @@ spring:
   application:
     name: zerotick
   config:
-    import: classpath:bots.yml
+    import: [ classpath:bots.yml, classpath:presets.yml ]
   jpa:
     open-in-view: false
     hibernate:

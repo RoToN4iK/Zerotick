@@ -39,6 +39,8 @@ public class Vehicle {
     @ManyToOne(fetch = FetchType.LAZY)
     private Yard yard;
 
+    private Long demoId;
+
     private Instant createdAt = Instant.now();
 
     protected Vehicle() {}
@@ -66,6 +68,16 @@ public class Vehicle {
         this.hasKeys = hasKeys;
         this.runAndDrive = runAndDrive;
         this.yard = yard;
+    }
+
+    public Vehicle copy(String newVin, Yard newYard, Long newDemoId) {
+        Vehicle copy = new Vehicle(
+            sellerId, newVin, make, model, year, bodyType, engine, fuel, transmission, drive,
+            odometerKm, primaryDamage, secondaryDamage, titleType, hasKeys, runAndDrive, newYard
+        );
+        copy.demoId = newDemoId;
+
+        return copy;
     }
 
     public Long getId() {
@@ -138,6 +150,10 @@ public class Vehicle {
 
     public Yard getYard() {
         return yard;
+    }
+
+    public Long getDemoId() {
+        return demoId;
     }
 
     public Instant getCreatedAt() {

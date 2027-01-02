@@ -1,0 +1,17 @@
+zerotick:
+  demo:
+    presets:
+      - name: Quick sale
+        lanes: 1
+        cars: 3
+        bots: [ Max, Viktor, Nina ]
+
+      - name: Big fight
+        lanes: 1
+        cars: 5
+        bots: [ Max, Nikita, Viktor, Nina, Marek, Olha ]
+
+      - name: Full house
+        lanes: 3
+        cars: 4
+        bots: [ Max, Nikita, Viktor, Nina, Marek, Olha ]
